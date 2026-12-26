@@ -93,6 +93,13 @@ const VISTAS := {
 		["pergola", Vector3(-12, 2.1, -20), Vector3(0, 9, 3)],
 		["aerea", Vector3(75, 38, 70), Vector3(8, 2, 0)],
 	],
+	"usbi_uv": [
+		["frente", Vector3(54, -0.4, -40), Vector3(18, 7.0, -20)],
+		["acceso", Vector3(43.5, 0.9, -34), Vector3(25, 3.2, -25)],
+		["aerea", Vector3(70, 36, -62), Vector3(0, 6, 0)],
+		["ala_sur", Vector3(42, 3, 26), Vector3(12, 6, 12)],
+		["atras", Vector3(-72, 6, 36), Vector3(-20, 7, 8)],
+	],
 	"iglesia_san_jose": [
 		["frente", Vector3(9, -1, 34), Vector3(8, 5, 0)],
 		["esquina", Vector3(32, -2, 30), Vector3(10, 6, -4)],

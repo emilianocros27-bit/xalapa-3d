@@ -16,6 +16,7 @@ const CAMINATAS := {
 	"tlaqna": [Vector3(10, -4.4, 22.4), Vector3(10, 0, -20), Vector2(0.0, -7.7)],
 	"casa_del_lago": [Vector3(-16.7, 0.0, 4.8), Vector3(-34.65, 0, -7.2), Vector2(5.5, -7.0)],
 	"rectoria_uv": [Vector3(-18, -0.25, -45), Vector3(0, 0, -45), Vector2(1.5, -45.0)],
+	"usbi_uv": [Vector3(49, -1.3, -39.6), Vector3(11.9, 0, -12.5), Vector2(0.0, -22.8)],
 }
 
 var _fallas := 0
