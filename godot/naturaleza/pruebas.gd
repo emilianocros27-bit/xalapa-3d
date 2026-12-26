@@ -4,6 +4,7 @@ extends SceneTree
 
 const Naturaleza := preload("res://naturaleza/naturaleza.gd")
 const Arboles := preload("res://naturaleza/arboles.gd")
+const Camara := preload("res://visor/camara.gd")
 const CARPETA := "user://prueba_naturaleza"
 
 var _fallas := 0
@@ -75,6 +76,8 @@ func _reparto() -> void:
 		await process_frame
 	_revisar(nodo.progreso().arboles == 100 and nodo.progreso().faltan == 0, "lee los 100 árboles")
 	_revisar(nodo.progreso().con_detalle == 26, "con detalle solo los que están a menos de 130 m")
+	_revisar(nodo.progreso().estorban == 8, "estorban los troncos a menos de 40 m: %d" % nodo.progreso().estorban)
+	await _caminar()
 	camara.position.x = 250.0
 	for k in 3:
 		await process_frame
@@ -83,7 +86,24 @@ func _reparto() -> void:
 	for k in 3:
 		await process_frame
 	_revisar(nodo.progreso().con_detalle == 0, "lejos no queda ninguno con detalle")
+	_revisar(nodo.progreso().estorban == 0, "lejos ningún tronco estorba")
 	nodo.free()
 	camara.free()
 	for archivo in ["b_0_0.f32", "indice.json"]:
 		DirAccess.remove_absolute(CARPETA.path_join("naturaleza/" + archivo))
+
+
+## Una persona choca de frente con el árbol de x = 10 y pasa libre entre dos.
+func _caminar() -> void:
+	var persona := Camara.new()
+	persona.con_control = false
+	root.add_child(persona)
+	persona.cambiar_modo(false)
+	persona.set_physics_process(false)
+	for k in 3:
+		await physics_frame
+	var golpe := KinematicCollision3D.new()
+	var frente := persona.test_move(Transform3D(Basis.IDENTITY, Vector3(10, 2.1, -255)), Vector3(0, 0, 10), golpe)
+	_revisar(frente and absf(golpe.get_travel().z - 4.45) < 0.15, "el tronco detiene a quien camina: avanzó %.2f m" % golpe.get_travel().z)
+	_revisar(not persona.test_move(Transform3D(Basis.IDENTITY, Vector3(12.5, 2.1, -255)), Vector3(0, 0, 10)), "entre dos árboles se pasa")
+	persona.free()
