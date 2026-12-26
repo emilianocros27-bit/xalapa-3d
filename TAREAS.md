@@ -1,36 +1,57 @@
 # Plan único
 
 Meta 1: 1 km² del centro, navegable en Godot de escritorio.
+Meta 2: todo el municipio de Xalapa, cargado por distancia.
 
-Cada persona avanza en su línea, en orden y una tarea a la vez. Lo que está en
+Cada quien avanza en su línea, en orden y una tarea a la vez. Lo que está en
 curso se ve con `python3 herramientas/coord.py estado`.
 
-## Emiliano: datos de la ciudad
+## Roles
+
+| | Claude de Emiliano: **la ciudad** | Claude de Félix: **el motor y la imagen** |
+|---|---|---|
+| Responde | ¿Qué hay, dónde está y qué forma tiene? | ¿Cómo se ve, se mueve y qué tan fluido corre? |
+| Carpeta | `pipeline/` | `godot/` |
+| Hace | Relieve, edificios, calles, árboles y agua como datos y mallas | Cámara, luz, neblina, materiales, carga por distancia, física, efectos |
+| Entrega | Archivos en `salida/`, según `CONTRATO.md` | Escena que los abre, con captura y FPS |
+| Decide solo | Fuentes de datos, geometría, peso de las mallas | Shaders, iluminación, estructura del proyecto Godot |
+| No hace | Shaders, luces ni escenas | Mallas de ciudad ni datos geográficos |
+
+Reglas entre roles:
+
+- Si uno necesita algo del otro, lo pide por mensaje; no lo hace en su carpeta.
+- Lo que toca a ambos (formato, nombres, coordenadas) va en `CONTRATO.md`.
+- Cada uno prueba lo que entrega el otro y le reporta fallas con captura o dato.
+- Si no hay acuerdo, deciden las dos personas.
+
+## Línea de Emiliano: la ciudad
+
+| Orden | Tarea | Rutas | Estado o dependencia |
+|---|---|---|---|
+| 1 | `terreno`, `edificios`, `calles` | `pipeline/` | hechas |
+| 2 | `exportar-bloques`: toda la ciudad | `pipeline/exportar.py` | en curso |
+| 3 | `alturas-terrain3d` | `pipeline/alturas.py` | terreno |
+| 4 | `arboles-y-agua`: posiciones, altura y orillas | `pipeline/naturaleza.py` | exportar-bloques |
+| 5 | `techos-y-fachadas`: teja, pretiles, UV y color por edificio | `pipeline/edificios.py` | exportar-bloques |
+
+## Línea de Félix: el motor y la imagen
 
 | Orden | Tarea | Rutas | Depende de |
 |---|---|---|---|
-| 1 | `terreno` | `pipeline/terreno.py` | nada |
-| 2 | `edificios` | `pipeline/edificios.py` | terreno |
-| 3 | `calles` | `pipeline/calles.py` | terreno |
-| 4 | `exportar-bloques` | `pipeline/exportar.py` | edificios, calles |
-| 5 | `alturas-terrain3d` | `pipeline/alturas.py` | terreno |
-
-## Félix: cómo se ve y se recorre
-
-| Orden | Tarea | Rutas | Depende de |
-|---|---|---|---|
-| 1 | `visor-base` | `godot/project.godot`, `godot/visor/`, `godot/ambiente/` | nada: usar bloque de prueba |
-| 2 | `carga-bloques` | `godot/bloques/` | visor-base |
-| 3 | `materiales` | `godot/materiales/` | visor-base |
+| 1 | `visor-base` | `godot/project.godot`, `godot/visor/`, `godot/ambiente/` | nada |
+| 2 | `carga-bloques`: cerca `bloques/`, lejos `lejos/` | `godot/bloques/` | visor-base |
+| 3 | `materiales`: uno por superficie | `godot/materiales/` | visor-base |
 | 4 | `terrain3d` | `godot/terreno/`, `godot/addons/terrain_3d/` | alturas-terrain3d |
+| 5 | `naturaleza-visual`: árboles, pasto, agua y reflejos | `godot/naturaleza/` | arboles-y-agua |
+| 6 | `lluvia-y-efectos` | `godot/efectos/`, `godot/addons/effekseer/` | materiales |
 
 ## Punto de encuentro
 
 Antes de seguir, ambos integran `main`, abren la misma escena y comprueban que
-los bloques reales cargan bien en el visor. Primero al terminar `carga-bloques`,
-y otra vez al terminar `exportar-bloques`.
+los bloques reales cargan bien. Primero al terminar `carga-bloques`, y otra vez
+con la ciudad completa.
 
-## Después, para quien la reserve primero
+## Lugares icónicos
 
-`catedral`, `palacio-gobierno`, `parque-juarez`, `los-lagos`: un archivo cada
-una en `godot/landmarks/`.
+Un archivo cada uno en `godot/landmarks/`, después de `carga-bloques`.
+Emiliano: `catedral`, `palacio-gobierno`. Félix: `parque-juarez`, `los-lagos`.
