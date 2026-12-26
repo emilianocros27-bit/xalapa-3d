@@ -62,7 +62,7 @@ const VISTAS := {
 		["aerea", Vector3(70, 75, 150), Vector3(0, 0, 0)],
 	],
 	"tlaqna": [
-		["acceso", Vector3(-26, 0, 40), Vector3(4, 6, 0)],
+		["acceso", Vector3(-20, 0, 36), Vector3(4, 5, 0)],
 		["frente", Vector3(20, 0, 46), Vector3(0, 8, -20)],
 		["terraza", Vector3(-20, 1.7, 9), Vector3(20, 3, -4)],
 		["norte", Vector3(-66, 3, 26), Vector3(-20, 5, -30)],
