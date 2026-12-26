@@ -1,0 +1,71 @@
+extends SceneTree
+## godot --headless --path godot -s res://landmarks/pruebas.gd
+
+const Obra := preload("res://landmarks/comun.gd")
+const MAX_CERCA := 60000
+const MAX_LEJOS := 6000
+const Lugares := preload("res://landmarks/lugares.gd")
+
+var _fallas := 0
+
+
+func _initialize() -> void:
+	_piezas()
+	for nombre: String in Lugares.LUGARES:
+		_lugar(nombre, Lugares.LUGARES[nombre])
+	print("Todo bien" if _fallas == 0 else "FALLAS: %d" % _fallas)
+	quit(mini(_fallas, 1))
+
+
+func _revisar(nombre: String, bien: bool, dato: Variant = "") -> void:
+	print("%s %s %s" % ["ok   " if bien else "FALLA", nombre, dato])
+	_fallas += 0 if bien else 1
+
+
+## Volumen con signo: solo sale positivo y exacto si las caras miran afuera.
+func _volumen(o: Obra) -> float:
+	var v := 0.0
+	for puntos: PackedVector3Array in o._puntos.values():
+		for k in range(0, puntos.size(), 3):
+			v += puntos[k].dot(puntos[k + 2].cross(puntos[k + 1])) / 6.0
+	return v
+
+
+func _piezas() -> void:
+	var o := Obra.new()
+	o.caja("piedra", Vector3(1, 2, 3), Vector3(3, 5, 7))
+	_revisar("caja", is_equal_approx(_volumen(o), 24.0), _volumen(o))
+	o = Obra.new()
+	o.levantar("piedra", PackedVector2Array([Vector2(0, 1), Vector2(4, 1), Vector2(4, 3), Vector2(0, 3)]), 2.0, 5.0)
+	var m := o.malla({})
+	_revisar("levantar", is_equal_approx(_volumen(o), 24.0) and m.get_aabb().is_equal_approx(AABB(Vector3(0, 2, -3), Vector3(4, 3, 2))), m.get_aabb())
+	o = Obra.new()
+	o.tornear("piedra", PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 2), Vector2(0, 2)]), Vector3.ZERO, 64)
+	_revisar("tornear", absf(_volumen(o) - TAU) < 0.02, _volumen(o))
+	for apuntado: float in [0.0, 1.0]:
+		o = Obra.new()
+		o.muro_con_vano("piedra", 4.0, 5.0, 2.0, 3.0, apuntado, 0.0, 1.0)
+		var hueco := Obra.new()
+		hueco.extruir("piedra", Obra.vano(2.0, 3.0, apuntado), 0.0, 1.0)
+		_revisar("muro con vano", absf(_volumen(o) + _volumen(hueco) - 20.0) < 0.001, _volumen(o))
+		o = Obra.new()
+		o.marco("piedra", 2.0, 3.0, apuntado, 0.3, 0.0, 1.0)
+		_revisar("marco", _volumen(o) > 1.5, _volumen(o))
+
+
+func _lugar(nombre: String, guion: GDScript) -> void:
+	var cerca: Obra = guion.construir(true)
+	var lejos: Obra = guion.construir(false)
+	_revisar(nombre + " cerca", cerca.triangulos() <= MAX_CERCA, cerca.triangulos())
+	_revisar(nombre + " lejos", lejos.triangulos() <= MAX_LEJOS, lejos.triangulos())
+	var finitos := true
+	for lista: PackedVector3Array in cerca._puntos.values() + lejos._puntos.values() + cerca._normales.values():
+		for p in lista:
+			finitos = finitos and p.is_finite()
+	_revisar(nombre + " finito", finitos)
+	var a := cerca.malla({}).get_aabb()
+	var b := lejos.malla({}).get_aabb()
+	_revisar(nombre + " misma silueta", a.position.distance_to(b.position) < 1.5 and a.end.distance_to(b.end) < 1.5, [a, b])
+	var nodo: Node3D = guion.crear()
+	_revisar(nombre + " crear", nodo.get_child_count() == 2 and not guion.REEMPLAZA.is_empty())
+	nodo.free()
