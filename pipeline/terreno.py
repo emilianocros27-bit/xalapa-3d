@@ -54,7 +54,7 @@ def hoja_de(lon, lat):
 def _pedir(url, datos=None):
     if not url.startswith("https://www.inegi.org.mx/"):
         raise ValueError(f"dirección inesperada: {url}")
-    pedido = urllib.request.Request(url, data=datos, headers={"User-Agent": "Mozilla/5.0"})
+    pedido = urllib.request.Request(url, data=datos, headers={"User-Agent": "python-urllib"})
     contexto = ssl.create_default_context(cafile=certifi.where())
     with urllib.request.urlopen(pedido, timeout=90, context=contexto) as r:
         contenido = r.read(MAX_BYTES + 1)
@@ -63,17 +63,20 @@ def _pedir(url, datos=None):
     return contenido
 
 
-def leer_hoja(hoja):
-    """Muestras (este, norte, altura) de una hoja; la descarga solo una vez."""
+def leer_hoja(hoja, modelo="T"):
+    """Muestras (este, norte, altura) de una hoja; la descarga solo una vez.
+
+    modelo: "T" terreno, "S" superficie (incluye techos y árboles).
+    """
     DATOS.mkdir(parents=True, exist_ok=True)
-    cache = DATOS / f"{hoja}.npy"
+    cache = DATOS / (f"{hoja}.npy" if modelo == "T" else f"{hoja}_{modelo}.npy")
     if cache.exists():
         return np.load(cache)
-    print(f"Descargando {hoja} de INEGI...")
-    consulta = urllib.parse.urlencode({"res": 5, "mod": "T", "cve": hoja}).encode()
+    print(f"Descargando {hoja} ({modelo}) de INEGI...")
+    consulta = urllib.parse.urlencode({"res": 5, "mod": modelo, "cve": hoja}).encode()
     ascii_ = [x for x in json.loads(_pedir(API, consulta)) if x["cve_soft"] == "19"]
     if not ascii_:
-        raise ValueError(f"INEGI no tiene terreno LiDAR de 5 m para {hoja}")
+        raise ValueError(f"INEGI no tiene LiDAR de 5 m ({modelo}) para {hoja}")
     url = ascii_[0]["url_descarga"] + ascii_[0]["archivo"].split(",")[0].replace("|", "")
     with zipfile.ZipFile(io.BytesIO(_pedir(url))) as z:
         xyz = next(n for n in z.infolist() if n.filename.lower().endswith(".xyz"))
