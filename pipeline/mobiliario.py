@@ -11,6 +11,7 @@ import shapely
 
 import calles
 import naturaleza
+import puentes
 from contrato import H0, LADO, esquina
 from overture import descargar, geometria_utm
 from terreno import Terreno
@@ -69,7 +70,9 @@ class Lugar:
 def _tramos(vias, clases):
     for fila in vias:
         if fila.get("class") in clases:
-            for k, linea in enumerate(calles.tramos_visibles(geometria_utm(fila), fila)):
+            completa = geometria_utm(fila)
+            partes = calles.sin_puentes(fila, completa, calles.tramos_visibles(completa, fila))
+            for k, linea in enumerate(partes):
                 ancho = calles.VIAS[fila["class"]][0 if calles.un_sentido(fila) else 1]
                 yield f"{fila['id']}/{k}", fila["class"], linea, ancho
 
@@ -170,7 +173,7 @@ def barandales(lagos, lugar):
     return salida
 
 
-def generar(zona):
+def generar(zona, tableros=()):
     """(n, 8): este, norte, altura, giro, ancho, alto, tipo y azar de la zona UTM."""
     e0, n0, e1, n1 = zona
     amplia = (e0 - MARGEN, n0 - MARGEN, e1 + MARGEN, n1 + MARGEN)
@@ -218,6 +221,16 @@ def generar(zona):
         if lista:
             q, r = (np.array(x) for x in zip(*lista))
             poner(tipo, q, r, suelo(q), 1.0, 1.0, np.zeros(len(q)))
+    en_puentes = puentes.orillas(tableros)
+    if en_puentes:
+        a, b, ha, hb = (np.array(x) for x in zip(*en_puentes))
+        largo = np.linalg.norm(b - a, axis=1)
+        # La pieza mide 2.5 m: un tramo largo lleva varias.
+        n = np.maximum(1, np.round(largo / TRAMO_BARANDAL)).astype(int)
+        k = np.repeat(np.arange(len(a)), n)
+        u = (np.concatenate([np.arange(m) for m in n]) / n[k])[:, None]
+        poner(BARANDAL, a[k] + u * (b - a)[k], ((b - a) / largo[:, None])[k], ha[k] + u[:, 0] * (hb - ha)[k],
+              (largo / n)[k], ((hb - ha) / n)[k], np.zeros(len(k)))
     tramos = barandales(lagos, lugar)
     if tramos:
         a, b = (np.array(x) for x in zip(*tramos))
