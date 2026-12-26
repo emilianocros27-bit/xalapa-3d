@@ -1,0 +1,13 @@
+{
+  "tarea": "piezas-godot",
+  "autor": "emiliano",
+  "rutas": [
+    "godot/bloques/cargador.gd",
+    "godot/bloques/piezas.gd",
+    "godot/bloques/piezas.gd.uid",
+    "godot/bloques/prueba.gd",
+    "godot/bloques/pruebas.gd",
+    "godot/landmarks/comun.gd"
+  ],
+  "desde": "2026-12-26 05:59 UTC"
+}
