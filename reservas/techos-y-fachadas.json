@@ -1,9 +1,0 @@
-{
-  "tarea": "techos-y-fachadas",
-  "autor": "emiliano",
-  "rutas": [
-    "pipeline/fachadas.py",
-    "pruebas/test_fachadas.py"
-  ],
-  "desde": "2026-12-26 05:57 UTC"
-}
