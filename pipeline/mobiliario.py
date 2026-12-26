@@ -10,6 +10,7 @@ import numpy as np
 import shapely
 
 import calles
+import edificios
 import naturaleza
 import puentes
 from contrato import H0, LADO, esquina
@@ -187,7 +188,9 @@ def generar(zona, tableros=()):
                                + [g.buffer(45) for g in lagos if g.area >= LAGO_MINIMO])
     # El adoquín de un parque o plaza no es calle: ahí sí van bancas.
     calzada = shapely.union_all([capas["asfalto"], capas["concreto"], capas["adoquin"].difference(verdes)])
-    lugar = Lugar(casas.buffer(0.35), calzada, shapely.union_all([*lagos, cauces]))
+    # Un metro de más: las piezas se colocan por su centro.
+    ocupado = casas.buffer(0.35).union(edificios.despejados().buffer(1.0))
+    lugar = Lugar(ocupado, calzada, shapely.union_all([*lagos, cauces]))
     dentro = lambda p: (p[:, 0] >= e0) & (p[:, 0] < e1) & (p[:, 1] >= n0) & (p[:, 1] < n1)
     filas = []
 
