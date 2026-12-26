@@ -11,6 +11,7 @@ const COLORES := {
 	"cupula_roja": Color("5c241b"), "vidrio": Color("14191c"), "madera": Color("2c1a11"),
 	"piedra": Color("3a3835"), "bronce": Color("4a3b22"), "herreria": Color("141416"), "sombra": Color("0d0b0a"),
 	"muro_verde": Color("7d8267"), "toldo_verde": Color("0c4a3a"), "tela_roja": Color("7a1512"), "azotea": Color("5b5650"), "cantera": Color("8a8176"),
+	"cortina": Color("82868a"), "tinaco": Color("1b1b1d"),
 }
 const RUGOSIDAD := {"vidrio": 0.15, "bronce": 0.45, "herreria": 0.55}
 

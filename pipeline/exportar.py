@@ -3,7 +3,8 @@
 
 Por cada bloque escribe dos versiones con los mismos nodos:
 
-    salida/bloques/b_i_j.glb   detalle completo
+    salida/bloques/b_i_j.glb   detalle completo, con b_i_j.piezas.f32 para las
+                               ventanas, balcones y demás piezas repetidas
     salida/lejos/b_i_j.glb     ligera, para verla a distancia
 
 Trabaja por grupos de 4 x 4 bloques en paralelo y se puede interrumpir: al
@@ -22,6 +23,7 @@ import shapely
 
 import calles
 import edificios
+import fachadas
 from contrato import H0, LADO, esquina, nombre_bloque
 from glb import Malla, escribir_glb
 from overture import descargar, geometria_utm, preparar
@@ -35,6 +37,7 @@ CIUDAD = (-13, -11, 27, 17)   # i0, j0, i1, j1: abarca el municipio y su orilla 
 MINIMO_URBANO = 20            # edificios para incluir un bloque fuera del municipio
 GRUPO = 4
 PASO_LEJOS = 25
+CHICO = 110                   # m² de planta
 FALDA = 12.0                  # metros que baja la orilla ligera, para tapar rendijas
 DISCO_MINIMO = 1.5e9
 FUENTE = f"{edificios.FUENTE}. {FUENTE_RELIEVE}"
@@ -68,7 +71,7 @@ def edificios_lejos(lista):
         if p.geom_type != "Polygon" or p.is_empty or not p.is_valid:
             p = shapely.Polygon(e.contorno.exterior)
         p = shapely.geometry.polygon.orient(p)
-        ligeros.append(replace(e, contorno=p, base=e.base - 3))
+        ligeros.append(replace(e, contorno=p, base=e.base - 3, modelado=False, pretil=0.0))
     return ligeros
 
 
@@ -89,6 +92,7 @@ def hacer_grupo(i0, j0, i1, j1, pedidos):
     e0, n0, e1, n1 = zona
     terreno = Terreno.descargar(e0 - PASO_LEJOS, n0 - PASO_LEJOS, e1 + PASO_LEJOS, n1 + PASO_LEJOS)
     por_bloque = edificios.generar(i0, j0, i1, j1)
+    vecinos = [e for lista in por_bloque.values() for e in lista]
     capas = calles.capas_de_zona(zona)
     cifras = []
     for i, j in pedidos:
@@ -97,19 +101,28 @@ def hacer_grupo(i0, j0, i1, j1, pedidos):
         locales = {m: shapely.intersection(c, lado.buffer(1)) for m, c in capas.items()}
         lista = por_bloque[(i, j)]
         nodos = {"terreno": malla_bloque(terreno, i, j)}
+        piezas = fachadas.piezas(lista, i, j, vecinos) if lista else np.empty((0, 8), "<f4")
         vias = calles.mallas_bloque(terreno, locales, i, j)
         if vias:
             nodos["calles"] = vias
         if lista:
-            nodos["edificios"] = edificios.malla_edificios(lista, i, j)
+            nodos["edificios"] = edificios.mallas_edificios(lista, i, j)
         lejos = {"terreno": con_falda(malla_bloque(terreno, i, j, PASO_LEJOS), LADO // PASO_LEJOS + 1)}
         vias_lejos = calles_lejos(terreno, locales, i, j)
         if vias_lejos:
             lejos["calles"] = vias_lejos
         ligeros = edificios_lejos(lista)
         if ligeros:
-            lejos["edificios"] = edificios.malla_edificios(ligeros, i, j)
+            # Las casas chicas van aparte, para no dibujarlas a varios kilómetros.
+            for nodo, grupo in (("edificios", [e for e in ligeros if e.contorno.area >= CHICO]),
+                                ("edificios_chicos", [e for e in ligeros if e.contorno.area < CHICO])):
+                if grupo:
+                    m = edificios.malla_edificios(grupo, i, j)
+                    lejos[nodo] = replace(m, material="edificios")
         nombre = f"{nombre_bloque(i, j)}.glb"
+        temporal = SALIDA / f"{nombre_bloque(i, j)}.piezas.tmp"
+        piezas.tofile(temporal)
+        temporal.replace(temporal.with_suffix(".f32"))
         # El detallado va al final: si existe, el bloque quedó completo.
         for carpeta, contenido in ((LEJOS, lejos), (SALIDA, nodos)):
             temporal = carpeta / f"{nombre}.tmp"
