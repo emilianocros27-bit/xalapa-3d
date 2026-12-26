@@ -60,10 +60,10 @@ Un archivo cada uno en `godot/landmarks/`, después de `carga-bloques`.
 
 | Orden | Emiliano | Félix |
 |---|---|---|
-| Hechos | `catedral`, `palacio-gobierno`, `los-lagos` | |
-| 1 | `palacio-municipal` | `parque-juarez` |
-| 2 | `iglesia-san-jose` | `museo-antropologia` |
-| 3 | `estadio-xalapeno` | `teatro-del-estado` |
-| 4 | `tlaqna` | |
+| Hechos | `catedral`, `palacio-gobierno`, `los-lagos`, `palacio-municipal`, `iglesia-san-jose`, `estadio-xalapeno`, `tlaqna` | `parque-juarez`, `museo-antropologia` |
+| 1 | `casa-del-lago` | `teatro-del-estado` |
+| 2 | `mercado-jauregui` | `iglesia-el-calvario` |
+| 3 | `rectoria-uv` | `pinacoteca-diego-rivera` |
+| 4 | `usbi-uv` | `museo-interactivo` |
 
 Quien acabe antes toma el siguiente del otro, con aviso.
