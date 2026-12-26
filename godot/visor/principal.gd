@@ -11,6 +11,7 @@ const Medicion := preload("res://visor/medicion.gd")
 const BloquePrueba := preload("res://visor/bloque_prueba/bloque_prueba.gd")
 const Cargador := preload("res://bloques/cargador.gd")
 const Lugares := preload("res://landmarks/lugares.gd")
+const Naturaleza := preload("res://naturaleza/naturaleza.gd")
 const Materiales := preload("res://materiales/materiales.gd")
 
 const AYUDA := """WASD mover   Ratón mirar   Shift rápido
@@ -23,6 +24,7 @@ var salida := ProjectSettings.globalize_path("res://").path_join("../salida").si
 ## Ciudad o bloque inventado; el que se haya abierto.
 var _cargador: Cargador
 var _bloque: BloquePrueba
+var _naturaleza: Naturaleza
 
 @onready var _ambiente := $Ambiente
 @onready var _camara := $Camara
@@ -46,6 +48,7 @@ func _ready() -> void:
 			medicion.sobre_suelo = sobre_suelo
 			medicion.cargador = _cargador
 			medicion.camara = _camara
+			medicion.naturaleza = _naturaleza
 			add_child(medicion)
 
 
@@ -60,6 +63,10 @@ func _abrir_ciudad() -> void:
 	lugares.name = "Lugares"
 	lugares.materiales = _cargador.materiales
 	add_child(lugares)
+	_naturaleza = Naturaleza.new()
+	_naturaleza.name = "Naturaleza"
+	_naturaleza.salida = salida
+	add_child(_naturaleza)
 	_ambiente.seguir_relieve(salida.path_join("terreno"))
 
 
