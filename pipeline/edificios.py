@@ -200,14 +200,25 @@ def contornos(zona):
     return quitar_falsos(leer_edificios(descargar("building", amplia)), plazas(amplia))
 
 
+def reemplazados(carpeta=RAIZ / "godot" / "landmarks"):
+    """IDs que ya tienen modelo propio, según REEMPLAZA de cada lugar icónico."""
+    ids = set()
+    for guion in sorted(carpeta.glob("*.gd")):
+        for lista in re.findall(r"^const REEMPLAZA\b[^=]*=\s*\[(.*?)\]", guion.read_text(encoding="utf-8"), re.M | re.S):
+            ids |= set(re.findall(r'"([^"]+)"', lista))
+    return ids
+
+
 def generar(i0, j0, i1, j1):
     """{(i, j): [Edificio]} con alturas; cada edificio va donde cae su centroide."""
     e0, n0 = esquina(i0, j0)
     e1, n1 = esquina(i1 + 1, j1 + 1)
     por_bloque = {(i, j): [] for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)}
+    con_modelo = reemplazados()
     for e in contornos((e0, n0, e1, n1)):
         b = bloque_de(e.contorno.centroid.x, e.contorno.centroid.y)
-        if b in por_bloque:
+        # Se quitan aquí y no en `contornos`: las calles y árboles deben respetarlos.
+        if b in por_bloque and e.id not in con_modelo:
             por_bloque[b].append(e)
     todos = [e for lista in por_bloque.values() for e in lista]
     if todos:

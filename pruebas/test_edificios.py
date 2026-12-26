@@ -1,5 +1,6 @@
 """Pruebas sin internet: edificios y relieves inventados."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from shapely.geometry.polygon import orient
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
 from contrato import H0  # noqa: E402
 from edificios import (ALTO_MINIMO, CIMIENTO, Edificio, asignar_alturas,  # noqa: E402
-                       leer_edificios, malla_edificios, quitar_falsos, quitar_repetidos)
+                       leer_edificios, malla_edificios, quitar_falsos, quitar_repetidos, reemplazados)
 from terreno import A_GEO, Terreno  # noqa: E402
 
 E, N = 718100.0, 2160600.0
@@ -118,6 +119,13 @@ class PruebaEdificios(unittest.TestCase):
         satelite, osm = {"fuente": "Google Open Buildings"}, {"fuente": "OpenStreetMap"}
         lista = [Edificio("a", cuadro(5), satelite), Edificio("way/1", cuadro(5), osm), Edificio("b", cuadro(5, E + 100), satelite)]
         self.assertEqual([e.id for e in quitar_falsos(lista, [cuadro(40)])], ["way/1", "b"])
+
+    def test_reemplazados(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "a.gd").write_text('const REEMPLAZA: Array[String] = ["way/1", "relation/2"]  # nota\n', encoding="utf-8")
+            (Path(d) / "b.gd").write_text("const REEMPLAZA: Array[String] = []\nconst OTRO = [\"way/9\"]\n", encoding="utf-8")
+            self.assertEqual(reemplazados(Path(d)), {"way/1", "relation/2"})
+        self.assertIn("way/1065969984", reemplazados())
 
     def test_repetidos(self):
         a, b, c = Edificio("way/1", cuadro(30)), Edificio("way/2", cuadro(28)), Edificio("way/3", cuadro(30, E + 25))

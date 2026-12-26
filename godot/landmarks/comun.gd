@@ -1,0 +1,218 @@
+extends RefCounted
+## Piezas para construir lugares icónicos con código: cajas, molduras, arcos y
+## cuerpos torneados. Junta todo en una malla con una superficie por material.
+##
+## Ejes locales del edificio: x a lo largo de la fachada, y arriba, z hacia quien
+## la mira de frente. `lugar` coloca y gira lo que se agregue después.
+
+## Color de respaldo por material. El shader con ese nombre lo sustituye.
+const COLORES := {
+	"muro_crema": Color("c2a25f"), "moldura_blanca": Color("c4c0b5"), "zocalo_rojo": Color("431815"),
+	"cupula_roja": Color("5c241b"), "vidrio": Color("14191c"), "madera": Color("2c1a11"),
+	"piedra": Color("3a3835"), "bronce": Color("4a3b22"), "herreria": Color("141416"), "sombra": Color("0d0b0a"),
+	"muro_verde": Color("7d8267"), "toldo_verde": Color("0c4a3a"), "tela_roja": Color("7a1512"), "azotea": Color("5b5650"), "cantera": Color("8a8176"),
+}
+const RUGOSIDAD := {"vidrio": 0.15, "bronce": 0.45, "herreria": 0.55}
+
+## Para tornear sobre un muro: el eje del cuerpo apunta hacia quien mira.
+const DE_FRENTE := Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN)
+
+var lugar := Transform3D.IDENTITY
+var _puntos := {}
+var _normales := {}
+
+
+## Triángulo antihorario visto desde afuera.
+func tri(material: String, a: Vector3, b: Vector3, c: Vector3, normales: Array[Vector3] = []) -> void:
+	if not _puntos.has(material):
+		_puntos[material] = PackedVector3Array()
+		_normales[material] = PackedVector3Array()
+	var cara := (b - a).cross(c - a)
+	if cara.length_squared() < 1e-10:
+		return
+	var plana := cara.normalized()
+	var n: Array[Vector3] = [plana, plana, plana]
+	if normales:
+		n = normales
+	# Godot dibuja las caras en sentido horario.
+	_puntos[material].append_array([lugar * a, lugar * c, lugar * b])
+	_normales[material].append_array([lugar.basis * n[0], lugar.basis * n[2], lugar.basis * n[1]])
+
+
+func cuadro(material: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	tri(material, a, b, c)
+	tri(material, a, c, d)
+
+
+func caja(material: String, desde: Vector3, hasta: Vector3) -> void:
+	extruir(material, rectangulo(desde.x, desde.y, hasta.x, hasta.y), desde.z, hasta.z)
+
+
+## Figura en el plano xy, con grosor de z0 a z1.
+func extruir(material: String, figura: PackedVector2Array, z0: float, z1: float) -> void:
+	var f := _antihoraria(figura)
+	var t := Geometry2D.triangulate_polygon(f)
+	for k in range(0, t.size(), 3):
+		var a := f[t[k]]
+		var b := f[t[k + 1]]
+		var c := f[t[k + 2]]
+		if (b - a).cross(c - a) < 0.0:
+			var x := b
+			b = c
+			c = x
+		tri(material, Vector3(a.x, a.y, z1), Vector3(b.x, b.y, z1), Vector3(c.x, c.y, z1))
+		tri(material, Vector3(a.x, a.y, z0), Vector3(c.x, c.y, z0), Vector3(b.x, b.y, z0))
+	for k in f.size():
+		var a := f[k]
+		var b := f[(k + 1) % f.size()]
+		cuadro(material, Vector3(a.x, a.y, z0), Vector3(b.x, b.y, z0), Vector3(b.x, b.y, z1), Vector3(a.x, a.y, z1))
+
+
+## Planta en (x, -z), es decir vista desde arriba con el fondo hacia arriba.
+func levantar(material: String, planta: PackedVector2Array, y0: float, y1: float) -> void:
+	var antes := lugar
+	lugar = lugar * Transform3D(Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), Vector3.ZERO)
+	extruir(material, planta, y0, y1)
+	lugar = antes
+
+
+## Cuerpo de revolución. `perfil`: (radio, altura), de abajo hacia arriba.
+func tornear(material: String, perfil: PackedVector2Array, centro: Vector3, lados: int, liso := true) -> void:
+	for k in perfil.size() - 1:
+		var p := perfil[k]
+		var q := perfil[k + 1]
+		var pendiente := Vector2(q.y - p.y, p.x - q.x).normalized()
+		for s in lados:
+			var u := _rumbo(s, lados)
+			var v := _rumbo(s + 1, lados)
+			var a := centro + Vector3(u.x * p.x, p.y, u.y * p.x)
+			var b := centro + Vector3(v.x * p.x, p.y, v.y * p.x)
+			var c := centro + Vector3(v.x * q.x, q.y, v.y * q.x)
+			var d := centro + Vector3(u.x * q.x, q.y, u.y * q.x)
+			if not liso:
+				cuadro(material, a, d, c, b)
+				continue
+			var nu := Vector3(u.x * pendiente.x, pendiente.y, u.y * pendiente.x)
+			var nv := Vector3(v.x * pendiente.x, pendiente.y, v.y * pendiente.x)
+			tri(material, a, d, c, [nu, nu, nv])
+			tri(material, a, c, b, [nu, nv, nv])
+
+
+static func _rumbo(s: int, lados: int) -> Vector2:
+	return Vector2.from_angle(TAU * (s + 0.5) / lados)
+
+
+static func rectangulo(x0: float, y0: float, x1: float, y1: float) -> PackedVector2Array:
+	return PackedVector2Array([Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1)])
+
+
+## Contorno de un vano centrado en x = 0 con base en y = 0. `apuntado`: 0 da medio
+## punto; 1, arco gótico equilátero.
+static func vano(ancho: float, alto: float, apuntado: float, pasos := 5) -> PackedVector2Array:
+	var m := ancho / 2.0
+	var radio := m * (1.0 + apuntado)
+	var flecha := sqrt(radio * radio - (radio - m) * (radio - m))
+	var y := alto - flecha
+	var limite := acos((radio - m) / radio)
+	var salida := PackedVector2Array([Vector2(-m, 0), Vector2(m, 0)])
+	for k in pasos + 1:
+		var g := limite * k / pasos
+		salida.append(Vector2(m - radio + radio * cos(g), y + radio * sin(g)))
+	for k in range(pasos - 1, -1, -1):
+		var g := limite * k / pasos
+		salida.append(Vector2(radio - m - radio * cos(g), y + radio * sin(g)))
+	return salida
+
+
+## Marco de ese vano: sigue el arco y deja libre la base.
+func marco(material: String, ancho: float, alto: float, apuntado: float, grueso: float, z0: float, z1: float, pasos := 5) -> void:
+	var afuera := vano(ancho + 2.0 * grueso, alto + grueso, apuntado, pasos)
+	var adentro := vano(ancho, alto, apuntado, pasos)
+	var figura := afuera.slice(1)
+	figura.append(afuera[0])
+	figura.append(adentro[0])
+	var interior := adentro.slice(1)
+	interior.reverse()
+	figura.append_array(interior)
+	extruir(material, figura, z0, z1)
+
+
+## Muro de `ancho` por `alto` con un vano centrado que llega al piso.
+func muro_con_vano(material: String, ancho: float, alto: float, vano_ancho: float, vano_alto: float, apuntado: float, z0: float, z1: float) -> void:
+	var hueco := vano(vano_ancho, vano_alto, apuntado)
+	var figura := PackedVector2Array([Vector2(vano_ancho / 2.0, 0), Vector2(ancho / 2.0, 0), Vector2(ancho / 2.0, alto),
+		Vector2(-ancho / 2.0, alto), Vector2(-ancho / 2.0, 0), Vector2(-vano_ancho / 2.0, 0)])
+	var arco := hueco.slice(2)
+	arco.reverse()
+	figura.append_array(arco)
+	extruir(material, figura, z0, z1)
+
+
+## Cornisa de escalones alrededor de un rectángulo de planta (x0, z0, x1, z1).
+func cornisa(material: String, planta: Rect2, y: float, alto: float, vuelo: float, escalones := 3) -> void:
+	for k in escalones:
+		var r := planta.grow(vuelo * (k + 1) / escalones)
+		caja(material, Vector3(r.position.x, y + alto * k / escalones, r.position.y),
+			Vector3(r.end.x, y + alto * (k + 1) / escalones, r.end.y))
+
+
+## Balaustrada de piedra a lo largo de x, con el pie en `y` y centrada en `z`.
+func balaustrada(material: String, x0: float, x1: float, y: float, z: float, alto := 0.95, separacion := 0.55) -> void:
+	caja(material, Vector3(x0, y, z - 0.14), Vector3(x1, y + 0.14, z + 0.14))
+	caja(material, Vector3(x0, y + alto - 0.14, z - 0.16), Vector3(x1, y + alto, z + 0.16))
+	var n := int((x1 - x0) / separacion)
+	var h := alto - 0.28
+	for k in n:
+		var x := lerpf(x0, x1, (k + 0.5) / n)
+		tornear(material, PackedVector2Array([Vector2(0.05, 0.0), Vector2(0.1, h * 0.35), Vector2(0.045, h * 0.7), Vector2(0.07, h)]),
+			Vector3(x, y + 0.14, z), 5)
+
+
+## Barandal de hierro a lo largo de x.
+func barandal(x0: float, x1: float, y: float, z: float, alto := 1.0, separacion := 0.21) -> void:
+	caja("herreria", Vector3(x0, y + alto - 0.05, z - 0.03), Vector3(x1, y + alto, z + 0.03))
+	caja("herreria", Vector3(x0, y + 0.1, z - 0.015), Vector3(x1, y + 0.13, z + 0.015))
+	var n := maxi(1, int((x1 - x0) / separacion))
+	for k in n + 1:
+		var x := lerpf(x0, x1, float(k) / n)
+		tornear("herreria", PackedVector2Array([Vector2(0.016, y), Vector2(0.016, y + alto - 0.05)]), Vector3(x, 0, z), 3, false)
+
+
+## Copa de remate, con el pie en `p`.
+func copa(material: String, p: Vector3, alto := 1.0) -> void:
+	tornear(material, PackedVector2Array([Vector2(0.2, 0.0), Vector2(0.2, 0.12), Vector2(0.08, 0.22), Vector2(0.24, 0.6), Vector2(0.17, 0.72), Vector2(0.0, 1.0)]
+		.map(func(v: Vector2) -> Vector2: return v * alto)), p, 6)
+
+
+## Crea la malla. Usa `materiales` por nombre y color liso en lo que falte.
+func malla(materiales: Dictionary) -> ArrayMesh:
+	var m := ArrayMesh.new()
+	for nombre: String in _puntos:
+		var arreglos := []
+		arreglos.resize(Mesh.ARRAY_MAX)
+		arreglos[Mesh.ARRAY_VERTEX] = _puntos[nombre]
+		arreglos[Mesh.ARRAY_NORMAL] = _normales[nombre]
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arreglos)
+		if not materiales.has(nombre):
+			var liso := StandardMaterial3D.new()
+			liso.resource_name = nombre
+			liso.albedo_color = COLORES[nombre]
+			liso.roughness = RUGOSIDAD.get(nombre, 0.9)
+			materiales[nombre] = liso
+		m.surface_set_material(m.get_surface_count() - 1, materiales[nombre])
+	return m
+
+
+func triangulos() -> int:
+	var n := 0
+	for p: PackedVector3Array in _puntos.values():
+		n += p.size() / 3
+	return n
+
+
+static func _antihoraria(f: PackedVector2Array) -> PackedVector2Array:
+	if Geometry2D.is_polygon_clockwise(f):
+		var g := f.duplicate()
+		g.reverse()
+		return g
+	return f

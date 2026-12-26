@@ -1,0 +1,25 @@
+extends Node3D
+## Coloca todos los lugares icónicos en su sitio. Agregar este nodo a la escena,
+## igual que el cargador de bloques.
+##
+## El pipeline lee `REEMPLAZA` de cada archivo y no dibuja el edificio original,
+## así que el modelo se ve a cualquier distancia.
+
+const Contrato := preload("res://visor/contrato.gd")
+## Para agregar un lugar, basta con sumarlo aquí.
+const LUGARES := {
+	"catedral": preload("res://landmarks/catedral.gd"),
+	"palacio_gobierno": preload("res://landmarks/palacio_gobierno.gd"),
+}
+
+## Sustitutos por nombre, el mismo diccionario que usa el cargador.
+var materiales := {}
+
+
+func _ready() -> void:
+	for nombre: String in LUGARES:
+		var lugar: GDScript = LUGARES[nombre]
+		var nodo: Node3D = lugar.crear(materiales)
+		nodo.position = Contrato.a_local(lugar.ESTE, lugar.NORTE, lugar.ALTURA)
+		nodo.rotation.y = lugar.ROTACION_Y
+		add_child(nodo)

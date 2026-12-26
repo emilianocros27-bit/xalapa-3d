@@ -145,11 +145,15 @@ def bloques_de_ciudad(limites):
     e0, n0, *_ = zona
     ancho, alto = limites[2] - limites[0] + 1, limites[3] - limites[1] + 1
     cuenta = np.zeros((ancho, alto), int)
+    sin_hallar = edificios.reemplazados()
     for f in descargar("building", zona):
+        sin_hallar.discard(edificios._identidad(f)[0])
         c = geometria_utm(f).centroid
         a, b = int((c.x - e0) // LADO), int((c.y - n0) // LADO)
         if 0 <= a < ancho and 0 <= b < alto:
             cuenta[a, b] += 1
+    if sin_hallar:
+        print(f"Aviso: REEMPLAZA nombra edificios que no existen: {sorted(sin_hallar)}", flush=True)
     shapely.prepare(municipio)
     elegidos = []
     for a in range(ancho):
