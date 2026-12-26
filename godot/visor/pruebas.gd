@@ -45,6 +45,8 @@ func _bloque(bloque: Node3D) -> void:
 
 
 func _ambiente(ambiente: Node3D) -> void:
+	_revisar(ambiente.escala_3d(1080) == 1.0 and ambiente.escala_3d(1200) == 1.0, "a 1080 líneas dibuja completo")
+	_revisar(ambiente.escala_3d(1438) < 1.0 and ambiente.escala_3d(2160) < 1.0, "en pantallas grandes dibuja menos y amplía")
 	var sol: DirectionalLight3D = ambiente.get_node("Sol")
 	_revisar(sol.shadow_enabled and sol.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "sombras en cascada")
 	_revisar(sol.global_basis.z.x > 0.9 and sol.global_basis.z.y > 0.0, "sol bajo hacia el este")
