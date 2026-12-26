@@ -77,6 +77,14 @@ const VISTAS := {
 		["foro", Vector3(3, 1.7, -2), Vector3(14, 5, -15)],
 		["aerea", Vector3(-45, 38, 50), Vector3(0, 4, -15)],
 	],
+	"mercado_jauregui": [
+		["esquina", Vector3(97.5, 2.2, 10), Vector3(86, 5, -4)],
+		["letrero", Vector3(-5, 4.9, -9), Vector3(1, 4.5, -14)],
+		["revolucion", Vector3(-9, 6.5, -46), Vector3(-1.5, 6.5, -28)],
+		["entrada", Vector3(95.5, 1.9, -8), Vector3(89, 1.9, -15)],
+		["lucio", Vector3(96, 3.2, -26), Vector3(91.5, 5, -45)],
+		["aerea", Vector3(140, 45, 50), Vector3(45, 3, -25)],
+	],
 	"iglesia_san_jose": [
 		["frente", Vector3(9, -1, 34), Vector3(8, 5, 0)],
 		["esquina", Vector3(32, -2, 30), Vector3(10, 6, -4)],
