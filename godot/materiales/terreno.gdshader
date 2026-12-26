@@ -8,12 +8,18 @@ void vertex() {
 
 void fragment() {
 	vec2 p = mundo.xz;
+	float cerca = cercania(VERTEX);
 	float grande = manchas(p, 0.0043);
 	float medio = manchas(p, 0.047);
-	float fino = texture(ruido, p * 0.71).r;
-	float grano = texture(ruido, p * 3.1).r;
-	float cerca = detalle(p, 0.3);
-	float hebra = mix(0.5, fino * 0.5 + grano * 0.5, cerca);
+	float fino = 0.5;
+	float grano = 0.5;
+	float fibra = 0.0;
+	if (cerca > 0.0) {
+		fino = mix(0.5, texture(ruido, p * 0.71).r, cerca);
+		grano = mix(0.5, texture(ruido, p * 3.1).r, cerca);
+		fibra = detalle(p, 0.3) * cerca;
+	}
+	float hebra = mix(0.5, fino * 0.5 + grano * 0.5, fibra);
 
 	vec3 color = mix(vec3(0.036, 0.066, 0.018), vec3(0.086, 0.122, 0.036), hebra * 0.6 + medio * 0.4);
 	color = mix(color, color * vec3(1.45, 1.10, 0.75), smoothstep(0.45, 0.70, grande) * 0.6);
@@ -26,6 +32,6 @@ void fragment() {
 	ALBEDO = color * mix(1.0, 0.85, agua);
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.2;
-	NORMAL = relieve(VERTEX, NORMAL, (grano + fino) * 0.014 * cerca + medio * 0.12);
+	NORMAL = relieve(VERTEX, NORMAL, (grano + fino) * 0.014 * fibra + medio * 0.12 * cerca);
 	BACKLIGHT = vec3(0.012, 0.018, 0.003);
 }
