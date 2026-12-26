@@ -15,6 +15,23 @@ const ALTURA := 1380.0
 const ROTACION_Y := 0.0
 ## El restaurante que queda debajo del mirador.
 const REEMPLAZA: Array[String] = ["way/659857838"]
+## Suelo ocupado, en (x, norte): el pipeline no pone ahí coches, faroles ni árboles.
+const DESPEJA: Array[Array] = [
+	# Mirador y cuerpo de abajo.
+	[Vector2(-0.1, -53.6), Vector2(-2.9, 0.6), Vector2(-44.8, -0.5), Vector2(-44.1, -10.6), Vector2(-23.9, -10.0), Vector2(-22.0, -54.6)],
+	[Vector2(-21.5, -66.4), Vector2(-10.1, -65.7), Vector2(-10.3, -60.0), Vector2(-4.9, -59.8), Vector2(-5.1, -53.9), Vector2(-21.8, -54.6)],
+	# Escalinatas, con paso libre al pie y arriba.
+	[Vector2(77.1, -24.1), Vector2(61.7, 1.6), Vector2(55.9, -1.9), Vector2(71.2, -27.6)],
+	[Vector2(84.0, -14.9), Vector2(87.0, 5.0), Vector2(83.2, 5.6), Vector2(80.3, -14.4)],
+	[Vector2(-46.1, 4.1), Vector2(-47.2, 27.8), Vector2(-51.0, 27.6), Vector2(-49.9, 3.9)],
+	[Vector2(91.0, 28.6), Vector2(88.5, 61.5), Vector2(85.2, 61.3), Vector2(87.6, 28.4)],
+	[Vector2(14.4, -18.9), Vector2(13.9, -2.3), Vector2(10.7, -2.3), Vector2(11.2, -18.9)],
+	# Quetzalcóatl, fuente y monumentos.
+	[Vector2(40.9, -22.1), Vector2(63.7, -19.3), Vector2(63.0, -13.4), Vector2(40.2, -16.1)],
+	[Vector2(66.2, 59.7), Vector2(70.6, 59.7), Vector2(70.6, 64.1), Vector2(66.2, 64.1)],
+	[Vector2(43.8, 56.0), Vector2(49.6, 56.0), Vector2(49.6, 61.8), Vector2(43.8, 61.8)],
+	[Vector2(-11.6, 50.2), Vector2(-8.6, 50.2), Vector2(-8.6, 53.2), Vector2(-11.6, 53.2)],
+]
 
 const CERCA := 150.0
 const CREMA := "muro_durazno"
