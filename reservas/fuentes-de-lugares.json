@@ -1,9 +1,0 @@
-{
-  "tarea": "fuentes-de-lugares",
-  "autor": "emiliano",
-  "rutas": [
-    "pipeline/naturaleza.py",
-    "pruebas/test_naturaleza.py"
-  ],
-  "desde": "2026-12-26 07:45 UTC"
-}
