@@ -1,0 +1,12 @@
+{
+  "tarea": "lugares-uid",
+  "autor": "emiliano",
+  "rutas": [
+    "godot/landmarks/catedral.gd.uid",
+    "godot/landmarks/comun.gd.uid",
+    "godot/landmarks/lugares.gd.uid",
+    "godot/landmarks/prueba.gd.uid",
+    "godot/landmarks/pruebas.gd.uid"
+  ],
+  "desde": "2026-12-26 05:46 UTC"
+}
