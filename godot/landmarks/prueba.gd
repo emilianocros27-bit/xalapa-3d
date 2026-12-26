@@ -85,6 +85,14 @@ const VISTAS := {
 		["lucio", Vector3(96, 3.2, -26), Vector3(91.5, 5, -45)],
 		["aerea", Vector3(140, 45, 50), Vector3(45, 3, -25)],
 	],
+	"rectoria_uv": [
+		["pasillo", Vector3(9.5, -0.4, 12), Vector3(-3, 6, -10)],
+		["plaza", Vector3(-15, 2.5, -56), Vector3(-6, 7, -28)],
+		["estela", Vector3(87, -11.2, 41), Vector3(77, -8, 18)],
+		["escalinata", Vector3(80, -7.4, 13), Vector3(60, -2, 7)],
+		["pergola", Vector3(-12, 2.1, -20), Vector3(0, 9, 3)],
+		["aerea", Vector3(75, 38, 70), Vector3(8, 2, 0)],
+	],
 	"iglesia_san_jose": [
 		["frente", Vector3(9, -1, 34), Vector3(8, 5, 0)],
 		["esquina", Vector3(32, -2, 30), Vector3(10, 6, -4)],
