@@ -9,6 +9,9 @@ const CIELO := preload("res://ambiente/cielo.gdshader")
 const NEBLINA := preload("res://ambiente/neblina.gdshader")
 ## Lado mayor de la textura de relieve; la neblina no necesita más detalle.
 const LADO_RELIEVE := 512
+## En pantallas de más líneas que estas, la escena se dibuja más chica y se amplía.
+const LINEAS_COMPLETAS := 1200
+const ESCALA_GRANDE := 0.77
 
 ## Material de los bancos de neblina.
 var neblina: ShaderMaterial
@@ -18,6 +21,26 @@ func _ready() -> void:
 	_crear_sol()
 	_crear_entorno()
 	_crear_neblina()
+	_ajustar_escala()
+	get_viewport().size_changed.connect(_ajustar_escala)
+
+
+static func escala_3d(lineas: int) -> float:
+	return ESCALA_GRANDE if lineas > LINEAS_COMPLETAS else 1.0
+
+
+func _ajustar_escala() -> void:
+	var vista := get_viewport()
+	var escala := escala_3d(vista.size.y)
+	if escala == vista.scaling_3d_scale:
+		return
+	vista.scaling_3d_scale = escala
+	if escala == 1.0:
+		vista.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	elif OS.get_name() == "macOS":
+		vista.scaling_3d_mode = Viewport.SCALING_3D_MODE_METALFX_SPATIAL
+	else:
+		vista.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
 
 
 func _crear_sol() -> void:
@@ -39,7 +62,10 @@ func _crear_sol() -> void:
 	sol.directional_shadow_split_1 = 0.06
 	sol.directional_shadow_split_2 = 0.18
 	sol.directional_shadow_split_3 = 0.45
-	sol.directional_shadow_blend_splits = true
+	# Mezclar los cortes cuesta casi 3 ms en una M2 y apenas se nota.
+	sol.directional_shadow_blend_splits = false
+	# Con el valor normal (20 m) los edificios altos pierden su sombra de cerca.
+	sol.directional_shadow_pancake_size = 200.0
 	add_child(sol)
 
 
