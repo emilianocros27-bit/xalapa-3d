@@ -13,6 +13,7 @@ const CAMINATAS := {
 	"palacio_municipal": [Vector3(25.1, -1.53, 6), Vector3(25.1, 0, -20), Vector2(0.0, -3.85)],
 	"iglesia_san_jose": [Vector3(8.7, -2.9, 24), Vector3(8.7, 0, -20), Vector2(0.0, 0.5)],
 	"tlaqna": [Vector3(10, -4.4, 22.4), Vector3(10, 0, -20), Vector2(0.0, -7.7)],
+	"casa_del_lago": [Vector3(-16.7, 0.0, 4.8), Vector3(-34.65, 0, -7.2), Vector2(5.5, -7.0)],
 }
 
 var _fallas := 0
