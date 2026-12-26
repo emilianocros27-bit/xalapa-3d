@@ -1,0 +1,9 @@
+{
+  "tarea": "mobiliario",
+  "autor": "emiliano",
+  "rutas": [
+    "pipeline/mobiliario.py",
+    "pruebas/test_mobiliario.py"
+  ],
+  "desde": "2026-12-26 06:18 UTC"
+}
