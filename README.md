@@ -4,11 +4,12 @@ Réplica 3D de Xalapa, Veracruz, hecha con código por dos personas y sus Claude
 
 - [CLAUDE.md](CLAUDE.md): reglas de trabajo. Claude Code las lee solo.
 - [CONTRATO.md](CONTRATO.md): coordenadas, escala y formato de archivos.
+- [GRAFICOS.md](GRAFICOS.md): calidad visual y herramientas permitidas.
 - [TAREAS.md](TAREAS.md): por dónde empezar.
 
 ## Preparar tu compu
 
-Necesitas Git, Python 3.9 o superior y acceso de escritura al repo. Clónalo,
+Necesitas Git, Python 3.9 o superior, Godot 4.8 y acceso de escritura al repo. Clónalo,
 entra a la carpeta y ejecuta, con un nombre distinto por persona:
 
 ```bash
