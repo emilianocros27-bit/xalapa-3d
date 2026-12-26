@@ -1,9 +1,0 @@
-{
-  "tarea": "parques-pisos",
-  "autor": "emiliano",
-  "rutas": [
-    "pipeline/calles.py",
-    "pruebas/test_calles.py"
-  ],
-  "desde": "2026-12-26 06:22 UTC"
-}
