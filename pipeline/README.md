@@ -13,6 +13,9 @@ genera todo el municipio de Xalapa y su orilla urbana. Si se interrumpe, repetir
 `--continuar`. Deja dos versiones de cada bloque: `salida/bloques/` (completa) y
 `salida/lejos/` (ligera, para verla a distancia).
 
+Ciudad completa: 1,084 bloques (271 km²) y 169,296 edificios, 96,305 con altura
+medida; el resto, estimada. Ocupa cerca de 1 GB más 0.5 GB de datos descargados.
+
 Para trabajar una sola capa:
 
 `terreno.py` escribe solo el relieve en `salida/bloques/` y reemplaza los bloques

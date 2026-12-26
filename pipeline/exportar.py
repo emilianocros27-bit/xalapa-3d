@@ -73,7 +73,8 @@ def edificios_lejos(lista):
 
 def calles_lejos(terreno, capas, i, j):
     region = shapely.union_all([capas[m] for m in ("asfalto", "concreto", "adoquin", "banqueta")])
-    t = calles.cortar(shapely.simplify(region, 0.6), i, j, PASO_LEJOS)
+    # Simplificar puede cruzar bordes; make_valid repara la figura antes de cortarla.
+    t = calles.cortar(shapely.make_valid(shapely.simplify(region, 0.6)), i, j, PASO_LEJOS)
     if not len(t):
         return []
     return [calles.malla_suelo(terreno, t, i, j, 0.6, (0.15, 0.15, 0.145), "calle_lejana", PASO_LEJOS)]
@@ -120,6 +121,18 @@ def hacer_grupo(i0, j0, i1, j1, pedidos):
     return cifras
 
 
+def rellenar_huecos(bloques, limites):
+    """Agrega los bloques vacíos rodeados o casi rodeados por la ciudad."""
+    i0, j0, i1, j1 = limites
+    union = shapely.union_all([shapely.box(i, j, i + 1, j + 1) for i, j in bloques])
+    cerrada = union.buffer(2, join_style="mitre").buffer(-2, join_style="mitre")
+    llena = shapely.union_all([shapely.Polygon(p.exterior) for p in shapely.get_parts(cerrada)])
+    shapely.prepare(llena)
+    dentro = {(i, j) for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)
+              if shapely.contains_xy(llena, i + 0.5, j + 0.5)}
+    return sorted(dentro | set(bloques))
+
+
 def bloques_de_ciudad(limites):
     """Bloques del municipio, más los urbanos pegados a su orilla."""
     zona = zona_de(*limites)
@@ -143,7 +156,7 @@ def bloques_de_ciudad(limites):
             i, j = limites[0] + a, limites[1] + b
             if cuenta[a, b] >= MINIMO_URBANO or municipio.intersects(shapely.box(*zona_de(i, j, i, j))):
                 elegidos.append((i, j))
-    return elegidos
+    return rellenar_huecos(elegidos, limites)
 
 
 def main():
@@ -154,7 +167,8 @@ def main():
     p.add_argument("--procesos", type=int, default=max(1, min(4, (os.cpu_count() or 2) - 2)))
     a = p.parse_args()
     limites = tuple(a.zona or CIUDAD)
-    zona = zona_de(*limites)
+    # Hasta el borde de los grupos, para que ningún proceso descargue por su cuenta.
+    zona = zona_de(*(v // GRUPO * GRUPO for v in limites[:2]), *(v // GRUPO * GRUPO + GRUPO - 1 for v in limites[2:]))
     amplia = (zona[0] - 150, zona[1] - 150, zona[2] + 150, zona[3] + 150)
     for tipo in ("building", "segment", "land_use"):
         preparar(tipo, amplia)
@@ -169,8 +183,12 @@ def main():
         leer_hoja(str(hoja), "S")
     SALIDA.mkdir(parents=True, exist_ok=True)
     LEJOS.mkdir(parents=True, exist_ok=True)
+    registro = SALIDA / "cifras.json"
+    previas = json.loads(registro.read_text(encoding="utf-8")) if registro.exists() else []
     if a.continuar:
-        elegidos = [b for b in elegidos if not (SALIDA / f"{nombre_bloque(*b)}.glb").exists()]
+        # Sin cifras, el bloque es de un grupo que falló a la mitad: se repite.
+        listos = {(c["i"], c["j"]) for c in previas}
+        elegidos = [b for b in elegidos if b not in listos or not (SALIDA / f"{nombre_bloque(*b)}.glb").exists()]
     grupos = {}
     for i, j in elegidos:
         grupos.setdefault((i // GRUPO * GRUPO, j // GRUPO * GRUPO), []).append((i, j))
@@ -189,8 +207,6 @@ def main():
                 print(f"{hechos}/{len(tareas)} grupos, {time.time() - inicio:.0f} s", flush=True)
     escribir_indice(SALIDA)
     escribir_indice(LEJOS)
-    registro = SALIDA / "cifras.json"
-    previas = json.loads(registro.read_text()) if registro.exists() else []
     todas = {(c["i"], c["j"]): c for c in previas + cifras}
     registro.write_text(json.dumps([todas[k] for k in sorted(todas)]) + "\n", encoding="utf-8")
     print(f"{len(cifras)} bloques, {sum(c['edificios'] for c in cifras)} edificios, "

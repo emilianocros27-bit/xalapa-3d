@@ -231,6 +231,8 @@ def malla_guarnicion(terreno, calzada, banqueta, i, j):
     b = np.concatenate([c[1:] for c in tramos])
     largo = np.linalg.norm(b - a, axis=1)
     a, b, largo = a[largo > 0.01], b[largo > 0.01], largo[largo > 0.01]
+    if not len(a):  # solo se tocan en puntos sueltos
+        return None
     izquierda = np.column_stack([a[:, 1] - b[:, 1], b[:, 0] - a[:, 0]]) / largo[:, None]
     medio = (a + b) / 2 + izquierda * 0.05
     shapely.prepare(calzada)

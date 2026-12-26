@@ -2,9 +2,10 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
-from shapely.geometry import box
+from shapely.geometry import Polygon, box
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
 import exportar  # noqa: E402
@@ -23,6 +24,20 @@ class PruebaExportar(unittest.TestCase):
         cara, medio = np.cross(b - a, c - a), (a + b + c) / 3 - (250, 0, -250)
         self.assertEqual(len(falda), 160)
         self.assertTrue(((cara[:, [0, 2]] * medio[:, [0, 2]]).sum(1) > 0).all())
+
+    def test_calles_lejanas_con_figura_invalida(self):
+        t = Terreno(E - 47.5, N - 47.5, np.full((120, 120), 1410.0))
+        x, y = E + 100, N + 100
+        cruzada = Polygon([(x, y), (x + 50, y + 50), (x + 50, y), (x, y + 50)])
+        capas = {m: Polygon() for m in ("asfalto", "concreto", "adoquin", "banqueta")}
+        with mock.patch.object(exportar.shapely, "simplify", return_value=cruzada):
+            malla, = exportar.calles_lejos(t, capas, 0, 0)
+        self.assertGreater(len(malla.triangulos), 0)
+
+    def test_rellena_huecos(self):
+        anillo = [(i, j) for i in range(12) for j in range(12) if not (3 <= i <= 8 and 3 <= j <= 8)]
+        self.assertEqual(len(exportar.rellenar_huecos(anillo, (0, 0, 11, 11))), 144)
+        self.assertEqual(exportar.rellenar_huecos([(0, 0), (9, 0)], (0, 0, 11, 11)), [(0, 0), (9, 0)])
 
     def test_edificios_ligeros(self):
         lista = [Edificio("a", box(0, 0, 5, 5)), Edificio("b", box(0, 0, 20, 20), base=5, techo=9)]
