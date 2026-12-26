@@ -1,0 +1,13 @@
+{
+  "tarea": "terreno",
+  "autor": "emiliano",
+  "rutas": [
+    "pipeline/README.md",
+    "pipeline/contrato.py",
+    "pipeline/glb.py",
+    "pipeline/requirements.txt",
+    "pipeline/terreno.py",
+    "pruebas/test_terreno.py"
+  ],
+  "desde": "2026-12-26 04:01 UTC"
+}
