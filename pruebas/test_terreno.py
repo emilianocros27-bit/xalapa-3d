@@ -11,6 +11,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
 from contrato import H0, bloque_de, esquina  # noqa: E402
 from glb import escribir_glb  # noqa: E402
+from lugares import rebajar, rebajas  # noqa: E402
 from terreno import A_GEO, Terreno, escribir_indice, hoja_de, malla_bloque  # noqa: E402
 
 
@@ -29,6 +30,20 @@ def cargar(i0, j0, i1, j1, formula=plano):
 
 
 class PruebaTerreno(unittest.TestCase):
+    def test_rebajar(self):
+        texto = ("const ESTE := 718000.0\nconst NORTE := 2160500.0\nconst ALTURA := 1400.0\nconst ROTACION_Y := 0.0\n"
+                 "const REBAJA: Array[Array] = [\n\t[Vector3(0, 0, 0), Vector3(20, 2, 0), Vector3(20, 2, -20), Vector3(0, 0, -20)],\n]\n")
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(rebajas(Path(d)).shape, (0, 3, 3))
+            (Path(d) / "a.gd").write_text(texto, encoding="utf-8")
+            caras = rebajas(Path(d))
+        self.assertEqual(caras.shape, (2, 3, 3))
+        e, n = np.array([718010.0, 718030.0]), np.array([2160490.0, 2160505.0, 2160510.0])
+        z = np.array([[1405.0, 1405.0], [1395.0, 1405.0], [1405.0, 1405.0]])
+        # Baja al plano inclinado; no sube lo que ya está abajo ni toca lo de afuera.
+        np.testing.assert_allclose(rebajar(e, n, z, caras), [[1405, 1405], [1395, 1405], [1401, 1405]])
+        self.assertEqual(z[2, 0], 1405)
+
     def test_hojas_conocidas(self):
         # Extensiones tomadas de los archivos auxiliares de INEGI.
         self.assertEqual(str(hoja_de(-96.9236, 19.5273)), "E14B27D4")
