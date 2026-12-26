@@ -1,0 +1,12 @@
+{
+  "tarea": "palacio-gobierno",
+  "autor": "emiliano",
+  "rutas": [
+    "godot/landmarks/comun.gd",
+    "godot/landmarks/lugares.gd",
+    "godot/landmarks/palacio_gobierno.gd",
+    "godot/landmarks/palacio_gobierno.gd.uid",
+    "godot/landmarks/prueba.gd"
+  ],
+  "desde": "2026-12-26 05:46 UTC"
+}
