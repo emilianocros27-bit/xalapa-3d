@@ -145,7 +145,7 @@ func _medir(carpeta: String) -> void:
 			"triangulos": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 			"ojos": str(vista[1]),
 		}
-		await RenderingServer.frame_post_draw
+		RenderingServer.force_draw()  # macOS no dibuja una ventana tapada y la espera no acabaría
 		get_viewport().get_texture().get_image().save_png(carpeta.path_join(vista[0] + ".png"))
 	var texto := JSON.stringify(resultado, "  ", false)
 	FileAccess.open(carpeta.path_join("medicion.json"), FileAccess.WRITE).store_string(texto)
