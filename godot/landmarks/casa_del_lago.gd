@@ -52,35 +52,6 @@ const ALERO_ORIENTE := 10.8
 const CUMBRE_ORIENTE := 13.6
 
 
-## Obra con teja. Su material necesita UV en metros: a lo largo del alero y
-## pendiente arriba, que salen de la normal de cada triángulo.
-class ConTeja extends Obra:
-	func malla(materiales: Dictionary) -> ArrayMesh:
-		var v: PackedVector3Array = _puntos["teja"]
-		var n: PackedVector3Array = _normales["teja"]
-		_puntos.erase("teja")
-		var m := super(materiales)
-		_puntos["teja"] = v
-		var uv := PackedVector2Array()
-		for k in v.size():
-			var alero := (Vector3.UP.cross(n[k]) if absf(n[k].y) < 0.999 else Vector3.RIGHT).normalized()
-			uv.append(Vector2(v[k].dot(alero), v[k].dot(n[k].cross(alero))))
-		var arreglos := []
-		arreglos.resize(Mesh.ARRAY_MAX)
-		arreglos[Mesh.ARRAY_VERTEX] = v
-		arreglos[Mesh.ARRAY_NORMAL] = n
-		arreglos[Mesh.ARRAY_TEX_UV] = uv
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arreglos)
-		if not materiales.has("teja"):
-			var liso := StandardMaterial3D.new()
-			liso.resource_name = "teja"
-			liso.albedo_color = Color("74483a")
-			liso.roughness = 0.9
-			materiales["teja"] = liso
-		m.surface_set_material(m.get_surface_count() - 1, materiales["teja"])
-		return m
-
-
 static func crear(materiales := {}) -> Node3D:
 	var raiz := Node3D.new()
 	raiz.name = "CasaDelLago"
@@ -90,16 +61,14 @@ static func crear(materiales := {}) -> Node3D:
 		parte.mesh = construir(detalle).malla(materiales)
 		if detalle:
 			parte.visibility_range_end = CERCA
-			parte.visibility_range_end_margin = 10.0
 		else:
 			parte.visibility_range_begin = CERCA
-			parte.visibility_range_begin_margin = 10.0
 		raiz.add_child(parte)
 	return raiz
 
 
 static func construir(detalle: bool) -> Obra:
-	var o := ConTeja.new()
+	var o := Obra.new()
 	_cuerpos(o)
 	_techos(o)
 	_patio(o, detalle)
