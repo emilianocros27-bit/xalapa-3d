@@ -224,7 +224,7 @@ def hacer_grupo(i0, j0, i1, j1, pedidos):
     parques = shapely.union_all([shapely.make_valid(geometria_utm(f)) for f in descargar("land_use", amplia) if f.get("class") == "park"])
     calzada = shapely.union_all([capas["asfalto"], capas["concreto"], capas["andador"], capas["adoquin"].difference(parques)])
     cauces = shapely.difference(cauces, shapely.union_all([casas, calzada, *lagos]))
-    a = arboles(terreno, superficie, casas, calzada, shapely.union_all([cauces, *lagos]), zona)
+    a = arboles(terreno, superficie, casas.union(edificios.despejados()), calzada, shapely.union_all([cauces, *lagos]), zona)
     bi, bj = np.floor((a[:, 0] - E0) / LADO), np.floor((a[:, 1] - N0) / LADO)
     cifras = []
     for i, j in pedidos:

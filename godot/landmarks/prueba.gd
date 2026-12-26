@@ -21,6 +21,16 @@ const VISTAS := {
 		["aerea", Vector3(75, 48, 60), Vector3(15, 6, -20)],
 		["lejos", Vector3(130, 70, 190), Vector3(10, 10, -20)],
 	],
+	"parque_juarez": [
+		["mirador", Vector3(-4, 8, 14), Vector3(-14, 6.5, 50)],
+		["desde_abajo", Vector3(14, 1.5, 46), Vector3(-6, 3.5, 20)],
+		["escalinata", Vector3(79, -2.2, 33), Vector3(64, 0, 9)],
+		["quetzalcoatl", Vector3(37.5, 1.4, 27), Vector3(47, 1.2, 18)],
+		["serpiente", Vector3(50, 4.2, 34), Vector3(53, 0.6, 18)],
+		["fuente", Vector3(74, 7.4, -57), Vector3(66, 6, -64)],
+		["monumento", Vector3(39, 7.3, -52), Vector3(47, 7.3, -59)],
+		["aerea", Vector3(75, 45, 75), Vector3(15, 0, -15)],
+	],
 	"palacio_gobierno": [
 		["frente", Vector3(44, 5, 34), Vector3(44.5, 8, 0)],
 		["esquina", Vector3(98, 3, 20), Vector3(60, 7, 0)],
