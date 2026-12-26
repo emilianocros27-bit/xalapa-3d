@@ -1,7 +1,7 @@
 # Contrato técnico
 
 Lo que ambos lados deben respetar para que las piezas encajen.
-Versión: 3. Cambia solo por pull request aprobado por las dos personas.
+Versión: 4. Cambia solo por pull request aprobado por las dos personas.
 
 ## Coordenadas
 
@@ -58,7 +58,21 @@ Cada malla trae un material con nombre; en Godot se sustituye por su shader:
 - `calles`: `asfalto`, `concreto`, `adoquin`, `escalones`, `andador`,
   `banqueta`, `guarnicion`, `pintura_blanca`, `pintura_amarilla`.
 
-Todavía no hay UV: usar mapeo por posición (triplanar).
+`terreno` y `calles` no traen UV: usar mapeo por posición (triplanar).
+
+### UV de `edificios`
+
+Llevan medidas para dibujar ventanas, zócalo y color por casa. Iguales en
+`bloques/` y `lejos/`. Muro = cada tramo recto del contorno.
+
+| Canal | Muros | Techos |
+|---|---|---|
+| `TEXCOORD_0` | (metros desde el inicio del tramo, metros sobre el suelo en ese punto; negativo en el cimiento) | (este, norte) en metros dentro del bloque |
+| `TEXCOORD_1` | (largo del tramo en metros, pisos + azar) | (0, pisos + azar) |
+
+`pisos` es un entero desde 1: el de Overture o, si falta, la altura entre 3 m.
+`azar` va de 0 a 0.99 y es fijo por edificio. En el shader: `floor(UV2.y + 0.001)`
+y `fract(UV2.y + 0.001)`, para no fallar por redondeo.
 
 ## Índice
 

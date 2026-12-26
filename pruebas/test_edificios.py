@@ -73,13 +73,32 @@ class PruebaEdificios(unittest.TestCase):
         # Con caras bien orientadas, el volumen firmado (sin piso) da el real.
         patio = Polygon(cuadro(30).exterior.coords, [box(E + 10, N + 10, E + 20, N + 20).exterior.coords])
         for p in (cuadro(30), patio, Polygon([(E, N), (E + 30, N), (E + 30, N + 10), (E + 10, N + 10), (E + 10, N + 30), (E, N + 30)])):
-            e = Edificio("way/1", orient(p), base=H0, techo=H0 + 10)
+            e = Edificio("way/1", orient(p), base=H0, techo=H0 + 10, terreno=rejilla(lambda e, n: H0))
             m = malla_edificios([e], 0, 0)
             self.assertAlmostEqual(volumen(m), p.area * 10, delta=1e-3)
             a, b, c = (m.posiciones[m.triangulos[:, k]] for k in range(3))
             cara = np.cross(b - a, c - a)
             self.assertTrue((np.einsum("ij,ij->i", cara, m.normales[m.triangulos[:, 0]]) > 0).all())
             np.testing.assert_allclose(m.posiciones.min(0), [100, 0, -130], atol=1e-6)
+
+    def test_uv_en_metros_sobre_el_suelo(self):
+        def suelo(e, n):
+            return 1410 + 0.2 * (e - E)
+        e = self.altura(suelo, lambda a, b: suelo(a, b) + 9)
+        m = malla_edificios([e], 0, 0)
+        muros, techo = np.abs(m.normales[:, 1]) < 0.5, m.normales[:, 1] > 0.5
+        x, y = m.posiciones[:, 0] + E - 100, m.posiciones[:, 1] + H0
+        np.testing.assert_allclose(m.uv[muros, 1], y[muros] - suelo(x[muros], 0), atol=0.01)
+        self.assertLess(m.uv[muros, 1].min(), 0)
+        for k in range(0, muros.sum(), 4):
+            largo = np.linalg.norm(m.posiciones[k + 1] - m.posiciones[k])
+            np.testing.assert_allclose(m.uv[k:k + 4, 0], [0, largo, largo, 0], atol=1e-6)
+            np.testing.assert_allclose(m.uv2[k:k + 4, 0], largo, atol=1e-6)
+        np.testing.assert_allclose(m.uv[techo], np.column_stack([m.posiciones[techo, 0], -m.posiciones[techo, 2]]))
+        self.assertTrue((m.uv2[techo, 0] == 0).all())
+        clave = np.unique(m.uv2[:, 1])
+        self.assertEqual(len(clave), 1)
+        self.assertEqual(int(np.float32(clave[0]) + 0.001), e.pisos)
 
     def test_lectura_overture(self):
         patio = Polygon(cuadro(30).exterior.coords, [box(E + 10, N + 10, E + 20, N + 20).exterior.coords])

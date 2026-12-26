@@ -15,6 +15,7 @@ import os
 import shutil
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import replace
 
 import numpy as np
 import shapely
@@ -67,7 +68,7 @@ def edificios_lejos(lista):
         if p.geom_type != "Polygon" or p.is_empty or not p.is_valid:
             p = shapely.Polygon(e.contorno.exterior)
         p = shapely.geometry.polygon.orient(p)
-        ligeros.append(edificios.Edificio(e.id, p, base=e.base - 3, techo=e.techo))
+        ligeros.append(replace(e, contorno=p, base=e.base - 3))
     return ligeros
 
 

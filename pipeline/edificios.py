@@ -8,6 +8,7 @@ edificio registra de dónde salió su altura.
 import argparse
 import json
 import re
+import zlib
 from collections import Counter
 from dataclasses import dataclass, field
 from functools import partial
@@ -46,6 +47,16 @@ class Edificio:
     techo: float = 0.0
     alto: float = 0.0     # del suelo medio al techo
     origen: str = ""      # lidar, overture o estimado
+    terreno: Terreno = None  # suelo bajo el edificio, para medir los muros
+
+    @property
+    def pisos(self):
+        return max(1, int(self.datos.get("pisos") or round(self.alto / ALTO_PISO)))
+
+    @property
+    def azar(self):
+        """De 0 a 0.99, siempre igual para el mismo edificio."""
+        return zlib.crc32(self.id.encode()) % 100 / 100
 
 
 def _identidad(fila):
@@ -118,15 +129,20 @@ def asignar_alturas(edificios, terreno, superficie):
         # En una ladera, el techo nunca queda enterrado del lado alto.
         e.techo = max(float(np.median(suelo)) + alto, float(orilla.max()) + ALTO_MINIMO)
         e.alto = e.techo - float(np.median(suelo))
+        e.terreno = terreno
 
 
 def malla_edificios(edificios, i, j):
-    """Una sola malla con muros y techos planos, local al bloque."""
+    """Una sola malla con muros y techos planos, local al bloque.
+
+    Las UV llevan metros y datos del edificio, no texturas: ver CONTRATO.md.
+    """
     este0, norte0 = esquina(i, j)
-    posiciones, normales, triangulos, total = [], [], [], 0
+    posiciones, normales, triangulos, uvs, uvs2, total = [], [], [], [], [], 0
     for e in edificios:
         anillos = [np.asarray(a.coords)[:-1] - (este0, norte0) for a in (e.contorno.exterior, *e.contorno.interiors)]
         y0, y1 = e.base - H0, e.techo - H0
+        clave = e.pisos + e.azar
         for a in anillos:  # exterior antihorario y huecos horarios: el muro mira afuera
             b = np.roll(a, -1, axis=0)
             d = b - a
@@ -137,6 +153,11 @@ def malla_edificios(edificios, i, j):
             v[:, 0], v[:, 1] = (np.column_stack([q[:, 0], np.full(n, y0), -q[:, 1]]) for q in (a, b))
             v[:, 2], v[:, 3] = (np.column_stack([q[:, 0], np.full(n, y1), -q[:, 1]]) for q in (b, a))
             normal = np.column_stack([d[:, 1], np.zeros(n), d[:, 0]]) / largo[:, None]
+            sa, sb = (e.terreno.altura(q[:, 0] + este0, q[:, 1] + norte0) - H0 for q in (a, b))
+            cero = np.zeros(n)
+            uvs.append(np.stack([np.column_stack(q) for q in ((cero, y0 - sa), (largo, y0 - sb),
+                                                             (largo, y1 - sb), (cero, y1 - sa))], 1).reshape(-1, 2))
+            uvs2.append(np.repeat(np.column_stack([largo, np.full(n, clave)]), 4, axis=0))
             k = total + 4 * np.arange(n)[:, None]
             posiciones.append(v.reshape(-1, 3))
             normales.append(np.repeat(normal, 4, axis=0))
@@ -150,9 +171,12 @@ def malla_edificios(edificios, i, j):
         t[reves] = t[reves][:, ::-1]
         posiciones.append(np.column_stack([p[:, 0], np.full(len(p), y1), -p[:, 1]]))
         normales.append(np.tile([0.0, 1.0, 0.0], (len(p), 1)))
+        uvs.append(p)
+        uvs2.append(np.tile([0.0, clave], (len(p), 1)))
         triangulos.append(t + total)
         total += len(p)
-    return Malla(np.vstack(posiciones), np.vstack(normales), np.vstack(triangulos), COLOR)
+    return Malla(np.vstack(posiciones), np.vstack(normales), np.vstack(triangulos), COLOR,
+                 uv=np.vstack(uvs), uv2=np.vstack(uvs2))
 
 
 def plazas(zona):
