@@ -12,7 +12,8 @@ const ESTE := 718598.2
 const NORTE := 2160742.4
 const ALTURA := 1384.5
 const ROTACION_Y := 0.0
-const REEMPLAZA: Array[String] = ["way/426574584"]
+# Las otras dos huellas son detecciones falsas sobre el atrio y su estacionamiento.
+const REEMPLAZA: Array[String] = ["way/426574584", "ee3c750f-a52f-42da-93b3-ee62948cde4c", "5d286fee-f750-4d3a-8413-2ce0403b0428"]
 
 const CERCA := 170.0
 const CIMIENTO := -7.0
@@ -28,7 +29,7 @@ const ATRIO_IZQ := -12.6
 const ATRIO_DER := 21.6
 const ATRIO := 16.5
 const ESCALERA := 4.4
-const ESCALONES := 22
+const ESCALONES := 16
 
 const MURO := "muro_crema"
 const CLARO := "moldura_blanca"
@@ -265,13 +266,13 @@ static func _atrio(o: Obra, detalle: bool) -> void:
 	o.caja("cantera", Vector3(ATRIO_IZQ, CIMIENTO, -0.3), Vector3(ATRIO_DER, 0.0, fin - largo))
 	for tramo: Array in [[ATRIO_IZQ, a], [b, ATRIO_DER]]:
 		o.caja("cantera", Vector3(tramo[0], CIMIENTO, fin - largo), Vector3(tramo[1], 0.0, fin))
-	for k in ESCALONES if detalle else ESCALONES / 3:
-		var n := float(ESCALONES if detalle else ESCALONES / 3)
+	for k in ESCALONES if detalle else ESCALONES / 4:
+		var n := float(ESCALONES if detalle else ESCALONES / 4)
 		var alto := ESCALONES * 0.175 / n
 		o.caja("cantera", Vector3(a, CIMIENTO, fin - largo + k * largo / n), Vector3(b, -(k + 1) * alto, fin - largo + (k + 1) * largo / n))
 	# Talud: perfil (hacia afuera, y).
 	var talud := PackedVector2Array([Vector2(-0.6, CIMIENTO), Vector2(0.8, CIMIENTO), Vector2(0.0, 0.25), Vector2(-0.6, 0.25)])
-	var rojo := PackedVector2Array([Vector2(-0.3, CIMIENTO), Vector2(0.88, CIMIENTO), Vector2(0.5, -2.9), Vector2(-0.3, -2.9)])
+	var rojo := PackedVector2Array([Vector2(-0.3, CIMIENTO), Vector2(0.88, CIMIENTO), Vector2(0.42, -1.9), Vector2(-0.3, -1.9)])
 	var frentes: Array[Array] = [[ATRIO_IZQ, a], [b, ATRIO_DER]]
 	for t in frentes:
 		o.lugar = Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(t[1], 0, ATRIO))
@@ -284,6 +285,9 @@ static func _atrio(o: Obra, detalle: bool) -> void:
 	o.extruir(MURO, talud, -ATRIO, 0.3)
 	o.extruir(ZOCALO, rojo, -ATRIO, 0.3)
 	_libre(o)
+	for x: float in [ATRIO_IZQ, ATRIO_DER]:
+		_esquina(o, MURO, x, Vector2(0.0, 0.25), Vector2(0.8, CIMIENTO))
+		_esquina(o, ZOCALO, x, Vector2(0.42, -1.9), Vector2(0.88, CIMIENTO))
 	# Balaustrada al frente; barda ciega con filo rojo a los lados.
 	for t in frentes:
 		if detalle:
@@ -304,5 +308,21 @@ static func _atrio(o: Obra, detalle: bool) -> void:
 		o.caja(CLARO, Vector3(x - 0.05, 0.95, fin - largo), Vector3(x + 0.35, 1.05, fin))
 	if detalle:
 		o.lugar = Transform3D(Basis.IDENTITY, Vector3(CENTRO, 0, ATRIO))
-		o.barandal(-ESCALERA / 2.0, ESCALERA / 2.0, -3.7, 0.0, 2.4, 0.16)
+		o.barandal(-ESCALERA / 2.0, ESCALERA / 2.0, -2.9, 0.0, 2.4, 0.16)
 	_libre(o)
+
+
+## Cierra la esquina entre dos taludes. `arriba` y `abajo`: (hacia afuera, y).
+static func _esquina(o: Obra, material: String, x: float, arriba: Vector2, abajo: Vector2) -> void:
+	var s := 1.0 if x > 0.0 else -1.0
+	var p := func(v: Vector2, fx: float, fz: float) -> Vector3: return Vector3(x + s * fx * v.x, v.y, ATRIO + fz * v.x)
+	var caras := [
+		[p.call(arriba, 0, 1), p.call(abajo, 0, 1), p.call(abajo, 1, 1), p.call(arriba, 1, 1)],
+		[p.call(arriba, 1, 1), p.call(abajo, 1, 1), p.call(abajo, 1, 0), p.call(arriba, 1, 0)],
+		[p.call(arriba, 0, 0), p.call(arriba, 0, 1), p.call(arriba, 1, 1), p.call(arriba, 1, 0)],
+	]
+	for c: Array in caras:
+		if s > 0.0:
+			o.cuadro(material, c[0], c[1], c[2], c[3])
+		else:
+			o.cuadro(material, c[3], c[2], c[1], c[0])
