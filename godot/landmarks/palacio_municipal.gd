@@ -81,8 +81,8 @@ static func _cuerpo(o: Obra) -> void:
 	o.levantar("azotea", arriba, AZOTEA - 0.05, AZOTEA)
 	# Piso del portal y escalones: la calle baja hacia el poniente.
 	o.caja(PIEDRA, Vector3(-0.1, CIMIENTO, -PORTAL), Vector3(LARGO + 0.1, 0.0, 0.5))
-	for k in 8:
-		o.caja(PIEDRA, Vector3(-0.1, CIMIENTO, 0.5 + k * 0.32), Vector3(LARGO + 0.1, -0.19 * (k + 1), 0.82 + k * 0.32))
+	for k in 9:  # de 17 cm: es lo que sube la cámara al caminar
+		o.caja(PIEDRA, Vector3(-0.1, CIMIENTO, 0.5 + k * 0.285), Vector3(LARGO + 0.1, -0.17 * (k + 1), 0.785 + k * 0.285))
 
 
 static func _centro(k: int) -> float:
