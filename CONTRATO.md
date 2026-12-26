@@ -1,7 +1,7 @@
 # Contrato técnico
 
 Lo que ambos lados deben respetar para que las piezas encajen.
-Versión: 5. Cambia solo por pull request aprobado por las dos personas.
+Versión: 6. Cambia solo por pull request aprobado por las dos personas.
 
 ## Coordenadas
 
@@ -166,6 +166,15 @@ static func crear(materiales := {}) -> Node3D:
 - `godot/landmarks/lugares.gd` los coloca todos: cada lugar nuevo se suma ahí.
 - El pipeline lee `REEMPLAZA` y no dibuja esos edificios en `bloques/` ni en
   `lejos/`. Por eso cada lugar incluye un nivel ligero visible a toda distancia.
+- Dos constantes opcionales, que también lee el pipeline. Llevan solo números y
+  el corchete final va al inicio de su línea:
+  - `DESPEJA`: contornos de `Vector2(x, fondo)`, con `fondo = -z`. Ahí no pone
+    coches, postes, bancas ni árboles. Para escaleras, atrios y explanadas.
+  - `REBAJA`: contornos convexos de `Vector3` en los ejes del lugar. El terreno
+    no sube de ese plano. Para sótanos y gradas hundidas.
+- Al cambiar cualquiera de estas constantes hay que regenerar sus bloques.
+- Los lugares son sólidos al caminar. Los escalones miden 17 cm como máximo: con
+  más, la cámara no sube.
 - `materiales` sustituye por nombre. Si falta uno, se usa un color liso:
   `muro_crema`, `muro_verde`, `moldura_blanca`, `zocalo_rojo`, `cupula_roja`,
   `vidrio`, `madera`, `piedra`, `cantera`, `bronce`, `herreria`, `sombra`,
