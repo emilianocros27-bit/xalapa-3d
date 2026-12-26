@@ -13,6 +13,10 @@ const NORTE := 2160486.5
 const ALTURA := 1386.8
 const ROTACION_Y := 0.1135
 const REEMPLAZA: Array[String] = ["way/146836892"]
+## Escalones frente al portal, en (x, fondo): el pipeline no pone nada ahí.
+const DESPEJA: Array[Array] = [
+	[Vector2(-0.2, -3.2), Vector2(50.5, -3.2), Vector2(50.5, 0.0), Vector2(-0.2, 0.0)],
+]
 
 const CERCA := 170.0
 const CIMIENTO := -4.0
