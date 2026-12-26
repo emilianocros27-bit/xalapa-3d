@@ -1,0 +1,12 @@
+{
+  "tarea": "parque-juarez",
+  "autor": "felix",
+  "rutas": [
+    "godot/landmarks/comun.gd",
+    "godot/landmarks/lugares.gd",
+    "godot/landmarks/parque_juarez.gd",
+    "godot/landmarks/parque_juarez.gd.uid",
+    "godot/landmarks/prueba.gd"
+  ],
+  "desde": "2026-12-26 06:55 UTC"
+}
