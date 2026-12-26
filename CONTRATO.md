@@ -68,11 +68,34 @@ Llevan medidas para dibujar ventanas, zócalo y color por casa. Iguales en
 | Canal | Muros | Techos |
 |---|---|---|
 | `TEXCOORD_0` | (metros desde el inicio del tramo, metros sobre el suelo en ese punto; negativo en el cimiento) | (este, norte) en metros dentro del bloque |
-| `TEXCOORD_1` | (largo del tramo en metros, pisos + azar) | (0, pisos + azar) |
+| `TEXCOORD_1` | (largo del tramo en metros, pisos + azar) | (1 si lleva teja o 0, pisos + azar) |
 
 `pisos` es un entero desde 1: el de Overture o, si falta, la altura entre 3 m.
+Si es 0, las ventanas ya son piezas aparte: el shader no debe dibujarlas. Así
+viene todo `bloques/`; en `lejos/` siempre es 1 o más.
 `azar` va de 0 a 0.99 y es fijo por edificio. En el shader: `floor(UV2.y + 0.001)`
 y `fract(UV2.y + 0.001)`, para no fallar por redondeo.
+
+### Tejados y piezas repetidas
+
+En `bloques/`, el nodo `edificios` suma los materiales `teja` (con UV: metros a
+lo largo del alero y metros pendiente arriba) y `madera` (debajo del alero).
+
+`salida/bloques/b_{i}_{j}.piezas.f32` trae ventanas, balcones y demás. Un
+renglón de 8 `float32` little-endian por pieza:
+`x, y, z, giro, ancho, alto, tipo, azar`.
+
+- (x, y, z): centro de la base de la pieza, sobre el muro y local al bloque.
+- `giro`: radianes alrededor de Y. Con giro 0, el frente mira a +Z.
+- `tipo`: 0 ventana, 1 ventana alta, 2 balcón, 3 puerta, 4 cortina metálica,
+  5 tinaco, 6 cornisa.
+- El visor las dibuja como copias y pasa (azar, ancho, alto, tipo) en
+  `INSTANCE_CUSTOM`.
+
+Son una aproximación: ninguna fuente dice dónde está cada ventana.
+
+En `lejos/`, las casas de menos de 110 m² van en el nodo `edificios_chicos`, con
+el material `edificios`, para dejar de dibujarlas a varios kilómetros.
 
 ## Árboles y agua
 
@@ -143,6 +166,6 @@ static func crear(materiales := {}) -> Node3D:
 - `materiales` sustituye por nombre. Si falta uno, se usa un color liso:
   `muro_crema`, `muro_verde`, `moldura_blanca`, `zocalo_rojo`, `cupula_roja`,
   `vidrio`, `madera`, `piedra`, `cantera`, `bronce`, `herreria`, `sombra`,
-  `toldo_verde`, `tela_roja`, `azotea`. Sin UV: mapeo por posición.
+  `toldo_verde`, `tela_roja`, `azotea`, `teja`, `cortina`, `tinaco`. Sin UV: mapeo por posición.
 
 GDScript guarda los `Vector3` en 32 bits: resta `E0` y `N0` antes de crear uno.
