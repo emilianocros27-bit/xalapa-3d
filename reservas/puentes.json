@@ -1,9 +1,0 @@
-{
-  "tarea": "puentes",
-  "autor": "emiliano",
-  "rutas": [
-    "pipeline/puentes.py",
-    "pruebas/test_puentes.py"
-  ],
-  "desde": "2026-12-26 06:29 UTC"
-}
