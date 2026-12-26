@@ -1,7 +1,7 @@
 # Contrato técnico
 
 Lo que ambos lados deben respetar para que las piezas encajen.
-Versión: 1. Cambia solo por pull request aprobado por las dos personas.
+Versión: 2. Cambia solo por pull request aprobado por las dos personas.
 
 ## Coordenadas
 
@@ -12,7 +12,7 @@ Versión: 1. Cambia solo por pull request aprobado por las dos personas.
 | Origen norte `N0` | 2160500 m |
 | Altura base `H0` | 1400 m sobre el nivel del mar |
 | Escala | 1 unidad = 1 metro |
-| Ejes | X = este, Y = arriba, Z = sur (mano derecha, como glTF) |
+| Ejes | X = este, Y = arriba, Z = sur (mano derecha, como glTF y Godot) |
 
 ```text
 x = este - E0
@@ -39,6 +39,9 @@ nombre = "b_{i}_{j}"      ejemplo: b_0_0, b_-1_2
 - Dentro del bloque: X de 0 a 500, Z de 0 a -500.
 - Un edificio pertenece al bloque donde cae su centroide. Puede sobresalir.
 - Nodos dentro del `.glb`: `terreno`, `calles`, `edificios`.
+- `terreno` es respaldo y vista lejana. El terreno principal usa Terrain3D.
+- En desarrollo, el visor carga los `.glb` con `GLTFDocument` desde
+  `salida/bloques/`, sin copiarlos al proyecto.
 
 ## Índice
 
@@ -53,16 +56,36 @@ nombre = "b_{i}_{j}"      ejemplo: b_0_0, b_-1_2
 }
 ```
 
-## Landmarks
+## Alturas para Terrain3D
 
-Un archivo por edificio en `landmarks/`, que exporta:
+El pipeline también entrega toda la zona como una sola rejilla:
 
-```ts
-import type { Group } from "three";
+- `salida/terreno/alturas.f32`: `float32` little-endian, por filas de norte a
+  sur y, en cada fila, de oeste a este. Valor = altura - `H0`, en metros.
+- `salida/terreno/alturas.json`:
 
-export const ubicacion = { este: 0, norte: 0, altura: 0, rotacionY: 0 };
-export const reemplaza: string[] = []; // IDs de OSM que oculta, ej. "way/123"
-export function crear(): Group;        // implementar; base en y = 0
+```json
+{ "version": 1, "ancho": 201, "alto": 201, "paso": 5, "x0": -500, "z0": -500 }
 ```
 
-`este`, `norte` y `altura` van en UTM y metros reales; `rotacionY`, en radianes.
+`x0` y `z0` son las coordenadas locales de la primera muestra (noroeste).
+`paso` equivale a `vertex_spacing` en Terrain3D.
+
+## Landmarks
+
+Un archivo por edificio en `godot/landmarks/`:
+
+```gdscript
+extends RefCounted
+
+const ESTE := 0.0      # UTM, metros
+const NORTE := 0.0     # UTM, metros
+const ALTURA := 0.0    # metros sobre el nivel del mar
+const ROTACION_Y := 0.0  # radianes
+const REEMPLAZA: Array[String] = []  # IDs de OSM que oculta, ej. "way/123"
+
+static func crear() -> Node3D:
+	return Node3D.new()  # geometría con base en y = 0
+```
+
+GDScript guarda los `Vector3` en 32 bits: resta `E0` y `N0` antes de crear uno.
