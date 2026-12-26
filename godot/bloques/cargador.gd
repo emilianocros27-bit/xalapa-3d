@@ -10,8 +10,12 @@ signal cerca_listo
 signal lejos_listo
 
 const Contrato := preload("res://visor/contrato.gd")
-const MAX_TAREAS := 3
-const POR_CUADRO := 2  # bloques que entran a la escena por cuadro, para no trabarla
+## Bloques en lectura o en espera de entrar a la escena. Varios por cuadro, para
+## avanzar aunque bajen los FPS; Godot decide cuántos hilos los leen.
+const MAX_TAREAS := 24
+## Parte de cada cuadro para meter bloques a la escena, y su mínimo en segundos.
+const PARTE_DEL_CUADRO := 0.2
+const MINIMO := 0.004
 
 ## Bloques con detalle alrededor de la cámara: 1 da 3 x 3, 2 da 5 x 5.
 @export var radio_cerca := 1
@@ -47,14 +51,11 @@ func _exit_tree() -> void:
 	for id: int in _tareas.values():
 		WorkerThreadPool.wait_for_task_completion(id)
 	_tareas.clear()
-	for t in _terminados:
-		if t.nodo:
-			t.nodo.free()
 	_terminados.clear()
 
 
-func _process(_delta: float) -> void:
-	_integrar()
+func _process(delta: float) -> void:
+	_integrar(maxf(MINIMO, delta * PARTE_DEL_CUADRO))
 	var camara := get_viewport().get_camera_3d()
 	if camara:
 		var p := camara.global_position
@@ -138,34 +139,113 @@ func _pedir() -> void:
 
 func _lanzar(capa: String, b: Vector2i) -> void:
 	var clave := [capa, b]
-	if _tareas.size() >= MAX_TAREAS or _tareas.has(clave):
+	if _tareas.has(clave) or _tareas.size() >= MAX_TAREAS:
 		return
 	var colisiones := con_colisiones and capa == "bloques"
-	_tareas[clave] = WorkerThreadPool.add_task(_leer_bloque.bind(clave, _indice[capa][b], colisiones))
+	_tareas[clave] = WorkerThreadPool.add_task(_leer_bloque.bind(clave, _indice[capa][b], colisiones, _terminados, _candado))
 
 
-## Corre en otro hilo: no toca la escena ni el estado del nodo, salvo `_terminados`.
-func _leer_bloque(clave: Array, ruta: String, colisiones: bool) -> void:
-	var documento := GLTFDocument.new()
+## Corre en otro hilo. Solo lee datos: crear mallas, materiales o nodos aquí
+## obliga a esperar al hilo principal, y si este espera al hilo, se traban los dos.
+## Es estática para que el nodo se pueda liberar mientras hay lecturas en curso.
+static func _leer_bloque(clave: Array, ruta: String, colisiones: bool, lista: Array[Dictionary], candado: Mutex) -> void:
+	var t := {"clave": clave, "ruta": ruta, "estado": null, "materiales": [], "caras": []}
+	var bytes := _sin_materiales(FileAccess.get_file_as_bytes(ruta), t.materiales)
 	var estado := GLTFState.new()
-	var nodo: Node = null
-	if documento.append_from_file(ruta, estado) == OK:
-		nodo = documento.generate_scene(estado)
-	if nodo and colisiones:
+	if not bytes.is_empty() and GLTFDocument.new().append_from_buffer(bytes, "", estado) == OK:
+		t.estado = estado
+		if colisiones:
+			for malla: GLTFMesh in estado.get_meshes():
+				t.caras.append(_caras(malla.mesh))
+	candado.lock()
+	lista.append(t)
+	candado.unlock()
+
+
+## Quita los materiales del .glb y anota en `por_malla` los de cada superficie.
+static func _sin_materiales(bytes: PackedByteArray, por_malla: Array) -> PackedByteArray:
+	if bytes.size() < 20 or bytes.slice(0, 4).get_string_from_ascii() != "glTF":
+		return PackedByteArray()
+	var fin := 20 + bytes.decode_u32(12)
+	var datos: Variant = JSON.parse_string(bytes.slice(20, fin).get_string_from_utf8())
+	if not datos is Dictionary:
+		return PackedByteArray()
+	var originales: Array = datos.get("materials", [])
+	for malla: Dictionary in datos.get("meshes", []):
+		var suyos := []
+		for parte: Dictionary in malla.primitives:
+			suyos.append(originales[int(parte.material)] if parte.has("material") else {})
+			parte.erase("material")
+		por_malla.append(suyos)
+	datos.erase("materials")
+	var texto := JSON.stringify(datos).to_utf8_buffer()
+	while texto.size() % 4:
+		texto.append(0x20)
+	var salida_glb := bytes.slice(0, 20)
+	salida_glb.encode_u32(8, 20 + texto.size() + bytes.size() - fin)
+	salida_glb.encode_u32(12, texto.size())
+	salida_glb.append_array(texto)
+	salida_glb.append_array(bytes.slice(fin))
+	return salida_glb
+
+
+static func _caras(malla: ImporterMesh) -> PackedVector3Array:
+	var caras := PackedVector3Array()
+	for s in malla.get_surface_count():
+		var arreglos := malla.get_surface_arrays(s)
+		var puntos: PackedVector3Array = arreglos[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arreglos[Mesh.ARRAY_INDEX]
+		var base := caras.size()
+		caras.resize(base + indices.size())
+		for k in indices.size():
+			caras[base + k] = puntos[indices[k]]
+	return caras
+
+
+func _crear_bloque(t: Dictionary, detalle: bool) -> Node3D:
+	if not t.estado:
+		return null
+	var bloque := Node3D.new()
+	var mallas: Array[GLTFMesh] = t.estado.get_meshes()
+	for n: GLTFNode in t.estado.get_nodes():
+		if n.mesh < 0:
+			continue
+		var parte := MeshInstance3D.new()
+		parte.name = n.original_name
+		parte.transform = n.xform
+		parte.mesh = mallas[n.mesh].mesh.get_mesh()
+		for s in parte.mesh.get_surface_count():
+			parte.mesh.surface_set_material(s, _material(t.materiales[n.mesh][s]))
+		if not detalle:
+			parte.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bloque.add_child(parte)
+	if t.caras:
 		var cuerpo := StaticBody3D.new()
 		cuerpo.name = "Colision"
-		for malla: MeshInstance3D in nodo.find_children("*", "MeshInstance3D", true, false):
+		for caras: PackedVector3Array in t.caras:
 			var forma := CollisionShape3D.new()
-			forma.shape = malla.mesh.create_trimesh_shape()
+			forma.shape = ConcavePolygonShape3D.new()
+			forma.shape.set_faces(caras)
 			cuerpo.add_child(forma)
-		nodo.add_child(cuerpo)
-	_candado.lock()
-	_terminados.append({"clave": clave, "nodo": nodo, "ruta": ruta})
-	_candado.unlock()
+		bloque.add_child(cuerpo)
+	return bloque
 
 
-func _integrar() -> void:
-	for n in POR_CUADRO:
+## Un material por nombre para toda la ciudad. Si no hay sustituto, color liso.
+func _material(original: Dictionary) -> Material:
+	var nombre: String = original.get("name", "")
+	if not materiales.has(nombre):
+		var liso := StandardMaterial3D.new()
+		liso.resource_name = nombre
+		var c: Array = original.get("pbrMetallicRoughness", {}).get("baseColorFactor", [0.6, 0.6, 0.6, 1.0])
+		liso.albedo_color = Color(c[0], c[1], c[2]).linear_to_srgb()
+		materiales[nombre] = liso
+	return materiales[nombre]
+
+
+func _integrar(segundos: float) -> void:
+	var inicio := Time.get_ticks_usec()
+	while Time.get_ticks_usec() - inicio < segundos * 1e6:
 		_candado.lock()
 		var t: Dictionary = {} if _terminados.is_empty() else _terminados.pop_front()
 		_candado.unlock()
@@ -175,36 +255,21 @@ func _integrar() -> void:
 		_tareas.erase(t.clave)
 		var capa: String = t.clave[0]
 		var b: Vector2i = t.clave[1]
-		if not t.nodo:
+		if capa == "bloques" and _distancia(b) > radio_cerca + 1:
+			continue  # la cámara se alejó mientras cargaba
+		var nodo := _crear_bloque(t, capa == "bloques")
+		if not nodo:
 			_fallidos[t.clave] = true
 			push_error("No pude cargar %s" % t.ruta)
 			continue
-		if capa == "bloques" and _distancia(b) > radio_cerca + 1:
-			t.nodo.free()  # la cámara se alejó mientras cargaba
-			continue
-		var nodo: Node3D = t.nodo
 		nodo.name = ("" if capa == "bloques" else "lejos_") + Contrato.nombre_bloque(b.x, b.y)
 		nodo.position = Contrato.origen_bloque(b.x, b.y)
-		_vestir(nodo, capa == "bloques")
 		_puestos[capa][b] = nodo
 		if capa == "bloques" and _puestos.lejos.has(b):
 			_puestos.lejos[b].hide()
 		elif capa == "lejos" and _puestos.bloques.has(b):
 			nodo.hide()
 		add_child(nodo)
-
-
-## Comparte un material por nombre entre todos los bloques.
-func _vestir(nodo: Node3D, con_sombra: bool) -> void:
-	for malla: MeshInstance3D in nodo.find_children("*", "MeshInstance3D", true, false):
-		if not con_sombra:
-			malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		for s in malla.mesh.get_surface_count():
-			var propio := malla.mesh.surface_get_material(s)
-			var nombre := propio.resource_name
-			if not materiales.has(nombre):
-				materiales[nombre] = propio
-			malla.mesh.surface_set_material(s, materiales[nombre])
 
 
 ## Con un bloque de margen, para no cargar y quitar al ir y venir por una orilla.
