@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-FLOAT, UINT32 = 5126, 5125
+FLOAT, UINT16, UINT32 = 5126, 5123, 5125
 VERTICES, INDICES = 34962, 34963
 
 
@@ -27,6 +27,7 @@ def escribir_glb(ruta, mallas, fuente=""):
         vistas.append({"buffer": 0, "byteOffset": len(datos),
                        "byteLength": arreglo.nbytes, "target": destino})
         datos.extend(arreglo.tobytes())
+        datos.extend(b"\0" * (-len(datos) % 4))
         acc = {"bufferView": len(vistas) - 1, "componentType": componente,
                "count": len(arreglo), "type": tipo}
         if limites:
@@ -40,7 +41,9 @@ def escribir_glb(ruta, mallas, fuente=""):
         for m in grupo if isinstance(grupo, (list, tuple)) else [grupo]:
             pos = agregar(np.asarray(m.posiciones, "<f4"), "VEC3", FLOAT, VERTICES, limites=True)
             nor = agregar(np.asarray(m.normales, "<f4"), "VEC3", FLOAT, VERTICES)
-            ind = agregar(np.asarray(m.triangulos, "<u4").reshape(-1), "SCALAR", UINT32, INDICES)
+            corto = len(m.posiciones) < 65535
+            ind = agregar(np.asarray(m.triangulos, "<u2" if corto else "<u4").reshape(-1), "SCALAR",
+                          UINT16 if corto else UINT32, INDICES)
             materiales.append({"name": m.material or nombre, "pbrMetallicRoughness": {
                 "baseColorFactor": [*m.color, 1.0], "metallicFactor": 0.0, "roughnessFactor": 1.0}})
             partes.append({"attributes": {"POSITION": pos, "NORMAL": nor}, "indices": ind,

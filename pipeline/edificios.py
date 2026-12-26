@@ -35,7 +35,6 @@ AREA_MINIMA = 9.0
 ESBELTEZ = 1.5      # alto / raíz del área; más que esto suele ser un árbol encima
 OMITIR = {"roof"}   # techumbres sin muros
 
-COLUMNAS = ["sources", "names", "class", "height", "num_floors", "is_underground"]
 
 
 @dataclass
@@ -158,7 +157,7 @@ def malla_edificios(edificios, i, j):
 
 def plazas(zona):
     """Áreas peatonales (plazas, explanadas) que tocan la zona UTM."""
-    formas = [geometria_utm(f) for f in descargar("land_use", zona, ["subtype", "class", "names"])
+    formas = [geometria_utm(f) for f in descargar("land_use", zona)
               if f.get("subtype") == "pedestrian"]
     return [shapely.make_valid(g) for g in formas if g.geom_type in ("Polygon", "MultiPolygon")]
 
@@ -174,7 +173,7 @@ def contornos(zona):
     """Edificios que tocan la zona UTM, sin alturas."""
     e0, n0, e1, n1 = zona
     amplia = (e0 - MARGEN, n0 - MARGEN, e1 + MARGEN, n1 + MARGEN)
-    return quitar_falsos(leer_edificios(descargar("building", amplia, COLUMNAS)), plazas(amplia))
+    return quitar_falsos(leer_edificios(descargar("building", amplia)), plazas(amplia))
 
 
 def generar(i0, j0, i1, j1):

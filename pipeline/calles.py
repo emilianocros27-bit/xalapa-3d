@@ -162,7 +162,7 @@ def _triangular(poligono):
     return p[np.asarray(t, dtype=np.int64)].reshape(-1, 3, 2)
 
 
-def cortar(region, i, j):
+def cortar(region, i, j, paso=PASO):
     """Triángulos (n, 3, 2) de la región, cortados por los del terreno.
 
     Cada trozo cae dentro de un solo triángulo del suelo, así que queda plano y
@@ -172,13 +172,13 @@ def cortar(region, i, j):
     region = shapely.intersection(region, box(e0, n0, e0 + LADO, n0 + LADO))
     if region.is_empty:
         return np.empty((0, 3, 2))
-    lado = 10 * PASO  # losas intermedias: evitan cruzar cada celda con todo el bloque
+    lado = min(10 * paso, LADO)  # losas intermedias: evitan cruzar cada celda con todo el bloque
     k = int(LADO / lado)
     ex, ny = (q.ravel() for q in np.meshgrid(e0 + lado * np.arange(k), n0 + lado * np.arange(k)))
     losas = shapely.intersection(region, shapely.box(ex, ny, ex + lado, ny + lado))
-    u, v = (q.ravel() * PASO for q in np.meshgrid(np.arange(10), np.arange(10)))
+    u, v = (q.ravel() * paso for q in np.meshgrid(np.arange(lado / paso), np.arange(lado / paso)))
     so, se, ne, no = (np.column_stack(q) for q in
-                      ((u, v), (u + PASO, v), (u + PASO, v + PASO), (u, v + PASO)))
+                      ((u, v), (u + paso, v), (u + paso, v + paso), (u, v + paso)))
     base = np.concatenate([np.stack([so, se, ne], 1), np.stack([so, ne, no], 1)])
     salida = []
     for x, y, losa in zip(ex, ny, losas):
@@ -198,18 +198,18 @@ def cortar(region, i, j):
     return t[np.abs(area) > 1e-5]
 
 
-def _alturas(terreno, t):
+def _alturas(terreno, t, paso):
     """Altura del suelo en cada vértice, en el plano del triángulo que lo contiene."""
     # El vértice puede caer en la orilla de una celda; se consulta un pelo hacia
     # adentro y se corrige con el plano para no leer la celda vecina.
     centro = t.mean(axis=1, keepdims=True)
     q = t + (centro - t) * 1e-6
-    return terreno.altura_malla(q[..., 0], q[..., 1])
+    return terreno.altura_malla(q[..., 0], q[..., 1], paso)
 
 
-def malla_suelo(terreno, t, i, j, alto, color, material):
+def malla_suelo(terreno, t, i, j, alto, color, material, paso=PASO):
     e0, n0 = esquina(i, j)
-    h = _alturas(terreno, t) + alto - H0
+    h = _alturas(terreno, t, paso) + alto - H0
     p = np.stack([t[..., 0] - e0, h, n0 - t[..., 1]], axis=-1).reshape(-1, 3)
     unicos, indice = np.unique(np.round(p, 3), axis=0, return_inverse=True)
     normales = terreno.normal(unicos[:, 0] + e0, n0 - unicos[:, 2])
@@ -270,8 +270,7 @@ def mallas_bloque(terreno, capas, i, j):
 def capas_de_zona(zona):
     e0, n0, e1, n1 = zona
     amplia = (e0 - MARGEN, n0 - MARGEN, e1 + MARGEN, n1 + MARGEN)
-    vias = descargar("segment", amplia, ["subtype", "class", "subclass", "names", "connectors", "road_surface",
-                                         "road_flags", "level_rules", "access_restrictions"])
+    vias = descargar("segment", amplia)
     return trazar(vias, plazas(amplia), [e.contorno for e in contornos(zona)])
 
 
