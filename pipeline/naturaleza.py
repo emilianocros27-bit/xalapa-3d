@@ -146,6 +146,11 @@ class _Nivel:
         return np.tile([0.0, 1.0, 0.0], (len(este), 1))
 
 
+def sin_fuentes(lagos, despejado):
+    """Los lagos, menos las fuentes que un lugar icónico ya dibuja en su sitio."""
+    return [g for g in lagos if shapely.intersection(g, despejado).area < 0.5 * g.area]
+
+
 def espejos(terreno, lago):
     """[(polígono, altura)] del agua, según el suelo medido adentro.
 
@@ -212,6 +217,8 @@ def hacer_grupo(i0, j0, i1, j1, pedidos):
     zona = exportar.zona_de(i0, j0, i1, j1)
     amplia = (zona[0] - MARGEN, zona[1] - MARGEN, zona[2] + MARGEN, zona[3] + MARGEN)
     lagos, cauces = aguas(amplia)
+    despejado = edificios.despejados()
+    lagos = sin_fuentes(lagos, despejado)
     # Un lago puede salirse del grupo; su nivel se mide completo, siempre igual.
     cajas = np.array([amplia, *(g.bounds for g in lagos)])
     todo = (*cajas[:, :2].min(0), *cajas[:, 2:].max(0))
@@ -224,7 +231,7 @@ def hacer_grupo(i0, j0, i1, j1, pedidos):
     parques = shapely.union_all([shapely.make_valid(geometria_utm(f)) for f in descargar("land_use", amplia) if f.get("class") == "park"])
     calzada = shapely.union_all([capas["asfalto"], capas["concreto"], capas["andador"], capas["adoquin"].difference(parques)])
     cauces = shapely.difference(cauces, shapely.union_all([casas, calzada, *lagos]))
-    a = arboles(terreno, superficie, casas.union(edificios.despejados()), calzada, shapely.union_all([cauces, *lagos]), zona)
+    a = arboles(terreno, superficie, casas.union(despejado), calzada, shapely.union_all([cauces, *lagos]), zona)
     bi, bj = np.floor((a[:, 0] - E0) / LADO), np.floor((a[:, 1] - N0) / LADO)
     cifras = []
     for i, j in pedidos:
