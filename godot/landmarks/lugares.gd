@@ -30,3 +30,4 @@ func _ready() -> void:
 		nodo.position = Contrato.a_local(lugar.ESTE, lugar.NORTE, lugar.ALTURA)
 		nodo.rotation.y = lugar.ROTACION_Y
 		add_child(nodo)
+		(nodo.get_node("Cerca") as MeshInstance3D).create_trimesh_collision()
