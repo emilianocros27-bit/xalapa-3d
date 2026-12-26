@@ -39,6 +39,13 @@ const VISTAS := {
 		["remate", Vector3(50, 15, 16), Vector3(44.5, 14, 0)],
 		["aerea", Vector3(110, 50, 60), Vector3(40, 0, -30)],
 	],
+	"palacio_municipal": [
+		["frente", Vector3(25, 4, 34), Vector3(25, 7.5, 0)],
+		["esquina", Vector3(-12, 2.5, 22), Vector3(20, 7, 0)],
+		["arcos", Vector3(14, 1.8, 9), Vector3(24, 6, 0)],
+		["portal", Vector3(4, 1.7, -2.0), Vector3(40, 2.4, -2.4)],
+		["aerea", Vector3(-20, 45, 55), Vector3(25, 2, -15)],
+	],
 }
 
 var _camara := Camara.new()

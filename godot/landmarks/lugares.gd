@@ -10,6 +10,7 @@ const Contrato := preload("res://visor/contrato.gd")
 const LUGARES := {
 	"catedral": preload("res://landmarks/catedral.gd"),
 	"palacio_gobierno": preload("res://landmarks/palacio_gobierno.gd"),
+	"palacio_municipal": preload("res://landmarks/palacio_municipal.gd"),
 	"parque_juarez": preload("res://landmarks/parque_juarez.gd"),
 }
 
