@@ -13,8 +13,8 @@ const Lugares := preload("res://landmarks/lugares.gd")
 ## Por lugar: nombre, ojos y punto al que mira, en ejes del edificio.
 const VISTAS := {
 	"catedral": [
-		["frente", Vector3(6, 2.5, 34), Vector3(10.5, 13, 0)],
-		["esquina", Vector3(48, 3, 30), Vector3(19, 12, -6)],
+		["frente", Vector3(6, 2.5, 21), Vector3(10.5, 13, 0)],
+		["esquina", Vector3(46, 3, 20), Vector3(19, 12, -6)],
 		["portico", Vector3(5, 1.6, 13), Vector3(11, 7, 0)],
 		["portada", Vector3(36, 2, 7), Vector3(25, 6, -9)],
 		["campanas", Vector3(30, 26, 14), Vector3(17.7, 26, -3)],

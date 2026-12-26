@@ -10,12 +10,16 @@ signal cerca_listo
 signal lejos_listo
 
 const Contrato := preload("res://visor/contrato.gd")
+const Piezas := preload("res://bloques/piezas.gd")
 ## Bloques en lectura o en espera de entrar a la escena. Varios por cuadro, para
 ## avanzar aunque bajen los FPS; Godot decide cuántos hilos los leen.
 const MAX_TAREAS := 24
 ## Parte de cada cuadro para meter bloques a la escena, y su mínimo en segundos.
 const PARTE_DEL_CUADRO := 0.2
 const MINIMO := 0.004
+## Metros hasta donde se dibuja cada nodo de `lejos/`, medidos al centro del
+## bloque. Los que no están aquí se ven siempre.
+const ALCANCE := {"calles": 2200.0, "edificios_chicos": 2800.0}
 
 ## Bloques con detalle alrededor de la cámara: 1 da 3 x 3, 2 da 5 x 5.
 @export var radio_cerca := 1
@@ -29,6 +33,7 @@ var materiales := {}
 
 var _indice := {"bloques": {}, "lejos": {}}  # Vector2i -> archivo
 var _puestos := {"bloques": {}, "lejos": {}}  # Vector2i -> Node3D
+var _mallas_piezas := []
 var _tareas := {}  # [capa, Vector2i] -> id en WorkerThreadPool
 var _fallidos := {}
 var _pendientes_lejos: Array[Vector2i] = []
@@ -149,7 +154,7 @@ func _lanzar(capa: String, b: Vector2i) -> void:
 ## obliga a esperar al hilo principal, y si este espera al hilo, se traban los dos.
 ## Es estática para que el nodo se pueda liberar mientras hay lecturas en curso.
 static func _leer_bloque(clave: Array, ruta: String, colisiones: bool, lista: Array[Dictionary], candado: Mutex) -> void:
-	var t := {"clave": clave, "ruta": ruta, "estado": null, "materiales": [], "caras": []}
+	var t := {"clave": clave, "ruta": ruta, "estado": null, "materiales": [], "caras": [], "piezas": []}
 	var bytes := _sin_materiales(FileAccess.get_file_as_bytes(ruta), t.materiales)
 	var estado := GLTFState.new()
 	if not bytes.is_empty() and GLTFDocument.new().append_from_buffer(bytes, "", estado) == OK:
@@ -157,6 +162,8 @@ static func _leer_bloque(clave: Array, ruta: String, colisiones: bool, lista: Ar
 		if colisiones:
 			for malla: GLTFMesh in estado.get_meshes():
 				t.caras.append(_caras(malla.mesh))
+		if clave[0] == "bloques":
+			t.piezas = Piezas.leer(ruta.get_basename() + ".piezas.f32")
 	candado.lock()
 	lista.append(t)
 	candado.unlock()
@@ -216,9 +223,16 @@ func _crear_bloque(t: Dictionary, detalle: bool) -> Node3D:
 		parte.mesh = mallas[n.mesh].mesh.get_mesh()
 		for s in parte.mesh.get_surface_count():
 			parte.mesh.surface_set_material(s, _material(t.materiales[n.mesh][s]))
-		if not detalle:
+		if not detalle and ALCANCE.has(parte.name):
+			parte.visibility_range_end = ALCANCE[parte.name]
+		# El suelo no necesita proyectar sombra: la recibe, y es la malla más pesada.
+		if not detalle or parte.name in [&"terreno", &"calles"]:
 			parte.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		bloque.add_child(parte)
+	if t.piezas:
+		if _mallas_piezas.is_empty():
+			_mallas_piezas = Piezas.mallas(materiales)
+		bloque.add_child(Piezas.nodo(t.piezas, _mallas_piezas))
 	if t.caras:
 		var cuerpo := StaticBody3D.new()
 		cuerpo.name = "Colision"

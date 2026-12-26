@@ -19,6 +19,7 @@ import shapely
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
 
+import fachadas
 from contrato import H0, bloque_de, esquina, nombre_bloque
 from glb import Malla, escribir_glb
 from overture import descargar, geometria_utm
@@ -48,6 +49,9 @@ class Edificio:
     alto: float = 0.0     # del suelo medio al techo
     origen: str = ""      # lidar, overture o estimado
     terreno: Terreno = None  # suelo bajo el edificio, para medir los muros
+    modelado: bool = False   # sus ventanas son piezas aparte, no del shader
+    pretil: float = 0.0      # metros que sube el muro sobre la azotea
+    tejado: Polygon = None   # cuadrilátero que cubre la teja; si falta, es azotea
 
     @property
     def pisos(self):
@@ -132,7 +136,13 @@ def asignar_alturas(edificios, terreno, superficie):
         e.terreno = terreno
 
 
-def malla_edificios(edificios, i, j):
+def mallas_edificios(edificios, i, j):
+    """Muros y techos y, en otras mallas, la teja."""
+    extra, hastiales, pretiles = fachadas.detallar(edificios, i, j)
+    return [malla_edificios(edificios, i, j, hastiales, pretiles), *extra]
+
+
+def malla_edificios(edificios, i, j, hastiales=(), pretiles=()):
     """Una sola malla con muros y techos planos, local al bloque.
 
     Las UV llevan metros y datos del edificio, no texturas: ver CONTRATO.md.
@@ -142,7 +152,8 @@ def malla_edificios(edificios, i, j):
     for e in edificios:
         anillos = [np.asarray(a.coords)[:-1] - (este0, norte0) for a in (e.contorno.exterior, *e.contorno.interiors)]
         y0, y1 = e.base - H0, e.techo - H0
-        clave = e.pisos + e.azar
+        clave = (0 if e.modelado else e.pisos) + e.azar
+        corona = y1 + e.pretil
         for a in anillos:  # exterior antihorario y huecos horarios: el muro mira afuera
             b = np.roll(a, -1, axis=0)
             d = b - a
@@ -151,12 +162,12 @@ def malla_edificios(edificios, i, j):
             n = len(a)
             v = np.empty((n, 4, 3))
             v[:, 0], v[:, 1] = (np.column_stack([q[:, 0], np.full(n, y0), -q[:, 1]]) for q in (a, b))
-            v[:, 2], v[:, 3] = (np.column_stack([q[:, 0], np.full(n, y1), -q[:, 1]]) for q in (b, a))
+            v[:, 2], v[:, 3] = (np.column_stack([q[:, 0], np.full(n, corona), -q[:, 1]]) for q in (b, a))
             normal = np.column_stack([d[:, 1], np.zeros(n), d[:, 0]]) / largo[:, None]
             sa, sb = (e.terreno.altura(q[:, 0] + este0, q[:, 1] + norte0) - H0 for q in (a, b))
             cero = np.zeros(n)
             uvs.append(np.stack([np.column_stack(q) for q in ((cero, y0 - sa), (largo, y0 - sb),
-                                                             (largo, y1 - sb), (cero, y1 - sa))], 1).reshape(-1, 2))
+                                                             (largo, corona - sb), (cero, corona - sa))], 1).reshape(-1, 2))
             uvs2.append(np.repeat(np.column_stack([largo, np.full(n, clave)]), 4, axis=0))
             k = total + 4 * np.arange(n)[:, None]
             posiciones.append(v.reshape(-1, 3))
@@ -172,9 +183,24 @@ def malla_edificios(edificios, i, j):
         posiciones.append(np.column_stack([p[:, 0], np.full(len(p), y1), -p[:, 1]]))
         normales.append(np.tile([0.0, 1.0, 0.0], (len(p), 1)))
         uvs.append(p)
-        uvs2.append(np.tile([0.0, clave], (len(p), 1)))
+        uvs2.append(np.tile([float(e.tejado is not None), clave], (len(p), 1)))
         triangulos.append(t + total)
         total += len(p)
+    for v, normal, largo, e in hastiales:
+        suelo = e.terreno.altura(v[:, 0] + este0, norte0 - v[:, 2]) - H0
+        posiciones.append(v)
+        normales.append(np.tile(normal, (3, 1)))
+        uvs.append(np.column_stack([(0.0, largo, largo / 2), v[:, 1] - suelo]))
+        uvs2.append(np.tile([largo, e.azar], (3, 1)))
+        triangulos.append(np.array([[total, total + 1, total + 2]]))
+        total += 3
+    for e, v, normal, t, plano in pretiles:
+        posiciones.append(v)
+        normales.append(normal)
+        uvs.append(np.column_stack([v[:, 0], -v[:, 2]]) if plano else np.column_stack([v[:, 0] + v[:, 2], v[:, 1] - (e.techo - H0) + 2.0]))
+        uvs2.append(np.tile([0.0 if plano else 1.0, e.azar], (len(v), 1)))
+        triangulos.append(t + total)
+        total += len(v)
     return Malla(np.vstack(posiciones), np.vstack(normales), np.vstack(triangulos), COLOR,
                  uv=np.vstack(uvs), uv2=np.vstack(uvs2))
 
@@ -226,6 +252,7 @@ def generar(i0, j0, i1, j1):
         terreno = Terreno.descargar(x0, y0, x1, y1)
         superficie = Terreno.descargar(x0, y0, x1, y1, leer=partial(leer_hoja, modelo="S"))
         asignar_alturas(todos, terreno, superficie)
+        fachadas.preparar(todos)
     return por_bloque
 
 
