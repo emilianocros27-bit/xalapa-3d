@@ -20,6 +20,25 @@ nieve ni montañismo.
 | 10 | Niebla volumétrica | Neblina de densidad variable y haces de luz |
 | 11 | Tone mapping ACES | Exposición que no queme cielo, neblina ni muros blancos |
 
+## Niveles de detalle
+
+El detalle se gasta donde se mira. Cada zona tiene un nivel:
+
+| Nivel | Dónde | Qué lleva | Presupuesto |
+|---|---|---|---|
+| A | Lugares icónicos | Modelo propio: molduras, balcones, torres | Hasta 60 mil triángulos de cerca (unos 150 m) y 6 mil de lejos |
+| B | Centro histórico, unos 500 m alrededor del Parque Juárez | Ventanas, balcones, aleros, pretiles y teja con geometría | Hasta 250 mil triángulos por bloque |
+| C | Resto de la ciudad | Ventanas, zócalo, manchas y teja solo por shader | Sin geometría extra |
+| D | A más de unos 420 m | Color y silueta, sin ruido ni relieve de textura | Mallas de `lejos/` |
+
+Metas de fluidez con toda la ciudad cargada:
+
+- Apple M2 a 2560 × 1438: 30 FPS o más en todas las vistas de prueba.
+- RTX 2050 a 1920 × 1080: 60 FPS o más.
+
+Un cambio que baje de la meta no se une hasta compensarlo. Al medir en Mac, la
+ventana debe estar a la vista: tapada, Godot no dibuja y los FPS no valen.
+
 ## Perfiles
 
 Desarrollar primero en **Forward+** (escritorio). El perfil móvil usa el

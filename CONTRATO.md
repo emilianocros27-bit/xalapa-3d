@@ -1,7 +1,7 @@
 # Contrato técnico
 
 Lo que ambos lados deben respetar para que las piezas encajen.
-Versión: 4. Cambia solo por pull request aprobado por las dos personas.
+Versión: 5. Cambia solo por pull request aprobado por las dos personas.
 
 ## Coordenadas
 
@@ -74,6 +74,21 @@ Llevan medidas para dibujar ventanas, zócalo y color por casa. Iguales en
 `azar` va de 0 a 0.99 y es fijo por edificio. En el shader: `floor(UV2.y + 0.001)`
 y `fract(UV2.y + 0.001)`, para no fallar por redondeo.
 
+## Árboles y agua
+
+`salida/naturaleza/`, con los mismos bloques, origen y posición:
+
+- `b_{i}_{j}.f32`: un árbol cada 6 `float32` little-endian: `x, y, z, alto,
+  copa, azar`. La base está en (x, y, z). `copa` es el radio en metros. `azar`
+  va de 0 a menos de 1 y es fijo por árbol.
+- `b_{i}_{j}.glb`: nodo `agua`, con materiales `agua` (quieta) y `rio`. Solo
+  existe si el bloque tiene agua.
+- `indice.json`: qué bloques hay, con sus archivos.
+
+`azar` decide solo el orden: para dibujar menos árboles, omitir los de mayor
+`azar`. Lo demás sale de él sin repetirse: especie `fract(azar * 97.0)`, giro
+`fract(azar * 193.0)` y tono `fract(azar * 389.0)`.
+
 ## Índice
 
 `salida/bloques/indice.json`, generado por el pipeline y leído por el visor.
@@ -117,8 +132,16 @@ const ALTURA := 0.0    # metros sobre el nivel del mar
 const ROTACION_Y := 0.0  # radianes
 const REEMPLAZA: Array[String] = []  # IDs de OSM que oculta, ej. "way/123"
 
-static func crear() -> Node3D:
+static func crear(materiales := {}) -> Node3D:
 	return Node3D.new()  # geometría con base en y = 0
 ```
+
+- `godot/landmarks/lugares.gd` los coloca todos: cada lugar nuevo se suma ahí.
+- El pipeline lee `REEMPLAZA` y no dibuja esos edificios en `bloques/` ni en
+  `lejos/`. Por eso cada lugar incluye un nivel ligero visible a toda distancia.
+- `materiales` sustituye por nombre. Si falta uno, se usa un color liso:
+  `muro_crema`, `muro_verde`, `moldura_blanca`, `zocalo_rojo`, `cupula_roja`,
+  `vidrio`, `madera`, `piedra`, `cantera`, `bronce`, `herreria`, `sombra`,
+  `toldo_verde`, `tela_roja`, `azotea`. Sin UV: mapeo por posición.
 
 GDScript guarda los `Vector3` en 32 bits: resta `E0` y `N0` antes de crear uno.
