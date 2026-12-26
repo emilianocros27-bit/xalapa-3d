@@ -38,6 +38,13 @@ const VISTAS := {
 		["salas", Vector3(22, 6, -48), Vector3(-10, -2, -110)],
 		["aerea", Vector3(90, 55, 45), Vector3(-10, -5, -90)],
 	],
+	"teatro_del_estado": [
+		["frente", Vector3(6, 2, 34), Vector3(6, 7, 0)],
+		["entrada", Vector3(-14, 1.8, 14), Vector3(10, 6, 0)],
+		["estatua", Vector3(1, 1.8, 19), Vector3(6, 7, 0)],
+		["esquina", Vector3(52, 6, 26), Vector3(10, 8, -20)],
+		["aerea", Vector3(70, 50, 60), Vector3(0, 2, -30)],
+	],
 	"palacio_gobierno": [
 		["frente", Vector3(44, 5, 34), Vector3(44.5, 8, 0)],
 		["esquina", Vector3(98, 3, 20), Vector3(60, 7, 0)],
