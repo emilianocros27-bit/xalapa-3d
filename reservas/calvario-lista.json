@@ -1,0 +1,10 @@
+{
+  "tarea": "calvario-lista",
+  "autor": "felix",
+  "rutas": [
+    "godot/landmarks/lugares.gd",
+    "godot/landmarks/prueba.gd",
+    "godot/landmarks/pruebas.gd"
+  ],
+  "desde": "2026-12-26 20:24 UTC"
+}
