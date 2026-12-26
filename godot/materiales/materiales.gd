@@ -35,6 +35,8 @@ const LUGARES := {
 	"muro_verde": ["obra", {"color": Color("7d8267"), "variacion": 0.10, "escurrido": 0.30, "musgo": 0.15}],
 	"placa_concreto": ["obra", {"color": Color("8f8d86"), "grano": 0.003, "variacion": 0.09, "escurrido": 0.4, "musgo": 0.12, "pieza": Vector2(1.7, 0.85), "junta": 0.006, "hundido": 0.002}],
 	"muro_durazno": ["obra", {"color": Color("c49c7c"), "variacion": 0.10, "escurrido": 0.28, "musgo": 0.18}],
+	"muro_naranja": ["obra", {"color": Color("ab5a30"), "variacion": 0.10, "escurrido": 0.25, "musgo": 0.12}],
+	"moldura_gris": ["obra", {"color": Color("7f8086"), "grano": 0.0008, "variacion": 0.08, "escurrido": 0.28, "musgo": 0.12}],
 	"mosaico_verde": ["obra", {"color": Color("2f8069"), "rugoso": 0.35, "variacion": 0.2, "pieza": Vector2(0.05, 0.05), "junta": 0.003, "hundido": 0.001}],
 	"moldura_blanca": ["obra", {"color": Color("c4c0b5"), "grano": 0.0008, "variacion": 0.07, "escurrido": 0.28, "musgo": 0.12}],
 	"zocalo_rojo": ["obra", {"color": Color("431815"), "rugoso": 0.75, "variacion": 0.16, "escurrido": 0.2, "musgo": 0.25}],
