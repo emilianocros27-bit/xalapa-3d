@@ -23,6 +23,7 @@ const SUPERFICIES := {
 	"guarnicion": ["concreto", {"claro": Color(0.64, 0.63, 0.59), "losa": 2.0, "encharca": 0.0}],
 	"teja": ["obra", {"usa_uv": true, "color": Color("74483a"), "rugoso": 0.92, "variacion": 0.32, "musgo": 0.45,
 		"pieza": Vector2(0.24, 0.38), "junta": 0.008, "hundido": 0.015, "curva": 0.04}],
+	"puente": ["concreto", {"claro": Color(0.55, 0.54, 0.51), "losa": 4.0, "encharca": 0.2}],
 	"pintura_blanca": ["pintura", {"tinta": Color(0.80, 0.80, 0.77)}],
 	"pintura_amarilla": ["pintura", {"tinta": Color(0.80, 0.56, 0.12)}],
 }
