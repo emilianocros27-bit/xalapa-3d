@@ -83,10 +83,11 @@ y `fract(UV2.y + 0.001)`, para no fallar por redondeo.
   va de 0 a menos de 1 y es fijo por árbol.
 - `b_{i}_{j}.glb`: nodo `agua`, con materiales `agua` (quieta) y `rio`. Solo
   existe si el bloque tiene agua.
-- `indice.json`: qué bloques hay, con sus archivos.
+- `indice.json`: `columnas` y `bloques`, cada uno con `i`, `j`, `arboles`
+  (cuántos) y `agua` (si tiene `.glb`).
 
-`azar` decide solo el orden: para dibujar menos árboles, omitir los de mayor
-`azar`. Lo demás sale de él sin repetirse: especie `fract(azar * 97.0)`, giro
+Los árboles vienen ordenados por `azar`: para dibujar menos, usar los primeros.
+Ese valor decide solo el orden. Lo demás sale de él sin repetirse: especie `fract(azar * 97.0)`, giro
 `fract(azar * 193.0)` y tono `fract(azar * 389.0)`.
 
 ## Índice
