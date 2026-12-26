@@ -31,6 +31,13 @@ const VISTAS := {
 		["monumento", Vector3(39, 7.3, -52), Vector3(47, 7.3, -59)],
 		["aerea", Vector3(75, 45, 75), Vector3(15, 0, -15)],
 	],
+	"museo_antropologia": [
+		["plaza", Vector3(8, 1.7, 44), Vector3(8, 3, 0)],
+		["entrada", Vector3(-9, 1.7, 11), Vector3(12, 3.2, 0)],
+		["letrero", Vector3(18, 1.6, 9), Vector3(22, 3, 0)],
+		["salas", Vector3(22, 6, -48), Vector3(-10, -2, -110)],
+		["aerea", Vector3(90, 55, 45), Vector3(-10, -5, -90)],
+	],
 	"palacio_gobierno": [
 		["frente", Vector3(44, 5, 34), Vector3(44.5, 8, 0)],
 		["esquina", Vector3(98, 3, 20), Vector3(60, 7, 0)],
@@ -38,6 +45,36 @@ const VISTAS := {
 		["portal", Vector3(14, 1.7, -2.2), Vector3(60, 2.5, -2.4)],
 		["remate", Vector3(50, 15, 16), Vector3(44.5, 14, 0)],
 		["aerea", Vector3(110, 50, 60), Vector3(40, 0, -30)],
+	],
+	"estadio_xalapeno": [
+		["grada", Vector3(-47, 9.6, 58), Vector3(10, 3, 0)],
+		["bajo_techo", Vector3(-12, 9.3, 84), Vector3(40, 7, 66)],
+		["cancha", Vector3(-18, 1.7, -14), Vector3(30, 7, 60)],
+		["columnata", Vector3(-46, 3, -48), Vector3(-90, 4, -92)],
+		["calle", Vector3(28, 8.6, 118), Vector3(-10, 9.5, 88)],
+		["aerea", Vector3(70, 75, 150), Vector3(0, 0, 0)],
+	],
+	"tlaqna": [
+		["acceso", Vector3(-26, 0, 40), Vector3(4, 6, 0)],
+		["frente", Vector3(20, 0, 46), Vector3(0, 8, -20)],
+		["terraza", Vector3(-20, 1.7, 9), Vector3(20, 3, -4)],
+		["norte", Vector3(-66, 3, 26), Vector3(-20, 5, -30)],
+		["letras", Vector3(-15, -1.5, 32), Vector3(-10, 1, 10)],
+		["aerea", Vector3(-75, 42, 65), Vector3(0, 2, -30)],
+	],
+	"iglesia_san_jose": [
+		["frente", Vector3(9, -1, 34), Vector3(8, 5, 0)],
+		["esquina", Vector3(32, -2, 30), Vector3(10, 6, -4)],
+		["portada", Vector3(13, 1.7, 9), Vector3(7.5, 7.5, 0)],
+		["torre", Vector3(-9, 14, 14), Vector3(3, 14, -3)],
+		["aerea", Vector3(40, 30, 40), Vector3(6, 3, -10)],
+	],
+	"palacio_municipal": [
+		["frente", Vector3(25, 4, 34), Vector3(25, 7.5, 0)],
+		["esquina", Vector3(-12, 2.5, 22), Vector3(20, 7, 0)],
+		["arcos", Vector3(14, 1.8, 9), Vector3(24, 6, 0)],
+		["portal", Vector3(4, 1.7, -2.0), Vector3(40, 2.4, -2.4)],
+		["aerea", Vector3(-20, 45, 55), Vector3(25, 2, -15)],
 	],
 }
 

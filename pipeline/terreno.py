@@ -22,6 +22,7 @@ from pyproj import Transformer
 
 from contrato import EPSG, H0, LADO, esquina, nombre_bloque
 from glb import Malla, escribir_glb
+from lugares import rebajar
 
 RAIZ = Path(__file__).resolve().parents[1]
 DATOS = RAIZ / "datos" / "inegi"
@@ -124,7 +125,8 @@ class Terreno:
             if a0 < a1 and b0 < b1:
                 parte = (slice(b0 - f0, b1 - f0), slice(a0 - c0, a1 - c0))
                 z[parte] = np.where(duena[parte] == hoja, hz[b0 - hf:b1 - hf, a0 - hc:a1 - hc], z[parte])
-        return cls(este[0], norte[0], z)
+        # Solo el suelo real; ni la superficie ni los relieves de prueba.
+        return cls(este[0], norte[0], rebajar(este, norte, z) if leer is leer_hoja else z)
 
     def altura(self, este, norte):
         x = (np.asarray(este, float) - self.este0) / PASO

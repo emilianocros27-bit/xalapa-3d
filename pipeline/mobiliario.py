@@ -29,6 +29,7 @@ ENTRE_FAROLES = 16.0
 CAJON = 6.2            # metros por coche estacionado
 LARGO_COCHE = 4.2
 TRAMO_BARANDAL = 2.5
+SESGO = 0.5  # seno del ángulo desde el que un andador cruza la orilla en vez de seguirla
 LAGO_MINIMO = 3000     # m²
 CON_POSTES = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street"}
 CON_COCHES = {"tertiary": 0.22, "residential": 0.36, "unclassified": 0.25, "living_street": 0.2}
@@ -159,9 +160,15 @@ def de_parque(vias, verdes, lugar):
     return faroles, bancas
 
 
-def barandales(lagos, lugar):
-    """[(inicio, fin)] de cada tramo a la orilla de los lagos."""
+def barandales(lagos, lugar, andadores=()):
+    """[(inicio, fin)] de cada tramo a la orilla de los lagos.
+
+    Deja abierto el paso donde uno de los `andadores`, [(línea, ancho)], cruza la
+    orilla. Si solo corre junto a ella, el barandal sigue.
+    """
     salida = []
+    ejes = [(np.array(s), ancho) for linea, ancho in andadores for s in zip(linea.coords, linea.coords[1:])]
+    arbol = shapely.STRtree([shapely.LineString(s) for s, _ in ejes])
     for lago in lagos:
         if lago.area < LAGO_MINIMO:
             continue
@@ -170,7 +177,15 @@ def barandales(lagos, lugar):
             n = int(anillo.length / TRAMO_BARANDAL)
             p = shapely.get_coordinates(shapely.line_interpolate_point(anillo, np.arange(n + 1) * anillo.length / n))
             bien = lugar.libre(p)
-            salida += [(a, b) for a, b, u, v in zip(p, p[1:], bien, bien[1:]) if u and v]
+            tramos = shapely.linestrings(np.stack([p[:-1], p[1:]], axis=1))
+            pasos = []
+            for k, e in zip(*arbol.query(tramos, predicate="intersects")):
+                eje, ancho = ejes[e]
+                u, v = p[k + 1] - p[k], eje[1] - eje[0]
+                if abs(u[0] * v[1] - u[1] * v[0]) > SESGO * np.linalg.norm(u) * np.linalg.norm(v):
+                    pasos.append(shapely.intersection(tramos[k], arbol.geometries[e]).centroid.buffer(ancho / 2 + 0.3))
+            for resto in shapely.difference(tramos[bien[:-1] & bien[1:]], shapely.union_all(pasos)):
+                salida += [tuple(shapely.get_coordinates(g)) for g in shapely.get_parts(resto) if g.length > 0.4]
     return salida
 
 
@@ -234,7 +249,9 @@ def generar(zona, tableros=()):
         u = (np.concatenate([np.arange(m) for m in n]) / n[k])[:, None]
         poner(BARANDAL, a[k] + u * (b - a)[k], ((b - a) / largo[:, None])[k], ha[k] + u[:, 0] * (hb - ha)[k],
               (largo / n)[k], ((hb - ha) / n)[k], np.zeros(len(k)))
-    tramos = barandales(lagos, lugar)
+    # Con sus puentes: `_tramos` los quita, y es ahí donde un andador cruza el agua.
+    a_pie = [(geometria_utm(f), calles.VIAS[f["class"]][1]) for f in vias if f.get("class") in ANDADORES | {"steps"}]
+    tramos = barandales(lagos, lugar, a_pie)
     if tramos:
         a, b = (np.array(x) for x in zip(*tramos))
         v, sube = b - a, suelo(b) - suelo(a)
