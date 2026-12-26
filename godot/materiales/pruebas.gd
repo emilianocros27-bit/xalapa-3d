@@ -2,6 +2,7 @@ extends SceneTree
 ## Pruebas de los materiales, sin ventana:
 ##   godot --headless --path godot --script res://materiales/pruebas.gd
 
+const Obra := preload("res://landmarks/comun.gd")
 const Materiales := preload("res://materiales/materiales.gd")
 ## Los nombres que promete CONTRATO.md.
 const CONTRATO := ["terreno", "edificios", "asfalto", "concreto", "adoquin", "escalones", "andador",
@@ -14,7 +15,16 @@ func _initialize() -> void:
 	var m := Materiales.todos()
 	for nombre: String in CONTRATO:
 		_revisar(m.has(nombre), "existe '%s'" % nombre)
-	_revisar(m.size() == CONTRATO.size(), "no hay nombres fuera del contrato")
+	for nombre: String in Obra.COLORES:
+		_revisar(m.has(nombre), "existe '%s' de los lugares icónicos" % nombre)
+	_revisar(m.size() == CONTRATO.size() + Obra.COLORES.size(), "no hay nombres que nadie use")
+	var parametros := true
+	var lista := Materiales.SUPERFICIES.merged(Materiales.LUGARES)
+	for nombre: String in lista:
+		var existen: Array = m[nombre].shader.get_shader_uniform_list().map(func(u: Dictionary) -> String: return u.name)
+		for clave: String in lista[nombre][1]:
+			parametros = parametros and clave in existen
+	_revisar(parametros, "cada valor propio existe en su shader")
 	var compilan := true
 	for x: ShaderMaterial in m.values():
 		# Un shader con error de compilación no publica sus parámetros.
