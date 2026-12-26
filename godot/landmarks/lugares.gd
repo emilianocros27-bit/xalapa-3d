@@ -9,6 +9,7 @@ const Contrato := preload("res://visor/contrato.gd")
 ## Para agregar un lugar, basta con sumarlo aquí.
 const LUGARES := {
 	"catedral": preload("res://landmarks/catedral.gd"),
+	"palacio_gobierno": preload("res://landmarks/palacio_gobierno.gd"),
 }
 
 ## Sustitutos por nombre, el mismo diccionario que usa el cargador.
