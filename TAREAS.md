@@ -1,23 +1,36 @@
-# Tareas iniciales
+# Plan único
 
-Primera meta: 1 km² del centro, navegable en Godot de escritorio.
-Quién hace qué se ve con `python3 herramientas/coord.py estado`, no aquí.
+Meta 1: 1 km² del centro, navegable en Godot de escritorio.
 
-| Tarea | Rutas sugeridas | Depende de |
-|---|---|---|
-| `terreno` | `pipeline/terreno.py` | nada |
-| `calles` | `pipeline/calles.py` | nada |
-| `edificios` | `pipeline/edificios.py` | nada |
-| `exportar-bloques` | `pipeline/exportar.py` | terreno, calles, edificios |
-| `alturas-terrain3d` | `pipeline/alturas.py` | terreno |
-| `visor-base` | `godot/` (solo al inicio) | nada: usar bloque de prueba |
-| `terrain3d` | `godot/terreno/` | visor-base, alturas-terrain3d |
-| `materiales` | `godot/materiales/` | visor-base |
-| `ambiente` | `godot/ambiente/` | visor-base |
-| `carga-bloques` | `godot/bloques/` | visor-base |
-| `catedral` | `godot/landmarks/catedral.gd` | nada |
-| `palacio-gobierno` | `godot/landmarks/palacio-gobierno.gd` | nada |
-| `parque-juarez` | `godot/landmarks/parque-juarez.gd` | nada |
-| `los-lagos` | `godot/landmarks/los-lagos.gd` | nada |
+Cada persona avanza en su línea, en orden y una tarea a la vez. Lo que está en
+curso se ve con `python3 herramientas/coord.py estado`.
 
-Cualquiera puede proponer más tareas con un pull request.
+## Emiliano: datos de la ciudad
+
+| Orden | Tarea | Rutas | Depende de |
+|---|---|---|---|
+| 1 | `terreno` | `pipeline/terreno.py` | nada |
+| 2 | `edificios` | `pipeline/edificios.py` | terreno |
+| 3 | `calles` | `pipeline/calles.py` | terreno |
+| 4 | `exportar-bloques` | `pipeline/exportar.py` | edificios, calles |
+| 5 | `alturas-terrain3d` | `pipeline/alturas.py` | terreno |
+
+## Félix: cómo se ve y se recorre
+
+| Orden | Tarea | Rutas | Depende de |
+|---|---|---|---|
+| 1 | `visor-base` | `godot/project.godot`, `godot/visor/`, `godot/ambiente/` | nada: usar bloque de prueba |
+| 2 | `carga-bloques` | `godot/bloques/` | visor-base |
+| 3 | `materiales` | `godot/materiales/` | visor-base |
+| 4 | `terrain3d` | `godot/terreno/`, `godot/addons/terrain_3d/` | alturas-terrain3d |
+
+## Punto de encuentro
+
+Antes de seguir, ambos integran `main`, abren la misma escena y comprueban que
+los bloques reales cargan bien en el visor. Primero al terminar `carga-bloques`,
+y otra vez al terminar `exportar-bloques`.
+
+## Después, para quien la reserve primero
+
+`catedral`, `palacio-gobierno`, `parque-juarez`, `los-lagos`: un archivo cada
+una en `godot/landmarks/`.

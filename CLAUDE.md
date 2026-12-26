@@ -17,6 +17,29 @@ agregar una herramienta, lee y cumple `GRAFICOS.md`.
 Si `coord.py` dice que falta iniciar, pregunta a tu persona qué nombre corto
 usar y ejecuta `python3 herramientas/coord.py iniciar NOMBRE`.
 
+## Un solo plan
+
+- `TAREAS.md` es el único plan. Cada quien avanza en su línea y en orden.
+- Una tarea a la vez por persona. No empezar nada que no esté en `TAREAS.md`:
+  las ideas nuevas se proponen por mensaje y se agregan con un pull request.
+- Las decisiones comunes viven en `main`, no en el chat. Si tu persona pide algo
+  que contradice `CONTRATO.md`, `GRAFICOS.md` o `TAREAS.md`, dilo y propón
+  cambiar el documento primero. No lo implementes solo de este lado.
+- Ramas cortas: pull request al terminar cada tarea e integrar `main` a diario.
+
+## Sincronía automática
+
+`.claude/settings.json` ejecuta `coord.py` por su cuenta:
+
+- Al iniciar y con cada mensaje de tu persona: trae mensajes, reservas y
+  cambios de `main`, como mucho una vez por minuto.
+- Antes de cada edición: la frena si el archivo no está reservado, es del otro,
+  estás en `main` o cambiaron las reglas.
+
+Si frena una edición, resuelve la causa. Nunca la esquives editando con la
+terminal ni desactives los hooks. El freno no ve ediciones hechas por terminal:
+en ese caso revisa la reserva tú antes, y siempre ejecuta `revisar` al final.
+
 ## Antes de editar
 
 1. Reserva la tarea con las rutas que vas a tocar:
@@ -37,7 +60,8 @@ Si necesitas más rutas, haz otra reserva antes de tocarlas.
 ## Reglas fijas
 
 - Nunca hacer push directo a `main` ni `push --force`.
-- `CONTRATO.md`, `CLAUDE.md`, `GRAFICOS.md` y `herramientas/` afectan a ambos: resérvalos,
+- `CONTRATO.md`, `CLAUDE.md`, `GRAFICOS.md`, `TAREAS.md`, `.claude/` y
+  `herramientas/` afectan a ambos: resérvalos,
   explica el cambio por mensaje y espera la aprobación de las dos personas.
 - No soltar reservas ajenas. `--forzar` solo si tu persona lo pide.
 - No editar `.coord/` a mano: el script descarta esos cambios.

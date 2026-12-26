@@ -1,4 +1,6 @@
 """Simula dos compus con dos clones de un mismo remoto local."""
+import json
+import os
 import shutil
 import subprocess
 import sys
@@ -103,6 +105,61 @@ class PruebaCoord(unittest.TestCase):
         self.falla(self.ana, "enviar", "Hola", "perdido")
         (self.tmp / "apagado.git").rename(self.remoto)
         self.assertNotIn("perdido", self.ok(self.ana, "leer", "--todo"))
+
+    def editar(self, cwd, ruta, codigo):
+        entrada = json.dumps({"cwd": str(cwd), "tool_input": {"file_path": str(ruta)}})
+        r = subprocess.run([sys.executable, str(SCRIPT), "proteger"], cwd=cwd, input=entrada,
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, codigo, r.stderr)
+        return r.stderr
+
+    def envejecer(self, cwd):
+        os.utime(cwd / ".git" / "xalapa-fresco", (0, 0))
+
+    def cambiar_main(self, archivo):
+        git(self.ana, "checkout", "-q", "main")
+        (self.ana / archivo).write_text("nuevo\n")
+        git(self.ana, "add", archivo)
+        git(self.ana, "commit", "-qm", archivo)
+        git(self.ana, "push", "-q", "origin", "main")
+
+    def test_proteger_ediciones(self):
+        luz = self.beto / "godot" / "luz.gd"
+        self.ok(self.beto, "tomar", "luz", "godot/luz.gd")
+        self.ok(self.ana, "tomar", "agua", "godot/agua.gd")
+        self.assertIn("estás en main", self.editar(self.beto, luz, 2))
+        git(self.beto, "checkout", "-qb", "beto/luz")
+        self.editar(self.beto, luz, 0)
+        self.editar(self.beto, "godot/luz.gd", 0)
+        self.assertIn("lo tiene ana", self.editar(self.beto, self.beto / "godot/agua.gd", 2))
+        self.assertIn("no está reservado", self.editar(self.beto, self.beto / "otro.gd", 2))
+        self.editar(self.beto, self.beto / ".coord" / "x", 2)
+        self.editar(self.beto, self.tmp / "ajeno.txt", 0)
+
+    def test_reglas_nuevas_frenan_hasta_integrarlas(self):
+        self.ok(self.beto, "tomar", "luz", "luz.gd")
+        git(self.beto, "checkout", "-qb", "beto/luz")
+        self.editar(self.beto, self.beto / "luz.gd", 0)
+        self.cambiar_main("GRAFICOS.md")
+        self.envejecer(self.beto)
+        self.assertIn("GRAFICOS.md", self.editar(self.beto, self.beto / "luz.gd", 2))
+        self.assertIn("faltan 1", self.falla(self.beto, "revisar"))
+        git(self.beto, "merge", "-q", "origin/main")
+        self.editar(self.beto, self.beto / "luz.gd", 0)
+
+    def test_aviso_automatico(self):
+        self.ok(self.beto, "aviso", "--inicio")
+        self.ok(self.ana, "enviar", "Hola", "cambio de plan")
+        self.cambiar_main("codigo.py")
+        self.assertEqual("", self.ok(self.beto, "aviso"))
+        self.envejecer(self.beto)
+        texto = self.ok(self.beto, "aviso")
+        self.assertIn("cambio de plan", texto)
+        self.assertIn("faltan 1 commit", texto)
+
+    def test_aviso_sin_conexion_no_estorba(self):
+        self.remoto.rename(self.tmp / "apagado.git")
+        self.assertIn("no se pudo comprobar", self.ok(self.beto, "aviso", "--inicio"))
 
     def test_rutas_y_nombres_invalidos(self):
         self.falla(self.ana, "tomar", "x", "../fuera")
