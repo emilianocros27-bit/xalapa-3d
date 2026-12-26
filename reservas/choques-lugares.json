@@ -1,0 +1,9 @@
+{
+  "tarea": "choques-lugares",
+  "autor": "emiliano",
+  "rutas": [
+    "godot/landmarks/choques.gd",
+    "godot/landmarks/choques.gd.uid"
+  ],
+  "desde": "2026-12-26 07:36 UTC"
+}
