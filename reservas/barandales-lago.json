@@ -1,9 +1,0 @@
-{
-  "tarea": "barandales-lago",
-  "autor": "emiliano",
-  "rutas": [
-    "pipeline/mobiliario.py",
-    "pruebas/test_mobiliario.py"
-  ],
-  "desde": "2026-12-26 07:33 UTC"
-}
