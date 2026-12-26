@@ -100,6 +100,14 @@ const VISTAS := {
 		["ala_sur", Vector3(42, 3, 26), Vector3(12, 6, 12)],
 		["atras", Vector3(-72, 6, 36), Vector3(-20, 7, 8)],
 	],
+	"museo_interactivo": [
+		["frente", Vector3(-3, 3.8, 41), Vector3(-1.5, 6.3, 0)],
+		["entrada", Vector3(2.5, 5.0, 19), Vector3(0, 6.2, 0)],
+		["aerea", Vector3(30, 44, 112), Vector3(-10, 6, 0)],
+		["planetario", Vector3(-26, 4.0, 47), Vector3(-46, 4, 25)],
+		["avion", Vector3(-31, 3.4, 20), Vector3(-22, 4.2, 4)],
+		["atras", Vector3(60, 32, -120), Vector3(0, 6, -40)],
+	],
 	"iglesia_san_jose": [
 		["frente", Vector3(9, -1, 34), Vector3(8, 5, 0)],
 		["esquina", Vector3(32, -2, 30), Vector3(10, 6, -4)],
