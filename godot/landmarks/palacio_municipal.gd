@@ -10,7 +10,7 @@ const Obra := preload("res://landmarks/comun.gd")
 # Esquina suroeste, al nivel del portal.
 const ESTE := 717821.8
 const NORTE := 2160486.5
-const ALTURA := 1386.2
+const ALTURA := 1386.8
 const ROTACION_Y := 0.1135
 const REEMPLAZA: Array[String] = ["way/146836892"]
 
@@ -77,8 +77,8 @@ static func _cuerpo(o: Obra) -> void:
 	o.levantar("azotea", arriba, AZOTEA - 0.05, AZOTEA)
 	# Piso del portal y escalones: la calle baja hacia el poniente.
 	o.caja(PIEDRA, Vector3(-0.1, CIMIENTO, -PORTAL), Vector3(LARGO + 0.1, 0.0, 0.5))
-	for k in 5:
-		o.caja(PIEDRA, Vector3(-0.1, CIMIENTO, 0.5 + k * 0.32), Vector3(LARGO + 0.1, -0.17 * (k + 1), 0.82 + k * 0.32))
+	for k in 8:
+		o.caja(PIEDRA, Vector3(-0.1, CIMIENTO, 0.5 + k * 0.32), Vector3(LARGO + 0.1, -0.19 * (k + 1), 0.82 + k * 0.32))
 
 
 static func _centro(k: int) -> float:
