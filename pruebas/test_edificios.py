@@ -10,9 +10,9 @@ from shapely.geometry.polygon import orient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
 from contrato import H0  # noqa: E402
-from edificios import (A_GEO, ALTO_MINIMO, CIMIENTO, Edificio, asignar_alturas,  # noqa: E402
-                       leer_edificios, malla_edificios, quitar_repetidos)
-from terreno import Terreno  # noqa: E402
+from edificios import (ALTO_MINIMO, CIMIENTO, Edificio, asignar_alturas,  # noqa: E402
+                       leer_edificios, malla_edificios, quitar_falsos, quitar_repetidos)
+from terreno import A_GEO, Terreno  # noqa: E402
 
 E, N = 718100.0, 2160600.0
 
@@ -94,6 +94,11 @@ class PruebaEdificios(unittest.TestCase):
             fila("e", cuadro(1, E + 140), ml)])
         self.assertEqual([(e.id, e.datos["nombre"]) for e in lista], [("relation/7", "Palacio"), ("b", "")])
         self.assertAlmostEqual(lista[0].contorno.area, 800, delta=0.5)
+
+    def test_falsos_en_plazas(self):
+        satelite, osm = {"fuente": "Google Open Buildings"}, {"fuente": "OpenStreetMap"}
+        lista = [Edificio("a", cuadro(5), satelite), Edificio("way/1", cuadro(5), osm), Edificio("b", cuadro(5, E + 100), satelite)]
+        self.assertEqual([e.id for e in quitar_falsos(lista, [cuadro(40)])], ["way/1", "b"])
 
     def test_repetidos(self):
         a, b, c = Edificio("way/1", cuadro(30)), Edificio("way/2", cuadro(28)), Edificio("way/3", cuadro(30, E + 25))

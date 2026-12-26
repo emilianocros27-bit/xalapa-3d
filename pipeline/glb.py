@@ -1,4 +1,4 @@
-"""Escritor mínimo de glTF binario: un nodo con nombre por malla."""
+"""Escritor mínimo de glTF binario: nodos con nombre, un material por malla."""
 import json
 import struct
 from dataclasses import dataclass
@@ -15,10 +15,11 @@ class Malla:
     normales: np.ndarray    # (n, 3), unitarias
     triangulos: np.ndarray  # (m, 3), antihorarios vistos desde afuera
     color: tuple = (0.6, 0.6, 0.6)  # RGB lineal
+    material: str = ""              # si falta, el nombre del nodo
 
 
 def escribir_glb(ruta, mallas, fuente=""):
-    """`mallas` es un dict {nombre de nodo: Malla}."""
+    """`mallas` es {nombre de nodo: Malla o lista de Mallas}."""
     datos = bytearray()
     vistas, accesores, nodos, objetos, materiales = [], [], [], [], []
 
@@ -34,16 +35,18 @@ def escribir_glb(ruta, mallas, fuente=""):
         accesores.append(acc)
         return len(accesores) - 1
 
-    for nombre, m in mallas.items():
-        k = len(objetos)
-        pos = agregar(np.asarray(m.posiciones, "<f4"), "VEC3", FLOAT, VERTICES, limites=True)
-        nor = agregar(np.asarray(m.normales, "<f4"), "VEC3", FLOAT, VERTICES)
-        ind = agregar(np.asarray(m.triangulos, "<u4").reshape(-1), "SCALAR", UINT32, INDICES)
-        materiales.append({"name": nombre, "pbrMetallicRoughness": {
-            "baseColorFactor": [*m.color, 1.0], "metallicFactor": 0.0, "roughnessFactor": 1.0}})
-        objetos.append({"name": nombre, "primitives": [{
-            "attributes": {"POSITION": pos, "NORMAL": nor}, "indices": ind, "material": k}]})
-        nodos.append({"name": nombre, "mesh": k})
+    for nombre, grupo in mallas.items():
+        partes = []
+        for m in grupo if isinstance(grupo, (list, tuple)) else [grupo]:
+            pos = agregar(np.asarray(m.posiciones, "<f4"), "VEC3", FLOAT, VERTICES, limites=True)
+            nor = agregar(np.asarray(m.normales, "<f4"), "VEC3", FLOAT, VERTICES)
+            ind = agregar(np.asarray(m.triangulos, "<u4").reshape(-1), "SCALAR", UINT32, INDICES)
+            materiales.append({"name": m.material or nombre, "pbrMetallicRoughness": {
+                "baseColorFactor": [*m.color, 1.0], "metallicFactor": 0.0, "roughnessFactor": 1.0}})
+            partes.append({"attributes": {"POSITION": pos, "NORMAL": nor}, "indices": ind,
+                           "material": len(materiales) - 1})
+        nodos.append({"name": nombre, "mesh": len(objetos)})
+        objetos.append({"name": nombre, "primitives": partes})
 
     doc = {"asset": {"version": "2.0", "generator": "xalapa-3d", "copyright": fuente},
            "scene": 0, "scenes": [{"nodes": list(range(len(nodos)))}],
