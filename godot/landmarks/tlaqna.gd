@@ -57,10 +57,8 @@ static func crear(materiales := {}) -> Node3D:
 		parte.mesh = construir(detalle).malla(materiales)
 		if detalle:
 			parte.visibility_range_end = CERCA
-			parte.visibility_range_end_margin = 10.0
 		else:
 			parte.visibility_range_begin = CERCA
-			parte.visibility_range_begin_margin = 10.0
 		raiz.add_child(parte)
 	return raiz
 

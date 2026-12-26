@@ -11,7 +11,7 @@ const COLORES := {
 	"cupula_roja": Color("5c241b"), "vidrio": Color("14191c"), "madera": Color("2c1a11"),
 	"piedra": Color("3a3835"), "bronce": Color("4a3b22"), "herreria": Color("141416"), "sombra": Color("0d0b0a"),
 	"muro_verde": Color("7d8267"), "toldo_verde": Color("0c4a3a"), "tela_roja": Color("7a1512"), "azotea": Color("5b5650"), "cantera": Color("8a8176"), "placa_concreto": Color("8f8d86"), "muro_durazno": Color("c49c7c"), "mosaico_verde": Color("2f8069"), "muro_naranja": Color("ab5a30"), "moldura_gris": Color("7f8086"),
-	"cortina": Color("82868a"), "tinaco": Color("1b1b1d"),
+	"teja": Color("74483a"), "cortina": Color("82868a"), "tinaco": Color("1b1b1d"),
 	"poste": Color("77746c"), "cable": Color("0c0c0d"), "farol": Color("ddd6bd"), "llanta": Color("101011"),
 }
 const RUGOSIDAD := {"vidrio": 0.15, "bronce": 0.45, "herreria": 0.55}
@@ -219,6 +219,8 @@ func malla(materiales: Dictionary) -> ArrayMesh:
 		arreglos.resize(Mesh.ARRAY_MAX)
 		arreglos[Mesh.ARRAY_VERTEX] = _puntos[nombre]
 		arreglos[Mesh.ARRAY_NORMAL] = _normales[nombre]
+		if nombre == "teja":
+			arreglos[Mesh.ARRAY_TEX_UV] = _canales(_puntos[nombre])
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arreglos)
 		if not materiales.has(nombre):
 			var liso := StandardMaterial3D.new()
@@ -228,6 +230,18 @@ func malla(materiales: Dictionary) -> ArrayMesh:
 			materiales[nombre] = liso
 		m.surface_set_material(m.get_surface_count() - 1, materiales[nombre])
 	return m
+
+
+## UV de la teja en metros: a lo largo del alero y pendiente arriba.
+static func _canales(puntos: PackedVector3Array) -> PackedVector2Array:
+	var salida := PackedVector2Array()
+	for k in range(0, puntos.size(), 3):
+		var n := (puntos[k + 2] - puntos[k]).cross(puntos[k + 1] - puntos[k]).normalized()
+		var alero := (Vector3.UP.cross(n) if absf(n.y) < 0.999 else Vector3.RIGHT).normalized()
+		var subida := n.cross(alero)
+		for q in 3:
+			salida.append(Vector2(puntos[k + q].dot(alero), puntos[k + q].dot(subida)))
+	return salida
 
 
 func triangulos() -> int:
