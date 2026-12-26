@@ -39,6 +39,14 @@ const VISTAS := {
 		["remate", Vector3(50, 15, 16), Vector3(44.5, 14, 0)],
 		["aerea", Vector3(110, 50, 60), Vector3(40, 0, -30)],
 	],
+	"estadio_xalapeno": [
+		["grada", Vector3(-47, 9.6, 58), Vector3(10, 3, 0)],
+		["bajo_techo", Vector3(-12, 9.3, 84), Vector3(40, 7, 66)],
+		["cancha", Vector3(-18, 1.7, -14), Vector3(30, 7, 60)],
+		["columnata", Vector3(-46, 3, -48), Vector3(-90, 4, -92)],
+		["calle", Vector3(28, 8.6, 118), Vector3(-10, 9.5, 88)],
+		["aerea", Vector3(70, 75, 150), Vector3(0, 0, 0)],
+	],
 	"iglesia_san_jose": [
 		["frente", Vector3(9, -1, 34), Vector3(8, 5, 0)],
 		["esquina", Vector3(32, -2, 30), Vector3(10, 6, -4)],

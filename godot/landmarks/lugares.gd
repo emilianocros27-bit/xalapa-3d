@@ -11,6 +11,7 @@ const LUGARES := {
 	"catedral": preload("res://landmarks/catedral.gd"),
 	"palacio_gobierno": preload("res://landmarks/palacio_gobierno.gd"),
 	"palacio_municipal": preload("res://landmarks/palacio_municipal.gd"),
+	"estadio_xalapeno": preload("res://landmarks/estadio_xalapeno.gd"),
 	"iglesia_san_jose": preload("res://landmarks/iglesia_san_jose.gd"),
 	"parque_juarez": preload("res://landmarks/parque_juarez.gd"),
 }
