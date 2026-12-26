@@ -10,6 +10,7 @@ extends Node3D
 const Medicion := preload("res://visor/medicion.gd")
 const BloquePrueba := preload("res://visor/bloque_prueba/bloque_prueba.gd")
 const Cargador := preload("res://bloques/cargador.gd")
+const Lugares := preload("res://landmarks/lugares.gd")
 const Materiales := preload("res://materiales/materiales.gd")
 
 const AYUDA := """WASD mover   Ratón mirar   Shift rápido
@@ -55,6 +56,10 @@ func _abrir_ciudad() -> void:
 	_cargador.materiales = Materiales.todos()
 	_camara.colocar(sobre_suelo(-200.0, -5.0, 38.0), sobre_suelo(-60.0, -20.0, 0.0))
 	add_child(_cargador)
+	var lugares := Lugares.new()
+	lugares.name = "Lugares"
+	lugares.materiales = _cargador.materiales
+	add_child(lugares)
 	_ambiente.seguir_relieve(salida.path_join("terreno"))
 
 

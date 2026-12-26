@@ -15,6 +15,7 @@ const VISTAS_BLOQUE := [
 ]
 
 const VISTAS_CIUDAD := [
+	["catedral", Vector3(-14.1, 1.65, 3.1), Vector3(-50.4, 12.0, -25.4)],
 	["calle", Vector3(-307.4, 1.65, 6.1), Vector3(-287.4, 2.25, 6.1)],
 	["concreto", Vector3(-416.3, 1.65, 437.9), Vector3(-431.0, 2.5, 423.2)],
 	["azoteas", Vector3(-200.0, 38.0, -5.0), Vector3(-60.0, 0.0, -20.0)],
