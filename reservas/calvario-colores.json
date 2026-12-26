@@ -1,9 +1,0 @@
-{
-  "tarea": "calvario-colores",
-  "autor": "felix",
-  "rutas": [
-    "godot/landmarks/comun.gd",
-    "godot/materiales/materiales.gd"
-  ],
-  "desde": "2026-12-26 20:15 UTC"
-}
