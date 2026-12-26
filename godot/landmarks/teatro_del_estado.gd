@@ -111,23 +111,9 @@ static func _losa(o: Obra, detalle: bool) -> void:
 	o.lugar = Transform3D(Obra.DE_FRENTE, Vector3(20.3, 14.0, 0.33))
 	o.tornear("piedra", PackedVector2Array([Vector2(1.2, 0.0), Vector2(1.2, 0.05), Vector2(0.95, 0.05), Vector2(0.95, 0.0)]), Vector3.ZERO, 20)
 	o.lugar = Transform3D.IDENTITY
-	_letrero(o, "TEATRO DEL ESTADO", Vector3(8.2, 14.1, 0.28), 1.25)
-	_letrero(o, "\"GRAL. IGNACIO DE LA LLAVE\"", Vector3(9.6, 12.7, 0.28), 0.8)
-	_letrero(o, "GOBIERNO DEL ESTADO DE VERACRUZ", Vector3(8.6, 11.6, 0.28), 0.8)
-
-
-static func _letrero(o: Obra, texto: String, centro: Vector3, alto: float) -> void:
-	var letras := TextMesh.new()
-	letras.text = texto
-	letras.font_size = 32
-	letras.pixel_size = alto / 23.0
-	letras.depth = 0.08
-	letras.curve_step = 3.0
-	var a := letras.get_mesh_arrays()
-	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-	var i: PackedInt32Array = a[Mesh.ARRAY_INDEX]
-	for k in range(0, i.size(), 3):
-		o.tri(METAL, centro + v[i[k]], centro + v[i[k + 2]], centro + v[i[k + 1]])
+	o.letrero(METAL, "TEATRO DEL ESTADO", Vector3(8.2, 14.1, 0.28), 1.25, 0.08)
+	o.letrero(METAL, "\"GRAL. IGNACIO DE LA LLAVE\"", Vector3(9.6, 12.7, 0.28), 0.8, 0.08)
+	o.letrero(METAL, "GOBIERNO DEL ESTADO DE VERACRUZ", Vector3(8.6, 11.6, 0.28), 0.8, 0.08)
 
 
 static func _marquesina(o: Obra) -> void:
