@@ -1,9 +1,0 @@
-{
-  "tarea": "sombras-suaves",
-  "autor": "felix",
-  "rutas": [
-    "godot/ambiente/ambiente.gd",
-    "godot/project.godot"
-  ],
-  "desde": "2026-12-26 07:42 UTC"
-}
