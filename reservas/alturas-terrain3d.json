@@ -1,0 +1,10 @@
+{
+  "tarea": "alturas-terrain3d",
+  "autor": "emiliano",
+  "rutas": [
+    "pipeline/README.md",
+    "pipeline/alturas.py",
+    "pruebas/test_alturas.py"
+  ],
+  "desde": "2026-12-26 04:49 UTC"
+}
