@@ -79,7 +79,7 @@ func _lugar(nombre: String, guion: GDScript) -> void:
 	var b := lejos.malla({}).get_aabb()
 	_revisar(nombre + " misma silueta", a.position.distance_to(b.position) < 1.5 and a.end.distance_to(b.end) < 1.5, [a, b])
 	var nodo: Node3D = guion.crear()
-	_revisar(nombre + " crear", nodo.get_child_count() == 2 and not guion.REEMPLAZA.is_empty())
+	_revisar(nombre + " crear", nodo.get_child_count() == 2 and (not guion.REEMPLAZA.is_empty() or "DESPEJA" in guion))
 	nodo.free()
 
 

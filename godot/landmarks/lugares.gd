@@ -19,6 +19,7 @@ const LUGARES := {
 	"teatro_del_estado": preload("res://landmarks/teatro_del_estado.gd"),
 	"tlaqna": preload("res://landmarks/tlaqna.gd"),
 	"casa_del_lago": preload("res://landmarks/casa_del_lago.gd"),
+	"mercado_jauregui": preload("res://landmarks/mercado_jauregui.gd"),
 }
 
 ## Sustitutos por nombre, el mismo diccionario que usa el cargador.
