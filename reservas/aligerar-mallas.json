@@ -1,9 +1,0 @@
-{
-  "tarea": "aligerar-mallas",
-  "autor": "emiliano",
-  "rutas": [
-    "pipeline/exportar.py",
-    "pruebas/test_exportar.py"
-  ],
-  "desde": "2026-12-26 06:43 UTC"
-}
