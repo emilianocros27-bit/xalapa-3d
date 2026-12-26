@@ -2,7 +2,7 @@ shader_type sky;
 // Amanecer nublado: horizonte cálido hacia el sol y gris azulado al otro lado.
 
 uniform sampler2D ruido : repeat_enable, filter_linear_mipmap;
-uniform vec3 cenit : source_color = vec3(0.42, 0.56, 0.72);
+uniform vec3 cenit : source_color = vec3(0.45, 0.55, 0.67);
 uniform vec3 horizonte : source_color = vec3(0.78, 0.80, 0.82);
 uniform vec3 horizonte_sol : source_color = vec3(1.0, 0.80, 0.62);
 uniform vec3 nube_sombra : source_color = vec3(0.60, 0.64, 0.70);
@@ -29,5 +29,10 @@ void sky() {
 		float disco = smoothstep(0.99990, 0.99996, hacia_sol);
 		color += horizonte_sol * disco * 4.0 * (1.0 - 0.7 * nube);
 	}
-	COLOR = mix(color, borde * 0.55, smoothstep(0.0, -0.25, d.y));
+	color = mix(color, borde * 0.55, smoothstep(0.0, -0.25, d.y));
+	if (AT_CUBEMAP_PASS) {
+		// Con neblina la luz del cielo llega casi gris; sin esto las sombras salen azules.
+		color = mix(color, vec3(dot(color, vec3(0.2126, 0.7152, 0.0722))), 0.6);
+	}
+	COLOR = color;
 }

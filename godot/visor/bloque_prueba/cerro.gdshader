@@ -12,5 +12,5 @@ void fragment() {
 	ALBEDO = mix(vec3(0.014, 0.034, 0.010), vec3(0.060, 0.090, 0.024), a * 0.4 + b * 0.6);
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.2;
-	NORMAL = relieve(VERTEX, NORMAL, b * 3.5);
+	NORMAL = relieve(VERTEX, NORMAL, b * 1.2);
 }

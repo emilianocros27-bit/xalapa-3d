@@ -19,8 +19,8 @@ void fragment() {
 	ALBEDO = verde * (0.45 + 0.75 * hoja.g) * hondo;
 	ALPHA = hoja.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
-	ROUGHNESS = 0.55;
-	SPECULAR = 0.35;
+	ROUGHNESS = 0.8;
+	SPECULAR = 0.12;
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	BACKLIGHT = vec3(0.075, 0.10, 0.014) * hondo;
 	AO = hondo;

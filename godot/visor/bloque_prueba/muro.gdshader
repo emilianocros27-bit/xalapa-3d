@@ -13,7 +13,7 @@ void fragment() {
 	float descuido = smoothstep(0.35, 1.0, fract(COLOR.a * 13.7));
 
 	vec3 pintura = pow(COLOR.rgb, vec3(2.2)) * 0.78;
-	pintura *= 0.86 + 0.28 * medio;
+	pintura *= 0.94 + 0.12 * medio;
 	// Zócalo de otro color, como en las casas del centro.
 	vec3 zocalo = mix(vec3(0.16, 0.045, 0.03), vec3(0.05, 0.075, 0.10), step(0.5, COLOR.a));
 	zocalo = mix(zocalo, pintura * 0.45, step(0.75, COLOR.a));
@@ -24,8 +24,8 @@ void fragment() {
 	// Humedad: escurrimientos, moho abajo y aplanado caído.
 	float mancha = smoothstep(0.55, 0.85, escurre) * smoothstep(0.42, 0.75, grande) * descuido;
 	color *= 1.0 - 0.5 * mancha;
-	float moho = smoothstep(1.6, 0.0, UV.y + (fino - 0.5) * 1.2) * smoothstep(0.42, 0.62, medio);
-	color = mix(color, vec3(0.035, 0.045, 0.022), moho * (0.25 + 0.45 * descuido));
+	float moho = (1.0 - smoothstep(0.0, 0.8, UV.y + (fino - 0.5) * 0.7)) * smoothstep(0.35, 0.75, medio * 0.6 + grande * 0.4);
+	color = mix(color, vec3(0.035, 0.045, 0.022), moho * (0.3 + 0.5 * descuido));
 	float caido = smoothstep(0.0, 0.012, grande * 0.55 + medio * 0.45 - mix(0.86, 0.66, descuido));
 	color = mix(color, vec3(0.24, 0.19, 0.15) * (0.6 + 0.8 * fino), caido * 0.85);
 

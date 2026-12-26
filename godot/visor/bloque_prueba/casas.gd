@@ -26,7 +26,8 @@ func _init(constructor: Constructor, azar: RandomNumberGenerator) -> void:
 
 
 ## `base` es el punto más bajo del suelo y `nivel` el de la banqueta más alta.
-func casa(frente: Vector2, a: Vector2, n: Vector2, ancho: float, fondo: float, base: float, nivel: float) -> void:
+func casa(frente: Vector2, a: Vector2, n: Vector2, ancho: float, fondo: float, base: float, nivel: float,
+		esquina_inicio := false, esquina_fin := false) -> void:
 	_o = Vector3(frente.x, nivel, frente.y)
 	_a = Vector3(a.x, 0, a.y)
 	_n = Vector3(n.x, 0, n.y)
@@ -37,15 +38,30 @@ func casa(frente: Vector2, a: Vector2, n: Vector2, ancho: float, fondo: float, b
 	pintura.a = _azar.randf()  # el shader lo usa para elegir zócalo y manchas
 	var con_teja := pisos < 3 and _azar.randf() < 0.68
 
-	_fachada(ancho, 0.0, pisos, hondo, alto, pintura, _n)
-	# Atrás y costados: muros lisos.
+	_fachada(ancho, pisos, hondo, alto, pintura, true)
+	# Atrás y costados: muros lisos, salvo en las esquinas.
 	_muro(Vector2(ancho, fondo), Vector2(0, fondo), hondo, alto, -_n, pintura)
-	_muro(Vector2(0, 0), Vector2(0, fondo), hondo, alto, -_a, pintura)
-	_muro(Vector2(ancho, 0), Vector2(ancho, fondo), hondo, alto, _a, pintura)
+	_costado(esquina_inicio, _p(0, 0, fondo), _n, -_a, fondo, pisos, hondo, alto, pintura)
+	_costado(esquina_fin, _p(ancho, 0, 0), -_n, _a, fondo, pisos, hondo, alto, pintura)
 	if con_teja:
 		_techo_teja(ancho, fondo, alto, pintura)
 	else:
 		_azotea(ancho, fondo, alto, pintura)
+
+
+func _costado(da_a_calle: bool, o: Vector3, a: Vector3, n: Vector3, largo: float, pisos: int,
+		hondo: float, alto: float, color: Color) -> void:
+	var marco := [_o, _a, _n]
+	_o = o
+	_a = a
+	_n = n
+	if da_a_calle:
+		_fachada(largo, pisos, hondo, alto, color, false)
+	else:
+		_muro(Vector2.ZERO, Vector2(largo, 0), hondo, alto, _n, color)
+	_o = marco[0]
+	_a = marco[1]
+	_n = marco[2]
 
 
 func _p(u: float, y: float, w: float) -> Vector3:
@@ -65,10 +81,10 @@ func _pano(u0: float, u1: float, y0: float, y1: float, color: Color) -> void:
 				Rect2(u0, y0, u1 - u0, y1 - y0))
 
 
-func _fachada(ancho: float, _w: float, pisos: int, hondo: float, alto: float, color: Color, _normal: Vector3) -> void:
+func _fachada(ancho: float, pisos: int, hondo: float, alto: float, color: Color, con_puerta: bool) -> void:
 	var vanos := maxi(2, roundi(ancho / 2.9))
 	var paso := ancho / vanos
-	var puerta := _azar.randi() % vanos
+	var puerta := _azar.randi() % vanos if con_puerta else -1
 	_pano(0, ancho, hondo, 0, color)
 	for piso in pisos:
 		var y := piso * PISO

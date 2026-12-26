@@ -64,7 +64,13 @@ void fragment() {
 	ALBEDO = color;
 	float seco = mix(0.78, 0.95, jardin);
 	ROUGHNESS = mix(mix(seco, 0.42, humedo * (1.0 - jardin)) + (fino - 0.5) * 0.12, 0.05, charco);
-	SPECULAR = mix(0.5, 0.35, jardin);
+	SPECULAR = mix(mix(0.3, 0.5, charco), 0.2, jardin);
 	NORMAL = normalize(mix(relieve(VERTEX, NORMAL, h), NORMAL, charco * 0.96));
+	// La cara de la guarnición mira a la calle, no hacia arriba.
+	vec3 cara = cross(dFdx(VERTEX), dFdy(VERTEX));
+	float area = length(cara);
+	if (COLOR.a > 0.9 && area > 1e-12 && area < 1e12) {
+		NORMAL = dot(cara, VIEW) < 0.0 ? -cara / area : cara / area;
+	}
 	AO = mix(1.0, 0.55 + 0.45 * piedra, COLOR.g * ver_piedra * (1.0 - charco));
 }

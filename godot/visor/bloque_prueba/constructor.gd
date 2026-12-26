@@ -31,6 +31,13 @@ func triangulo(capa: String, a: Vector3, b: Vector3, c: Vector3, normal: Vector3
 	datos[3].append_array([uva, uvb, uvc])
 
 
+## Reorienta los últimos `cantidad` vértices como si formaran una esfera.
+func redondear(capa: String, cantidad: int, centro: Vector3, cruce: Vector3) -> void:
+	var puntos: PackedVector3Array = _capas[capa][0]
+	for k in range(puntos.size() - cantidad, puntos.size()):
+		_capas[capa][1][k] = ((puntos[k] - centro).normalized() + (puntos[k] - cruce).normalized() * 0.6).normalized()
+
+
 ## Caja con ejes `ex`, `ey`, `ez` (ya con su tamaño) desde la esquina `o`.
 func caja(capa: String, o: Vector3, ex: Vector3, ey: Vector3, ez: Vector3, color := Color.WHITE) -> void:
 	var lx := ex.length()

@@ -76,7 +76,7 @@ static func _copa(c: Constructor, azar: RandomNumberGenerator, centro: Vector3, 
 		var x := Vector3(azar.randfn(), azar.randfn() * 0.6, azar.randfn()).normalized()
 		var y := x.cross(d + Vector3(0.01, 0.02, 0.03)).normalized()
 		# Normal de conjunto: la copa se ilumina como volumen y no como tarjetas.
-		var normal := ((p - centro).normalized() + (p - cruce).normalized() * 0.6).normalized()
 		var hondo := clampf((p - centro).length() / radio, 0.0, 1.0)
 		c.cara("hojas", p - x * tam - y * tam, p + x * tam - y * tam, p + x * tam + y * tam, p - x * tam + y * tam,
-				normal, Color(azar.randf(), hondo, 0, 1))
+				d, Color(azar.randf(), hondo, 0, 1))
+		c.redondear("hojas", 6, centro, cruce)

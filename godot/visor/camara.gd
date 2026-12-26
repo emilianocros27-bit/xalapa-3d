@@ -21,7 +21,7 @@ var _forma: CollisionShape3D
 
 
 func _init() -> void:
-	floor_max_angle = deg_to_rad(56.0)  # permite subir guarniciones
+	floor_max_angle = deg_to_rad(66.0)  # con este radio sube guarniciones de hasta 17 cm
 	floor_snap_length = 0.35
 	var capsula := CapsuleShape3D.new()
 	capsula.radius = RADIO
@@ -35,7 +35,7 @@ func _init() -> void:
 	_ojos.position.y = OJOS
 	_ojos.fov = 62.0
 	_ojos.near = 0.08
-	_ojos.far = 6000.0
+	_ojos.far = 25000.0  # la ciudad mide unos 20 km de este a oeste
 	add_child(_ojos)
 
 

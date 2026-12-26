@@ -94,7 +94,7 @@ func _cortes(ejes: Array[float], inicio: float, fin: float) -> Array[float]:
 	for eje in ejes:
 		for lado in [-1.0, 1.0]:
 			var borde: float = eje + lado * MEDIA_CALLE
-			fijos.append_array([borde - lado * 0.005, borde + lado * 0.005,
+			fijos.append_array([borde - lado * 0.008, borde - lado * 0.005, borde + lado * 0.005,
 					borde + lado * 0.16, borde + lado * 0.17,
 					borde + lado * BANQUETA, borde + lado * (BANQUETA + 0.01)])
 	fijos.sort()
@@ -124,8 +124,8 @@ func _crear_suelo() -> void:
 			normales.append(Vector3(altura(x - e, z) - altura(x + e, z), 2.0 * e, altura(x, z - e) - altura(x, z + e)).normalized())
 			# Rojo asfalto, verde adoquín, azul banqueta, alfa guarnición. Todo en cero: jardín.
 			var color := Color(0, 0, 0, 0)
-			if d < 0.0:
-				if dz < 0.0:
+			if d < -0.0065:
+				if dz < -0.0065:
 					color.g = 1.0
 				else:
 					color.r = 1.0
@@ -153,8 +153,8 @@ func _crear_suelo() -> void:
 
 ## Cerros de fondo para que el bloque no termine en el vacío.
 func _crear_cerros() -> void:
-	const ANILLOS := 26
-	const GAJOS := 96
+	const ANILLOS := 44
+	const GAJOS := 256
 	var c := Vector2(LADO / 2.0, -LADO / 2.0)
 	var vertices := PackedVector3Array()
 	var normales := PackedVector3Array()
@@ -227,23 +227,26 @@ func _tramos(ejes: Array[float], inicio: float, fin: float) -> Array[Vector2]:
 func _casas_de_manzana(m: Rect2, c: Constructor) -> Rect2:
 	var casas := Casas.new(c, _azar)
 	var fondo := minf(14.0, m.size.y * 0.46)
-	_hilera(casas, Vector2(m.position.x, m.position.y), Vector2.RIGHT, Vector2.UP, m.size.x, fondo)
-	_hilera(casas, Vector2(m.position.x, m.end.y), Vector2.RIGHT, Vector2.DOWN, m.size.x, fondo)
+	_hilera(casas, Vector2(m.position.x, m.position.y), Vector2.RIGHT, Vector2.UP, m.size.x, fondo, true)
+	_hilera(casas, Vector2(m.position.x, m.end.y), Vector2.RIGHT, Vector2.DOWN, m.size.x, fondo, true)
 	var libre := m.size.y - 2.0 * fondo
 	var lado := minf(13.0, m.size.x * 0.42)
 	if libre > 9.0:
-		_hilera(casas, Vector2(m.position.x, m.position.y + fondo), Vector2.DOWN, Vector2.LEFT, libre, lado)
-		_hilera(casas, Vector2(m.end.x, m.position.y + fondo), Vector2.DOWN, Vector2.RIGHT, libre, lado)
+		_hilera(casas, Vector2(m.position.x, m.position.y + fondo), Vector2.DOWN, Vector2.LEFT, libre, lado, false)
+		_hilera(casas, Vector2(m.end.x, m.position.y + fondo), Vector2.DOWN, Vector2.RIGHT, libre, lado, false)
 	return Rect2(m.position.x + lado, m.position.y + fondo, m.size.x - 2.0 * lado, libre)
 
 
-func _hilera(casas: Casas, inicio: Vector2, a: Vector2, n: Vector2, largo: float, fondo: float) -> void:
+func _hilera(casas: Casas, inicio: Vector2, a: Vector2, n: Vector2, largo: float, fondo: float, esquinas: bool) -> void:
 	var u := 0.0
 	while largo - u > 0.5:
 		var ancho := _azar.randf_range(7.5, 13.0)
 		if largo - u - ancho < 7.5:
 			ancho = largo - u if largo - u < 15.0 else (largo - u) / 2.0
-		var hondo := fondo - _azar.randf_range(0.0, 1.5)
+		var primera := u == 0.0
+		var ultima := largo - u - ancho <= 0.5
+		# Las de los extremos llegan al fondo para no dejar huecos hacia la calle.
+		var hondo := fondo if primera or ultima else fondo - _azar.randf_range(0.0, 1.5)
 		var q := inicio + a * u
 		var bajo := INF
 		var alto := -INF
@@ -251,7 +254,7 @@ func _hilera(casas: Casas, inicio: Vector2, a: Vector2, n: Vector2, largo: float
 			bajo = minf(bajo, altura(e.x, e.y))
 		for e: Vector2 in [q, q + a * ancho]:
 			alto = maxf(alto, altura(e.x, e.y) + GUARNICION)
-		casas.casa(q, a, n, ancho, hondo, bajo, alto)
+		casas.casa(q, a, n, ancho, hondo, bajo, alto, primera and esquinas, ultima and esquinas)
 		u += ancho
 
 

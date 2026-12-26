@@ -2,7 +2,7 @@ extends Node
 ## Recorre vistas fijas, guarda una captura de cada una y mide FPS sin vsync.
 
 const CALENTAR := 90
-const SEGUNDOS := 4.0
+const SEGUNDOS := 3.0
 
 ## Nombre, ojos (x, z, altura sobre el suelo) y punto al que mira.
 const VISTAS := [
