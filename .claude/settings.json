@@ -1,0 +1,13 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "timeout": 40, "command": "python3 \"$CLAUDE_PROJECT_DIR/herramientas/coord.py\" aviso --inicio" }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "timeout": 40, "command": "python3 \"$CLAUDE_PROJECT_DIR/herramientas/coord.py\" aviso" }] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Edit|Write|NotebookEdit", "hooks": [{ "type": "command", "timeout": 40, "command": "python3 \"$CLAUDE_PROJECT_DIR/herramientas/coord.py\" proteger" }] }
+    ]
+  }
+}

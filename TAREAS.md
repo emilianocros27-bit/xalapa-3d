@@ -1,20 +1,36 @@
-# Tareas iniciales
+# Plan único
 
-Primera meta: 1 km² del centro, navegable en el navegador.
-Quién hace qué se ve con `python3 herramientas/coord.py estado`, no aquí.
+Meta 1: 1 km² del centro, navegable en Godot de escritorio.
 
-| Tarea | Rutas sugeridas | Depende de |
-|---|---|---|
-| `terreno` | `pipeline/terreno.py` | nada |
-| `calles` | `pipeline/calles.py` | nada |
-| `edificios` | `pipeline/edificios.py` | nada |
-| `exportar-bloques` | `pipeline/exportar.py` | terreno, calles, edificios |
-| `visor-base` | `web/` (solo al inicio) | nada: usar bloque de prueba |
-| `ambiente` | `web/src/ambiente.ts` | visor-base |
-| `carga-bloques` | `web/src/bloques.ts` | visor-base |
-| `catedral` | `landmarks/catedral.ts` | nada |
-| `palacio-gobierno` | `landmarks/palacio-gobierno.ts` | nada |
-| `parque-juarez` | `landmarks/parque-juarez.ts` | nada |
-| `los-lagos` | `landmarks/los-lagos.ts` | nada |
+Cada persona avanza en su línea, en orden y una tarea a la vez. Lo que está en
+curso se ve con `python3 herramientas/coord.py estado`.
 
-Cualquiera puede proponer más tareas con un pull request.
+## Emiliano: datos de la ciudad
+
+| Orden | Tarea | Rutas | Depende de |
+|---|---|---|---|
+| 1 | `terreno` | `pipeline/terreno.py` | nada |
+| 2 | `edificios` | `pipeline/edificios.py` | terreno |
+| 3 | `calles` | `pipeline/calles.py` | terreno |
+| 4 | `exportar-bloques` | `pipeline/exportar.py` | edificios, calles |
+| 5 | `alturas-terrain3d` | `pipeline/alturas.py` | terreno |
+
+## Félix: cómo se ve y se recorre
+
+| Orden | Tarea | Rutas | Depende de |
+|---|---|---|---|
+| 1 | `visor-base` | `godot/project.godot`, `godot/visor/`, `godot/ambiente/` | nada: usar bloque de prueba |
+| 2 | `carga-bloques` | `godot/bloques/` | visor-base |
+| 3 | `materiales` | `godot/materiales/` | visor-base |
+| 4 | `terrain3d` | `godot/terreno/`, `godot/addons/terrain_3d/` | alturas-terrain3d |
+
+## Punto de encuentro
+
+Antes de seguir, ambos integran `main`, abren la misma escena y comprueban que
+los bloques reales cargan bien en el visor. Primero al terminar `carga-bloques`,
+y otra vez al terminar `exportar-bloques`.
+
+## Después, para quien la reserve primero
+
+`catedral`, `palacio-gobierno`, `parque-juarez`, `los-lagos`: un archivo cada
+una en `godot/landmarks/`.
