@@ -1,3 +1,5 @@
 certifi>=2025.1.31
+mapbox_earcut>=1.0.3
 numpy>=2.0
 pyproj>=3.6
+shapely>=2.0
