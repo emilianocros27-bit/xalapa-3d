@@ -25,6 +25,7 @@ COLUMNAS = {
     "segment": ["subtype", "class", "subclass", "connectors", "road_surface", "road_flags", "level_rules",
                 "access_restrictions"],
     "land_use": ["subtype", "class", "names"],
+    "water": ["subtype", "class", "names"],
     "division_area": ["subtype", "class", "names"],
 }
 
