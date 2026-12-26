@@ -1,0 +1,16 @@
+{
+  "tarea": "reglas-graficos",
+  "autor": "emiliano",
+  "rutas": [
+    "CLAUDE.md",
+    "CONTRATO.md",
+    "GRAFICOS.md",
+    "README.md",
+    "TAREAS.md",
+    "godot/README.md",
+    "godot/landmarks/README.md",
+    "landmarks/README.md",
+    "web/README.md"
+  ],
+  "desde": "2026-12-26 04:09 UTC"
+}
