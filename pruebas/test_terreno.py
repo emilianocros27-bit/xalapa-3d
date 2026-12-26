@@ -21,7 +21,7 @@ def plano(e, n):
 def lector(formula):
     """Imita leer_hoja: cubre el centro completo sin importar la hoja."""
     e, n = np.meshgrid(np.arange(716502.5, 719500, 5), np.arange(2159002.5, 2162000, 5))
-    return lambda hoja: np.stack([e, n, formula(e, n)], -1).reshape(-1, 3)
+    return lambda hoja: (143300, 431800, formula(e, n))
 
 
 def cargar(i0, j0, i1, j1, formula=plano):
@@ -34,6 +34,7 @@ class PruebaTerreno(unittest.TestCase):
         self.assertEqual(str(hoja_de(-96.9236, 19.5273)), "E14B27D4")
         self.assertEqual(str(hoja_de(-96.75, 19.593)), "E14B27F1")
         self.assertEqual(str(hoja_de(*A_GEO.transform(718000, 2160500))), "E14B27D4")
+        self.assertEqual(str(hoja_de(-96.99, 19.49)), "E14B37A1")
         with self.assertRaises(ValueError):
             hoja_de(-97.1, 19.5)
 

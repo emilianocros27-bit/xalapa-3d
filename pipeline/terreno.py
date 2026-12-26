@@ -37,18 +37,20 @@ A_GEO = Transformer.from_crs(EPSG, 4326, always_xy=True)
 
 
 def hoja_de(lon, lat):
-    """Claves de hoja 1:10,000 (ej. E14B27D4) para puntos dentro de E14B27.
+    """Claves de hoja 1:10,000 (ej. E14B27D4) dentro de E14B27 y E14B37.
 
-    La carta 1:50,000 mide 20' x 15'. Se parte en A-F (3 columnas x 2 filas,
+    Cada carta 1:50,000 mide 20' x 15'. Se parte en A-F (3 columnas x 2 filas,
     desde el noroeste) y cada parte en 1-4 (2 x 2, desde el noroeste).
     """
     col = np.floor((np.asarray(lon) + 97.0) * 18).astype(int)
     fil = np.floor((19.75 - np.asarray(lat)) * 16).astype(int)
-    if np.any((col < 0) | (col > 5) | (fil < 0) | (fil > 3)):
-        raise ValueError("hay puntos fuera de la carta E14B27; falta agregar las cartas vecinas")
+    if np.any((col < 0) | (col > 5) | (fil < 0) | (fil > 7)):
+        raise ValueError("hay puntos fuera de las cartas E14B27 y E14B37")
+    carta = np.array(["E14B27", "E14B37"])[fil // 4]
+    fil = fil % 4
     letra = np.array(list("ABCDEF"))[(fil // 2) * 3 + col // 2]
     numero = ((fil % 2) * 2 + col % 2 + 1).astype(str)
-    return np.char.add(np.char.add("E14B27", letra), numero)
+    return np.char.add(np.char.add(carta, letra), numero)
 
 
 def _pedir(url, datos=None):
@@ -64,14 +66,17 @@ def _pedir(url, datos=None):
 
 
 def leer_hoja(hoja, modelo="T"):
-    """Muestras (este, norte, altura) de una hoja; la descarga solo una vez.
+    """(columna0, fila0, alturas) de una hoja; la descarga solo una vez.
+
+    Columna y fila cuentan celdas de 5 m desde el origen UTM; lo que falta es NaN.
 
     modelo: "T" terreno, "S" superficie (incluye techos y árboles).
     """
     DATOS.mkdir(parents=True, exist_ok=True)
-    cache = DATOS / (f"{hoja}.npy" if modelo == "T" else f"{hoja}_{modelo}.npy")
+    cache = DATOS / f"{hoja}_{modelo}.npz"
     if cache.exists():
-        return np.load(cache)
+        with np.load(cache) as d:
+            return int(d["c0"]), int(d["f0"]), d["z"]
     print(f"Descargando {hoja} ({modelo}) de INEGI...")
     consulta = urllib.parse.urlencode({"res": 5, "mod": modelo, "cve": hoja}).encode()
     ascii_ = [x for x in json.loads(_pedir(API, consulta)) if x["cve_soft"] == "19"]
@@ -84,10 +89,14 @@ def leer_hoja(hoja, modelo="T"):
             raise ValueError("archivo descomprimido demasiado grande")
         with z.open(xyz) as f:
             puntos = np.loadtxt(io.TextIOWrapper(f, encoding="ascii"))
-    temporal = cache.with_suffix(".tmp.npy")
-    np.save(temporal, puntos)
+    c, f = (np.floor(puntos[:, k] / PASO).astype(int) for k in (0, 1))
+    c0, f0 = int(c.min()), int(f.min())
+    z = np.full((f.max() - f0 + 1, c.max() - c0 + 1), np.nan, np.float32)
+    z[f - f0, c - c0] = puntos[:, 2]
+    temporal = cache.with_suffix(".tmp.npz")
+    np.savez_compressed(temporal, c0=c0, f0=f0, z=z)
     temporal.replace(cache)
-    return puntos
+    return c0, f0, z
 
 
 class Terreno:
@@ -109,13 +118,12 @@ class Terreno:
         duena = hoja_de(*A_GEO.transform(ee, nn))
         z = np.full(ee.shape, np.nan)
         for hoja in np.unique(duena):
-            p = leer(str(hoja))
-            c = np.floor(p[:, 0] / PASO).astype(int) - c0
-            f = np.floor(p[:, 1] / PASO).astype(int) - f0
-            dentro = (c >= 0) & (c < z.shape[1]) & (f >= 0) & (f < z.shape[0])
-            parcial = np.full(ee.shape, np.nan)
-            parcial[f[dentro], c[dentro]] = p[dentro, 2]
-            z = np.where(duena == hoja, parcial, z)
+            hc, hf, hz = leer(str(hoja))
+            a0, b0 = max(hc, c0), max(hf, f0)
+            a1, b1 = min(hc + hz.shape[1], c1), min(hf + hz.shape[0], f1)
+            if a0 < a1 and b0 < b1:
+                parte = (slice(b0 - f0, b1 - f0), slice(a0 - c0, a1 - c0))
+                z[parte] = np.where(duena[parte] == hoja, hz[b0 - hf:b1 - hf, a0 - hc:a1 - hc], z[parte])
         return cls(este[0], norte[0], z)
 
     def altura(self, este, norte):
@@ -135,17 +143,17 @@ class Terreno:
         return h
 
 
-    def altura_malla(self, este, norte):
-        """Altura sobre los triángulos de `malla_bloque` con paso 5.
+    def altura_malla(self, este, norte, paso=PASO):
+        """Altura sobre los triángulos de `malla_bloque` con ese mismo paso.
 
         `altura` suaviza dentro de cada celda; esto da el plano exacto del
         triángulo, para apoyar calles sin que el suelo las atraviese.
         """
-        e0 = np.floor(np.asarray(este, float) / PASO) * PASO
-        n0 = np.floor(np.asarray(norte, float) / PASO) * PASO
-        u, v = (este - e0) / PASO, (norte - n0) / PASO
-        so, ne = self.altura(e0, n0), self.altura(e0 + PASO, n0 + PASO)
-        se, no = self.altura(e0 + PASO, n0), self.altura(e0, n0 + PASO)
+        e0 = np.floor(np.asarray(este, float) / paso) * paso
+        n0 = np.floor(np.asarray(norte, float) / paso) * paso
+        u, v = (este - e0) / paso, (norte - n0) / paso
+        so, ne = self.altura(e0, n0), self.altura(e0 + paso, n0 + paso)
+        se, no = self.altura(e0 + paso, n0), self.altura(e0, n0 + paso)
         return np.where(u >= v, so + (se - so) * u + (ne - se) * v, so + (no - so) * v + (ne - no) * u)
 
     def normal(self, este, norte):

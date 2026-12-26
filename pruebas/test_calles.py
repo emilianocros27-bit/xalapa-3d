@@ -76,6 +76,12 @@ class PruebaCalles(unittest.TestCase):
         dentro = shapely.contains_xy(calzada, q[:, 0] + E, N - q[:, 2])
         self.assertGreater(dentro.mean(), 0.99)
 
+    def test_guarnicion_sin_orilla_comun(self):
+        # Se tocan en una sola esquina: no hay cara vertical que dibujar.
+        m = calles.malla_guarnicion(lomas(), box(E + 10, N + 10, E + 20, N + 20),
+                                    box(E + 20.0195, N + 20.0195, E + 30, N + 30), 0, 0)
+        self.assertIsNone(m)
+
     def test_tuneles_y_sentidos(self):
         linea = LineString([(0, 0), (100, 0)])
         partes = calles.tramos_visibles(linea, {"level_rules": [{"value": -1, "between": [0.2, 0.5]}]})
