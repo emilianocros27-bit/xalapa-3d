@@ -1,0 +1,11 @@
+{
+  "tarea": "los-lagos",
+  "autor": "emiliano",
+  "rutas": [
+    "godot/landmarks/los_lagos.gd",
+    "godot/landmarks/los_lagos.gd.uid",
+    "godot/landmarks/lugares.gd",
+    "godot/landmarks/prueba.gd"
+  ],
+  "desde": "2026-12-26 06:15 UTC"
+}
