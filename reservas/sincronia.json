@@ -1,0 +1,10 @@
+{
+  "tarea": "sincronia",
+  "autor": "emiliano",
+  "rutas": [
+    ".claude/settings.json",
+    "herramientas/coord.py",
+    "pruebas/test_coord.py"
+  ],
+  "desde": "2026-12-26 04:13 UTC"
+}
