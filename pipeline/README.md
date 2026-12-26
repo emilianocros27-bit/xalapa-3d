@@ -16,6 +16,9 @@ genera todo el municipio de Xalapa y su orilla urbana. Si se interrumpe, repetir
 Ciudad completa: 1,084 bloques (271 km²) y 169,296 edificios, 96,305 con altura
 medida; el resto, estimada. Ocupa cerca de 1 GB más 0.5 GB de datos descargados.
 
+`alturas.py` escribe el relieve en una sola rejilla para Terrain3D, en
+`salida/terreno/`. Acepta el mismo `--zona`; sin él cubre toda la ciudad (46 MB).
+
 Para trabajar una sola capa:
 
 `terreno.py` escribe solo el relieve en `salida/bloques/` y reemplaza los bloques
@@ -36,6 +39,7 @@ cerca de 10 MB por hoja.
 | `edificios.py` | `generar(...)` y `malla_edificios(...)` |
 | `calles.py` | `generar(...)`: calzada, banquetas, plazas, escalinatas y pintura |
 | `exportar.py` | Une todo por bloque, en versión completa y lejana |
+| `alturas.py` | Rejilla de alturas para Terrain3D |
 | `overture.py` | `descargar(tipo, zona)`, con versión fija y copia local |
 
 El nodo `calles` trae un material con nombre por superficie, para asignarle su
