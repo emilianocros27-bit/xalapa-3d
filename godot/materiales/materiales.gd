@@ -33,6 +33,8 @@ const SUPERFICIES := {
 const LUGARES := {
 	"muro_crema": ["obra", {"color": Color("c2a25f"), "variacion": 0.10, "escurrido": 0.32, "musgo": 0.15}],
 	"muro_verde": ["obra", {"color": Color("7d8267"), "variacion": 0.10, "escurrido": 0.30, "musgo": 0.15}],
+	"muro_durazno": ["obra", {"color": Color("c49c7c"), "variacion": 0.10, "escurrido": 0.28, "musgo": 0.18}],
+	"mosaico_verde": ["obra", {"color": Color("2f8069"), "rugoso": 0.35, "variacion": 0.2, "pieza": Vector2(0.05, 0.05), "junta": 0.003, "hundido": 0.001}],
 	"moldura_blanca": ["obra", {"color": Color("c4c0b5"), "grano": 0.0008, "variacion": 0.07, "escurrido": 0.28, "musgo": 0.12}],
 	"zocalo_rojo": ["obra", {"color": Color("431815"), "rugoso": 0.75, "variacion": 0.16, "escurrido": 0.2, "musgo": 0.25}],
 	"cupula_roja": ["obra", {"color": Color("5c241b"), "rugoso": 0.82, "variacion": 0.2, "musgo": 0.35}],
