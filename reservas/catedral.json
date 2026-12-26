@@ -1,0 +1,12 @@
+{
+  "tarea": "catedral",
+  "autor": "emiliano",
+  "rutas": [
+    "godot/landmarks/catedral.gd",
+    "godot/landmarks/comun.gd",
+    "godot/landmarks/prueba.gd",
+    "godot/landmarks/prueba.tscn",
+    "godot/landmarks/pruebas.gd"
+  ],
+  "desde": "2026-12-26 05:35 UTC"
+}
