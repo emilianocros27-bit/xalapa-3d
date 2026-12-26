@@ -11,9 +11,11 @@ const COLORES := {
 	"cupula_roja": Color("5c241b"), "vidrio": Color("14191c"), "madera": Color("2c1a11"),
 	"piedra": Color("3a3835"), "bronce": Color("4a3b22"), "herreria": Color("141416"), "sombra": Color("0d0b0a"),
 	"muro_verde": Color("7d8267"), "toldo_verde": Color("0c4a3a"), "tela_roja": Color("7a1512"), "azotea": Color("5b5650"), "cantera": Color("8a8176"), "placa_concreto": Color("8f8d86"), "muro_durazno": Color("c49c7c"), "mosaico_verde": Color("2f8069"), "muro_naranja": Color("ab5a30"), "moldura_gris": Color("7f8086"),
-	"teja": Color("74483a"), "cortina": Color("82868a"), "tinaco": Color("1b1b1d"),
+	"cortina": Color("82868a"), "tinaco": Color("1b1b1d"),
 	"poste": Color("77746c"), "cable": Color("0c0c0d"), "farol": Color("ddd6bd"), "llanta": Color("101011"),
 }
+## La teja es material de la ciudad, por eso no va en COLORES. Respaldo sin él:
+const TEJA := Color("74483a")
 const RUGOSIDAD := {"vidrio": 0.15, "bronce": 0.45, "herreria": 0.55}
 
 ## Para tornear sobre un muro: el eje del cuerpo apunta hacia quien mira.
@@ -225,7 +227,7 @@ func malla(materiales: Dictionary) -> ArrayMesh:
 		if not materiales.has(nombre):
 			var liso := StandardMaterial3D.new()
 			liso.resource_name = nombre
-			liso.albedo_color = COLORES[nombre]
+			liso.albedo_color = TEJA if nombre == "teja" else COLORES[nombre]
 			liso.roughness = RUGOSIDAD.get(nombre, 0.9)
 			materiales[nombre] = liso
 		m.surface_set_material(m.get_surface_count() - 1, materiales[nombre])
