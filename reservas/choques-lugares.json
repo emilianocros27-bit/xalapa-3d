@@ -1,0 +1,9 @@
+{
+  "tarea": "choques-lugares",
+  "autor": "emiliano",
+  "rutas": [
+    "godot/landmarks/iglesia_san_jose.gd",
+    "godot/landmarks/pruebas.gd"
+  ],
+  "desde": "2026-12-26 07:36 UTC"
+}
