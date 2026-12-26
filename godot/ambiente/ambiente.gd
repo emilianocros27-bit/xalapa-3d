@@ -1,0 +1,114 @@
+extends Node3D
+## Amanecer húmedo de Xalapa: sol bajo, cielo, neblina y tono de imagen.
+
+const ALTURA_SOL := 13.0   # grados sobre el horizonte
+const RUMBO_SOL := 97.0    # grados desde el norte, hacia el este
+const COLOR_SOL := Color(1.0, 0.79, 0.58)
+
+const CIELO := preload("res://ambiente/cielo.gdshader")
+const NEBLINA := preload("res://ambiente/neblina.gdshader")
+
+
+func _ready() -> void:
+	_crear_sol()
+	_crear_entorno()
+	_crear_neblina()
+
+
+func _crear_sol() -> void:
+	var sol := DirectionalLight3D.new()
+	sol.name = "Sol"
+	var h := deg_to_rad(ALTURA_SOL)
+	var r := deg_to_rad(RUMBO_SOL)
+	# Del suelo hacia el sol. Norte es -Z y este es +X.
+	var hacia := Vector3(sin(r) * cos(h), sin(h), -cos(r) * cos(h))
+	sol.basis = Basis.looking_at(-hacia)
+	sol.light_color = COLOR_SOL
+	sol.light_energy = 2.7
+	sol.light_angular_distance = 0.6
+	sol.light_volumetric_fog_energy = 0.38
+	sol.shadow_enabled = true
+	sol.shadow_blur = 1.2
+	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sol.directional_shadow_max_distance = 320.0
+	sol.directional_shadow_split_1 = 0.06
+	sol.directional_shadow_split_2 = 0.18
+	sol.directional_shadow_split_3 = 0.45
+	sol.directional_shadow_blend_splits = true
+	add_child(sol)
+
+
+func _crear_entorno() -> void:
+	var material := ShaderMaterial.new()
+	material.shader = CIELO
+	material.set_shader_parameter("ruido", _ruido_2d())
+	var cielo := Sky.new()
+	cielo.sky_material = material
+	cielo.radiance_size = Sky.RADIANCE_SIZE_256
+
+	var e := Environment.new()
+	e.background_mode = Environment.BG_SKY
+	e.sky = cielo
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	e.ambient_light_energy = 1.0
+
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
+	e.tonemap_exposure = 1.0
+	e.tonemap_white = 9.0
+
+	e.ssao_enabled = true
+	e.ssao_radius = 1.6
+	e.ssao_intensity = 2.4
+	e.ssao_power = 1.4
+	e.ssao_light_affect = 0.12
+
+	e.glow_enabled = true
+	e.glow_intensity = 0.25
+	e.glow_bloom = 0.02
+	e.glow_hdr_threshold = 1.4
+
+	# Cerca: neblina volumétrica. Lejos: niebla de profundidad con el color del cielo.
+	e.volumetric_fog_enabled = true
+	e.volumetric_fog_density = 0.0012
+	e.volumetric_fog_albedo = Color(0.93, 0.95, 0.97)
+	e.volumetric_fog_anisotropy = 0.42
+	e.volumetric_fog_length = 260.0
+	e.volumetric_fog_detail_spread = 2.2
+	e.volumetric_fog_ambient_inject = 0.55
+	e.volumetric_fog_sky_affect = 0.25
+	e.fog_enabled = true
+	e.fog_light_color = Color(0.60, 0.62, 0.65)
+	e.fog_density = 0.0011
+	e.fog_aerial_perspective = 0.6
+	e.fog_sky_affect = 0.0
+	e.fog_sun_scatter = 0.0
+
+	var mundo := WorldEnvironment.new()
+	mundo.environment = e
+	add_child(mundo)
+
+
+func _crear_neblina() -> void:
+	var ruido := FastNoiseLite.new()
+	ruido.seed = 7
+	ruido.frequency = 0.045
+	ruido.fractal_octaves = 3
+	var textura := ImageTexture3D.new()
+	textura.create(Image.FORMAT_L8, 48, 48, 48, false, ruido.get_seamless_image_3d(48, 48, 48))
+	var material := ShaderMaterial.new()
+	material.shader = NEBLINA
+	material.set_shader_parameter("ruido", textura)
+	var volumen := FogVolume.new()
+	volumen.shape = RenderingServer.FOG_VOLUME_SHAPE_WORLD
+	volumen.material = material
+	add_child(volumen)
+
+
+func _ruido_2d() -> ImageTexture:
+	var ruido := FastNoiseLite.new()
+	ruido.seed = 21
+	ruido.frequency = 0.012
+	ruido.fractal_octaves = 5
+	var imagen := ruido.get_seamless_image(512, 512)
+	imagen.generate_mipmaps()
+	return ImageTexture.create_from_image(imagen)
