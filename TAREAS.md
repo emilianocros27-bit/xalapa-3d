@@ -29,10 +29,11 @@ Reglas entre roles:
 | Orden | Tarea | Rutas | Estado o dependencia |
 |---|---|---|---|
 | 1 | `terreno`, `edificios`, `calles` | `pipeline/` | hechas |
-| 2 | `exportar-bloques`: toda la ciudad | `pipeline/exportar.py` | en curso |
-| 3 | `alturas-terrain3d` | `pipeline/alturas.py` | terreno |
-| 4 | `arboles-y-agua`: posiciones, altura y orillas | `pipeline/naturaleza.py` | exportar-bloques |
-| 5 | `techos-y-fachadas`: teja, pretiles, UV y color por edificio | `pipeline/edificios.py` | exportar-bloques |
+| 2 | `exportar-bloques`: toda la ciudad | `pipeline/exportar.py` | hecha |
+| 3 | `alturas-terrain3d` | `pipeline/alturas.py` | hecha |
+| 4 | `arboles-y-agua`: posiciones, altura y orillas | `pipeline/naturaleza.py` | hecha |
+| 5 | `techos-y-fachadas`: teja, pretiles, UV y nivel B del centro | `pipeline/edificios.py` | contrato v4 |
+| 6 | `aligerar-mallas`: menos triángulos y dibujos por vista | `pipeline/` | techos-y-fachadas |
 
 ## Línea de Félix: el motor y la imagen
 
@@ -54,4 +55,4 @@ con la ciudad completa.
 ## Lugares icónicos
 
 Un archivo cada uno en `godot/landmarks/`, después de `carga-bloques`.
-Emiliano: `catedral`, `palacio-gobierno`. Félix: `parque-juarez`, `los-lagos`.
+Emiliano: `catedral` y `palacio-gobierno`, hechas. Félix: `parque-juarez`, `los-lagos`.

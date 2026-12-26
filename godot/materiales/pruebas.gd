@@ -6,7 +6,7 @@ const Obra := preload("res://landmarks/comun.gd")
 const Materiales := preload("res://materiales/materiales.gd")
 ## Los nombres que promete CONTRATO.md.
 const CONTRATO := ["terreno", "edificios", "asfalto", "concreto", "adoquin", "escalones", "andador",
-	"banqueta", "guarnicion", "pintura_blanca", "pintura_amarilla", "calle_lejana"]
+	"banqueta", "guarnicion", "pintura_blanca", "pintura_amarilla", "calle_lejana", "teja", "puente"]
 
 var _fallas := 0
 

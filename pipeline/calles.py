@@ -23,6 +23,7 @@ from terreno import PASO, RAIZ, Terreno
 SALIDA = RAIZ / "salida" / "calles"
 MARGEN = 40        # calles de fuera que asoman al bloque
 BANQUETA = 1.6     # metros de ancho
+LEJOS_DE_CALLE = 2.5   # una banqueta a más que esto de la calle es un andador
 
 # clase: (ancho en un sentido, ancho en doble sentido, material, lleva banqueta)
 VIAS = {
@@ -75,6 +76,22 @@ def tramos_visibles(linea, fila):
     return [p for p in partes if p.geom_type == "LineString" and p.length > 0.1]
 
 
+def puentes_de(fila, linea):
+    """Las partes de la calle que son puente. Los dibuja `puentes.py`."""
+    return [substring(linea, *(r.get("between") or (0, 1)), normalized=True)
+            for r in fila.get("road_flags") or [] if "is_bridge" in (r.get("values") or [])]
+
+
+def sin_puentes(fila, linea, partes):
+    """Lo que queda pegado al suelo de esas partes de la calle."""
+    puentes = puentes_de(fila, linea)
+    if not puentes:
+        return partes
+    quita = shapely.union_all([p.buffer(0.05, cap_style="flat") for p in puentes])
+    return [p for l in partes for p in shapely.get_parts(shapely.difference(l, quita))
+            if p.geom_type == "LineString" and p.length > 0.3]
+
+
 def un_sentido(fila):
     for r in fila.get("access_restrictions") or []:
         cuando = r.get("when") or {}
@@ -98,32 +115,41 @@ def _rayas(linea, largo, hueco, ancho):
 
 def trazar(vias, explanadas, edificios):
     """{material: polígono UTM} sin traslapes entre materiales de suelo."""
-    piezas, aceras, pintura = defaultdict(list), [], defaultdict(list)
+    piezas, aceras, sueltas, pintura = defaultdict(list), [], [], defaultdict(list)
     nudos, centrales, cruces = defaultdict(set), [], []
     for f in vias:
         clase, sub = f.get("class"), f.get("subclass")
         if f.get("subtype") != "road" or clase not in VIAS:
             continue
-        for linea in tramos_visibles(geometria_utm(f), f):
+        completa = geometria_utm(f)
+        for linea in tramos_visibles(completa, f):
             if sub == "crosswalk":
                 cruces.append(linea)
                 continue
             if sub == "sidewalk":
-                continue  # las banquetas salen del borde de la calle
+                sueltas.append(linea)  # las banquetas salen del borde de la calle
+                continue
             solo = un_sentido(f)
             ancho = VIAS[clase][0 if solo else 1]
             if sub in ("alley", "driveway", "parking_aisle"):
                 ancho = VIAS["service"][0]
-            piezas[material_de(f, clase)].append(linea.buffer(ancho / 2, quad_segs=4))
-            if VIAS[clase][3]:
-                aceras.append(linea.buffer(ancho / 2 + BANQUETA, quad_segs=4))
+            apoyadas = sin_puentes(f, completa, [linea])
+            for parte in apoyadas:
+                piezas[material_de(f, clase)].append(parte.buffer(ancho / 2, quad_segs=4))
+                if VIAS[clase][3]:
+                    aceras.append(parte.buffer(ancho / 2 + BANQUETA, quad_segs=4))
             if clase in VEHICULOS:
                 for c in f.get("connectors") or []:
                     p = linea.interpolate(c["at"], normalized=True)
                     nudos[c["connector_id"]].add((f["id"], round(p.x, 1), round(p.y, 1), 0 < c["at"] < 1))
             if clase in CON_RAYA:
-                centrales.append((linea, "pintura_blanca" if solo else "pintura_amarilla"))
+                centrales += [(p, "pintura_blanca" if solo else "pintura_amarilla") for p in apoyadas]
     piezas["adoquin"] += explanadas
+    if sueltas:
+        # En los parques, OpenStreetMap marca andadores como banquetas.
+        junto = shapely.union_all(aceras).buffer(LEJOS_DE_CALLE) if aceras else VACIO
+        piezas["andador"] += [p.buffer(1.1, quad_segs=4) for l in sueltas
+                              for p in shapely.get_parts(shapely.difference(l, junto)) if p.length > 6]
 
     obstaculos = shapely.union_all(edificios) if edificios else VACIO
     capas, ocupado = {}, obstaculos

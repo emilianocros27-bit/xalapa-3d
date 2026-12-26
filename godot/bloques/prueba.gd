@@ -73,7 +73,10 @@ func _medir() -> void:
 			"dibujos": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			"video_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, 1.0),
 		}
-		await RenderingServer.frame_post_draw
+		# Con la ventana tapada, macOS no dibuja: esperar un cuadro no terminaría.
+		if not DisplayServer.window_can_draw():
+			print("%s: ventana tapada; esos FPS no cuentan" % vista[0])
+		RenderingServer.force_draw(false)
 		get_viewport().get_texture().get_image().save_png(_carpeta.path_join(vista[0] + ".png"))
 	var texto := JSON.stringify(resultado, "  ", false)
 	FileAccess.open(_carpeta.path_join("medicion.json"), FileAccess.WRITE).store_string(texto)

@@ -45,6 +45,15 @@ class PruebaCalles(unittest.TestCase):
         self.assertLess(max(s.intersection(casa).area for s in suelo), 1e-6)
         self.assertGreater(capas["adoquin"].area, 1590)
 
+    def test_banqueta_lejos_de_la_calle_es_andador(self):
+        def camino(y):
+            return via([(E + 100, y), (E + 200, y)], "footway", subclass="sidewalk")
+        calle = via([(E, N), (E + 300, N)])
+        junto = calles.trazar([calle, camino(N + 5)], [], [])
+        parque = calles.trazar([calle, camino(N + 40)], [], [])
+        self.assertEqual(junto["andador"].area, 0)
+        self.assertAlmostEqual(parque["andador"].area, 100 * 2.2, delta=6)
+
     def test_calle_pegada_al_suelo(self):
         t = lomas()
         capas = calles.trazar(CRUZ, [], [])

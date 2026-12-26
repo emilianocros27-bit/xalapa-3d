@@ -36,6 +36,9 @@ PASADAS = 3          # la primera halla los picos; las otras llenan el bosque
 JUNTO_A_CASA = 2.0   # la celda de 5 m mezcla el muro con lo de al lado
 ORILLA = 4.0         # un tronco sobre la calle se corre a la banqueta, hasta aquí
 ANCHOS = {"river": 5.0, "stream": 2.0, "canal": 2.5, "drain": 1.2}
+CELDA = 2.0
+DESNIVEL = 1.0        # metros: con menos, es la misma agua
+ESPEJO_MINIMO = 0.1   # parte del lago
 SOBRE_SUELO = {"agua": 0.15, "rio": 0.12}
 COLOR = (0.03, 0.07, 0.06)
 
@@ -143,21 +146,47 @@ class _Nivel:
         return np.tile([0.0, 1.0, 0.0], (len(este), 1))
 
 
-def nivel(terreno, lago):
-    """Altura del espejo de agua: la mediana del suelo medido adentro."""
+def espejos(terreno, lago):
+    """[(polígono, altura)] del agua, según el suelo medido adentro.
+
+    El LiDAR rebota en la superficie, así que un estanque sale plano. Un mismo
+    polígono de OpenStreetMap puede juntar varios, separados por represas: cada
+    altura con bastante superficie es un espejo aparte, y el talud no lleva agua.
+    """
     e0, n0, e1, n1 = lago.bounds
-    x, y = (q.ravel() for q in np.meshgrid(np.arange(e0, e1 + 2, 2.0), np.arange(n0, n1 + 2, 2.0)))
+    x, y = (q.ravel() for q in np.meshgrid(np.arange(e0, e1 + CELDA, CELDA), np.arange(n0, n1 + CELDA, CELDA)))
     dentro = shapely.contains_xy(lago, x, y)
     if not dentro.any():
         x, y, dentro = *(np.array([v]) for v in lago.representative_point().coords[0]), np.array([True])
-    return float(np.median(terreno.altura(x[dentro], y[dentro])))
+    x, y = x[dentro], y[dentro]
+    h = terreno.altura(x, y)
+    if np.subtract(*np.percentile(h, [90, 10])) < DESNIVEL:
+        return [(lago, float(np.median(h)))]
+    salida, quedan = [], h
+    while len(quedan) >= ESPEJO_MINIMO * len(h):
+        orden = np.sort(quedan)
+        cuantos = np.searchsorted(orden, orden + DESNIVEL, side="right") - np.arange(len(orden))
+        k = int(np.argmax(cuantos))
+        if cuantos[k] < ESPEJO_MINIMO * len(h):
+            break
+        altura = float(np.median(orden[k:k + cuantos[k]]))
+        cerca = np.abs(h - altura) < DESNIVEL
+        celdas = shapely.box(x[cerca] - CELDA / 2, y[cerca] - CELDA / 2, x[cerca] + CELDA / 2, y[cerca] + CELDA / 2)
+        # Ensanchar y encoger cierra huecos; el margen extra alcanza la orilla.
+        forma = shapely.union_all(celdas).buffer(3 * CELDA).buffer(-2 * CELDA).intersection(lago)
+        for otra, _ in salida:
+            forma = forma.difference(otra)
+        salida += [(p, altura) for p in shapely.get_parts(forma)
+                   if p.geom_type == "Polygon" and p.area > 0.02 * lago.area]
+        quedan = quedan[np.abs(quedan - altura) >= 2 * DESNIVEL]
+    return salida or [(lago, float(np.median(h)))]
 
 
-def mallas_agua(terreno, lagos, niveles, cauces, i, j):
+def mallas_agua(terreno, espejo, cauces, i, j):
     ex, ny = esquina(i, j)
     cuadro = shapely.box(ex, ny, ex + LADO, ny + LADO)
     partes = []
-    for lago, h in zip(lagos, niveles):
+    for lago, h in espejo:
         if lago.intersects(cuadro):
             t = calles.cortar(lago, i, j, LADO // 10)  # es plano: basta con triángulos grandes
             if len(t):
@@ -187,11 +216,13 @@ def hacer_grupo(i0, j0, i1, j1, pedidos):
     cajas = np.array([amplia, *(g.bounds for g in lagos)])
     todo = (*cajas[:, :2].min(0), *cajas[:, 2:].max(0))
     terreno = Terreno.descargar(*todo)
-    niveles = [nivel(terreno, g) for g in lagos]
+    espejo = [e for g in lagos for e in espejos(terreno, g)]
     superficie = Terreno.descargar(*amplia, leer=partial(leer_hoja, modelo="S"))
     casas = shapely.union_all([e.contorno for e in edificios.contornos(amplia)])
     capas = calles.capas_de_zona(zona)
-    calzada = shapely.union_all([capas[m] for m in ("asfalto", "concreto", "adoquin")])
+    # En un parque adoquinado sí hay árboles: solo se corren de los andadores.
+    parques = shapely.union_all([shapely.make_valid(geometria_utm(f)) for f in descargar("land_use", amplia) if f.get("class") == "park"])
+    calzada = shapely.union_all([capas["asfalto"], capas["concreto"], capas["andador"], capas["adoquin"].difference(parques)])
     cauces = shapely.difference(cauces, shapely.union_all([casas, calzada, *lagos]))
     a = arboles(terreno, superficie, casas, calzada, shapely.union_all([cauces, *lagos]), zona)
     bi, bj = np.floor((a[:, 0] - E0) / LADO), np.floor((a[:, 1] - N0) / LADO)
@@ -204,7 +235,7 @@ def hacer_grupo(i0, j0, i1, j1, pedidos):
         local = np.column_stack([b[:, 0] - ex, b[:, 2] - H0, ny - b[:, 1], b[:, 3:]]).astype("<f4")
         nombre = nombre_bloque(i, j)
         _guardar(SALIDA / f"{nombre}.f32", lambda r: local.tofile(r))
-        agua = mallas_agua(terreno, lagos, niveles, cauces, i, j)
+        agua = mallas_agua(terreno, espejo, cauces, i, j)
         ruta = SALIDA / f"{nombre}.glb"
         if agua:
             _guardar(ruta, lambda r: escribir_glb(r, {"agua": agua}, exportar.FUENTE))

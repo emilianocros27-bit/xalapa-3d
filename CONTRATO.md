@@ -1,7 +1,7 @@
 # Contrato técnico
 
 Lo que ambos lados deben respetar para que las piezas encajen.
-Versión: 3. Cambia solo por pull request aprobado por las dos personas.
+Versión: 5. Cambia solo por pull request aprobado por las dos personas.
 
 ## Coordenadas
 
@@ -58,7 +58,63 @@ Cada malla trae un material con nombre; en Godot se sustituye por su shader:
 - `calles`: `asfalto`, `concreto`, `adoquin`, `escalones`, `andador`,
   `banqueta`, `guarnicion`, `pintura_blanca`, `pintura_amarilla`.
 
-Todavía no hay UV: usar mapeo por posición (triplanar).
+`terreno` y `calles` no traen UV: usar mapeo por posición (triplanar).
+
+### UV de `edificios`
+
+Llevan medidas para dibujar ventanas, zócalo y color por casa. Iguales en
+`bloques/` y `lejos/`. Muro = cada tramo recto del contorno.
+
+| Canal | Muros | Techos |
+|---|---|---|
+| `TEXCOORD_0` | (metros desde el inicio del tramo, metros sobre el suelo en ese punto; negativo en el cimiento) | (este, norte) en metros dentro del bloque |
+| `TEXCOORD_1` | (largo del tramo en metros, pisos + azar) | (1 si lleva teja o 0, pisos + azar) |
+
+`pisos` es un entero desde 1: el de Overture o, si falta, la altura entre 3 m.
+Si es 0, las ventanas ya son piezas aparte: el shader no debe dibujarlas. Así
+viene todo `bloques/`; en `lejos/` siempre es 1 o más.
+`azar` va de 0 a 0.99 y es fijo por edificio. En el shader: `floor(UV2.y + 0.001)`
+y `fract(UV2.y + 0.001)`, para no fallar por redondeo.
+
+### Tejados y piezas repetidas
+
+En `bloques/`, el nodo `edificios` suma los materiales `teja` (con UV: metros a
+lo largo del alero y metros pendiente arriba) y `madera` (debajo del alero).
+
+`salida/bloques/b_{i}_{j}.piezas.f32` trae ventanas, balcones y demás. Un
+renglón de 8 `float32` little-endian por pieza:
+`x, y, z, giro, ancho, alto, tipo, azar`.
+
+- (x, y, z): centro de la base de la pieza, sobre el muro y local al bloque.
+- `giro`: radianes alrededor de Y. Con giro 0, el frente mira a +Z.
+- `tipo`: 0 ventana, 1 ventana alta, 2 balcón, 3 puerta, 4 cortina metálica,
+  5 tinaco, 6 cornisa, 7 poste de luz, 8 cable, 9 farol, 10 banca,
+  11 barandal, 12 coche estacionado.
+- En cable, barandal y coche, `alto` es lo que sube el suelo a lo largo de
+  `ancho`. El cable y el barandal empiezan en (x, y, z); el coche va centrado.
+- El visor las dibuja como copias y pasa (azar, ancho, alto, tipo) en
+  `INSTANCE_CUSTOM`.
+
+Son una aproximación: ninguna fuente dice dónde está cada pieza.
+
+En `lejos/`, las casas de menos de 110 m² van en el nodo `edificios_chicos`, con
+el material `edificios`, para dejar de dibujarlas a varios kilómetros.
+
+## Árboles y agua
+
+`salida/naturaleza/`, con los mismos bloques, origen y posición:
+
+- `b_{i}_{j}.f32`: un árbol cada 6 `float32` little-endian: `x, y, z, alto,
+  copa, azar`. La base está en (x, y, z). `copa` es el radio en metros. `azar`
+  va de 0 a menos de 1 y es fijo por árbol.
+- `b_{i}_{j}.glb`: nodo `agua`, con materiales `agua` (quieta) y `rio`. Solo
+  existe si el bloque tiene agua.
+- `indice.json`: `columnas` y `bloques`, cada uno con `i`, `j`, `arboles`
+  (cuántos) y `agua` (si tiene `.glb`).
+
+Los árboles vienen ordenados por `azar`: para dibujar menos, usar los primeros.
+Ese valor decide solo el orden. Lo demás sale de él sin repetirse: especie `fract(azar * 97.0)`, giro
+`fract(azar * 193.0)` y tono `fract(azar * 389.0)`.
 
 ## Índice
 
@@ -103,8 +159,17 @@ const ALTURA := 0.0    # metros sobre el nivel del mar
 const ROTACION_Y := 0.0  # radianes
 const REEMPLAZA: Array[String] = []  # IDs de OSM que oculta, ej. "way/123"
 
-static func crear() -> Node3D:
+static func crear(materiales := {}) -> Node3D:
 	return Node3D.new()  # geometría con base en y = 0
 ```
+
+- `godot/landmarks/lugares.gd` los coloca todos: cada lugar nuevo se suma ahí.
+- El pipeline lee `REEMPLAZA` y no dibuja esos edificios en `bloques/` ni en
+  `lejos/`. Por eso cada lugar incluye un nivel ligero visible a toda distancia.
+- `materiales` sustituye por nombre. Si falta uno, se usa un color liso:
+  `muro_crema`, `muro_verde`, `moldura_blanca`, `zocalo_rojo`, `cupula_roja`,
+  `vidrio`, `madera`, `piedra`, `cantera`, `bronce`, `herreria`, `sombra`,
+  `toldo_verde`, `tela_roja`, `azotea`, `teja`, `cortina`, `tinaco`,
+`poste`, `cable`, `farol`, `llanta`, `pintura_coche`. Sin UV: mapeo por posición.
 
 GDScript guarda los `Vector3` en 32 bits: resta `E0` y `N0` antes de crear uno.

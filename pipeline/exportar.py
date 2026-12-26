@@ -3,7 +3,9 @@
 
 Por cada bloque escribe dos versiones con los mismos nodos:
 
-    salida/bloques/b_i_j.glb   detalle completo
+    salida/bloques/b_i_j.glb   detalle completo, con b_i_j.piezas.f32 para las
+                               ventanas, balcones, postes, coches y demás
+                               piezas repetidas
     salida/lejos/b_i_j.glb     ligera, para verla a distancia
 
 Trabaja por grupos de 4 x 4 bloques en paralelo y se puede interrumpir: al
@@ -15,12 +17,17 @@ import os
 import shutil
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import replace
 
 import numpy as np
 import shapely
 
 import calles
 import edificios
+import fachadas
+import mobiliario
+import naturaleza
+import puentes
 from contrato import H0, LADO, esquina, nombre_bloque
 from glb import Malla, escribir_glb
 from overture import descargar, geometria_utm, preparar
@@ -34,8 +41,10 @@ CIUDAD = (-13, -11, 27, 17)   # i0, j0, i1, j1: abarca el municipio y su orilla 
 MINIMO_URBANO = 20            # edificios para incluir un bloque fuera del municipio
 GRUPO = 4
 PASO_LEJOS = 25
+CHICO = 110                   # m² de planta
 FALDA = 12.0                  # metros que baja la orilla ligera, para tapar rendijas
 DISCO_MINIMO = 1.5e9
+ORILLA = 500                  # metros de más en los datos, para lo que cruza el borde
 FUENTE = f"{edificios.FUENTE}. {FUENTE_RELIEVE}"
 
 
@@ -67,7 +76,7 @@ def edificios_lejos(lista):
         if p.geom_type != "Polygon" or p.is_empty or not p.is_valid:
             p = shapely.Polygon(e.contorno.exterior)
         p = shapely.geometry.polygon.orient(p)
-        ligeros.append(edificios.Edificio(e.id, p, base=e.base - 3, techo=e.techo))
+        ligeros.append(replace(e, contorno=p, base=e.base - 3, modelado=False, pretil=0.0))
     return ligeros
 
 
@@ -80,7 +89,42 @@ def calles_lejos(terreno, capas, i, j):
     return [calles.malla_suelo(terreno, t, i, j, 0.6, (0.15, 0.15, 0.145), "calle_lejana", PASO_LEJOS)]
 
 
-def hacer_grupo(i0, j0, i1, j1, pedidos):
+def puentes_de_zona(zona):
+    """Se calculan una vez para toda la ciudad: un puente cruza varios grupos."""
+    e0, n0, e1, n1 = zona
+    amplia = (e0 - ORILLA, n0 - ORILLA, e1 + ORILLA, n1 + ORILLA)
+    terrenos = {}
+
+    def altura(x, y):
+        h = np.empty(len(x))
+        cx, cy = np.floor(x / LADO).astype(int), np.floor(y / LADO).astype(int)
+        for a, b in set(zip(cx.tolist(), cy.tolist())):
+            if (a, b) not in terrenos:
+                try:
+                    terrenos[a, b] = Terreno.descargar(a * LADO - 10, b * LADO - 10, (a + 1) * LADO + 10, (b + 1) * LADO + 10)
+                except ValueError:  # fuera de las cartas del relieve
+                    terrenos[a, b] = None
+            k = (cx == a) & (cy == b)
+            h[k] = terrenos[a, b].altura_malla(x[k], y[k]) if terrenos[a, b] else np.nan
+        return h
+
+    vias, partes = [], []
+    for f in descargar("segment", amplia):
+        suyas = calles.puentes_de(f, geometria_utm(f))
+        if not suyas or np.isfinite(altura(*shapely.get_coordinates(suyas).T)).all():
+            vias.append(f)
+            partes += suyas
+    cruces = shapely.union_all(partes)
+    espejo = []
+    for lago in naturaleza.aguas(amplia)[0]:
+        if lago.intersects(cruces):
+            b = lago.bounds
+            espejo += naturaleza.espejos(Terreno.descargar(b[0] - 10, b[1] - 10, b[2] + 10, b[3] + 10), lago)
+    cuadro = shapely.box(*zona)
+    return [t for t in puentes.armar(vias, altura, espejo) if t.linea.intersects(cuadro)]
+
+
+def hacer_grupo(i0, j0, i1, j1, pedidos, tableros=()):
     """Escribe los bloques pedidos de un grupo y devuelve sus cifras."""
     if shutil.disk_usage(RAIZ).free < DISCO_MINIMO:
         raise OSError("queda poco espacio en disco; se detuvo antes de llenarlo")
@@ -88,7 +132,9 @@ def hacer_grupo(i0, j0, i1, j1, pedidos):
     e0, n0, e1, n1 = zona
     terreno = Terreno.descargar(e0 - PASO_LEJOS, n0 - PASO_LEJOS, e1 + PASO_LEJOS, n1 + PASO_LEJOS)
     por_bloque = edificios.generar(i0, j0, i1, j1)
+    vecinos = [e for lista in por_bloque.values() for e in lista]
     capas = calles.capas_de_zona(zona)
+    muebles = mobiliario.generar(zona, tableros)
     cifras = []
     for i, j in pedidos:
         ex, ny = esquina(i, j)
@@ -96,19 +142,30 @@ def hacer_grupo(i0, j0, i1, j1, pedidos):
         locales = {m: shapely.intersection(c, lado.buffer(1)) for m, c in capas.items()}
         lista = por_bloque[(i, j)]
         nodos = {"terreno": malla_bloque(terreno, i, j)}
-        vias = calles.mallas_bloque(terreno, locales, i, j)
+        piezas = fachadas.piezas(lista, i, j, vecinos) if lista else np.empty((0, 8), "<f4")
+        piezas = np.vstack([piezas, mobiliario.del_bloque(muebles, i, j)]).astype("<f4")
+        elevadas = puentes.mallas(tableros, i, j)
+        vias = calles.mallas_bloque(terreno, locales, i, j) + elevadas
         if vias:
             nodos["calles"] = vias
         if lista:
-            nodos["edificios"] = edificios.malla_edificios(lista, i, j)
+            nodos["edificios"] = edificios.mallas_edificios(lista, i, j)
         lejos = {"terreno": con_falda(malla_bloque(terreno, i, j, PASO_LEJOS), LADO // PASO_LEJOS + 1)}
         vias_lejos = calles_lejos(terreno, locales, i, j)
-        if vias_lejos:
-            lejos["calles"] = vias_lejos
+        if vias_lejos or elevadas:
+            lejos["calles"] = vias_lejos + elevadas
         ligeros = edificios_lejos(lista)
         if ligeros:
-            lejos["edificios"] = edificios.malla_edificios(ligeros, i, j)
+            # Las casas chicas van aparte, para no dibujarlas a varios kilómetros.
+            for nodo, grupo in (("edificios", [e for e in ligeros if e.contorno.area >= CHICO]),
+                                ("edificios_chicos", [e for e in ligeros if e.contorno.area < CHICO])):
+                if grupo:
+                    m = edificios.malla_edificios(grupo, i, j)
+                    lejos[nodo] = replace(m, material="edificios")
         nombre = f"{nombre_bloque(i, j)}.glb"
+        temporal = SALIDA / f"{nombre_bloque(i, j)}.piezas.tmp"
+        piezas.tofile(temporal)
+        temporal.replace(temporal.with_suffix(".f32"))
         # El detallado va al final: si existe, el bloque quedó completo.
         for carpeta, contenido in ((LEJOS, lejos), (SALIDA, nodos)):
             temporal = carpeta / f"{nombre}.tmp"
@@ -173,8 +230,8 @@ def main():
     limites = tuple(a.zona or CIUDAD)
     # Hasta el borde de los grupos, para que ningún proceso descargue por su cuenta.
     zona = zona_de(*(v // GRUPO * GRUPO for v in limites[:2]), *(v // GRUPO * GRUPO + GRUPO - 1 for v in limites[2:]))
-    amplia = (zona[0] - 150, zona[1] - 150, zona[2] + 150, zona[3] + 150)
-    for tipo in ("building", "segment", "land_use"):
+    amplia = (zona[0] - ORILLA, zona[1] - ORILLA, zona[2] + ORILLA, zona[3] + ORILLA)
+    for tipo in ("building", "segment", "land_use", "water"):
         preparar(tipo, amplia)
     if a.zona:
         elegidos = [(i, j) for i in range(limites[0], limites[2] + 1) for j in range(limites[1], limites[3] + 1)]
@@ -197,9 +254,16 @@ def main():
     for i, j in elegidos:
         grupos.setdefault((i // GRUPO * GRUPO, j // GRUPO * GRUPO), []).append((i, j))
     print(f"{len(elegidos)} bloques ({len(elegidos) * LADO ** 2 / 1e6:.0f} km²) en {len(grupos)} grupos", flush=True)
+    tableros = puentes_de_zona(zona)
+    print(f"{len(tableros)} puentes", flush=True)
+
+    def tocan(i, j):
+        caja = shapely.box(*zona_de(i, j, i + GRUPO - 1, j + GRUPO - 1)).buffer(20)
+        return [t for t in tableros if t.linea.intersects(caja)]
+
     inicio, hechos, cifras, fallas = time.time(), 0, [], []
     with ProcessPoolExecutor(a.procesos, max_tasks_per_child=8) as ex:
-        tareas = {ex.submit(hacer_grupo, i, j, i + GRUPO - 1, j + GRUPO - 1, b): (i, j) for (i, j), b in grupos.items()}
+        tareas = {ex.submit(hacer_grupo, i, j, i + GRUPO - 1, j + GRUPO - 1, b, tocan(i, j)): (i, j) for (i, j), b in grupos.items()}
         for t in as_completed(tareas):
             hechos += 1
             try:
