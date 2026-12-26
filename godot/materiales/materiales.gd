@@ -21,11 +21,15 @@ const SUPERFICIES := {
 	"andador": ["concreto", {"claro": Color(0.60, 0.54, 0.47), "losa": 0.6, "encharca": 0.5}],
 	"escalones": ["concreto", {"claro": Color(0.57, 0.54, 0.49), "losa": 0.9, "encharca": 0.15}],
 	"guarnicion": ["concreto", {"claro": Color(0.64, 0.63, 0.59), "losa": 2.0, "encharca": 0.0}],
+	"teja": ["obra", {"usa_uv": true, "color": Color("74483a"), "rugoso": 0.92, "variacion": 0.32, "musgo": 0.45,
+		"pieza": Vector2(0.24, 0.38), "junta": 0.008, "hundido": 0.015, "curva": 0.04}],
+	"puente": ["concreto", {"claro": Color(0.55, 0.54, 0.51), "losa": 4.0, "encharca": 0.2}],
 	"pintura_blanca": ["pintura", {"tinta": Color(0.80, 0.80, 0.77)}],
 	"pintura_amarilla": ["pintura", {"tinta": Color(0.80, 0.56, 0.12)}],
 }
 
-## Los de `godot/landmarks/comun.gd`, con sus mismos colores.
+## Los de `godot/landmarks/comun.gd`, con sus mismos colores. También los usan las
+## piezas repetidas de `godot/bloques/piezas.gd`.
 const LUGARES := {
 	"muro_crema": ["obra", {"color": Color("c2a25f"), "variacion": 0.10, "escurrido": 0.32, "musgo": 0.15}],
 	"muro_verde": ["obra", {"color": Color("7d8267"), "variacion": 0.10, "escurrido": 0.30, "musgo": 0.15}],
@@ -44,6 +48,12 @@ const LUGARES := {
 	"toldo_verde": ["obra", {"color": Color("0c4a3a"), "grano": 0.0003, "variacion": 0.12, "escurrido": 0.2}],
 	"tela_roja": ["obra", {"color": Color("7a1512"), "grano": 0.0003, "variacion": 0.08}],
 	"sombra": ["obra", {"color": Color("0d0b0a"), "grano": 0.0, "variacion": 0.0}],
+	"cortina": ["obra", {"color": Color("82868a"), "rugoso": 0.5, "metal": 0.35, "grano": 0.0003, "variacion": 0.12, "escurrido": 0.35}],
+	"tinaco": ["obra", {"color": Color("1b1b1d"), "rugoso": 0.6, "grano": 0.0003, "variacion": 0.2, "escurrido": 0.2}],
+	"poste": ["obra", {"color": Color("77746c"), "variacion": 0.18, "escurrido": 0.35, "musgo": 0.2}],
+	"cable": ["obra", {"color": Color("0c0c0d"), "rugoso": 0.8, "grano": 0.0, "variacion": 0.0}],
+	"farol": ["obra", {"color": Color("ddd6bd"), "rugoso": 0.35, "grano": 0.0, "variacion": 0.05}],
+	"llanta": ["obra", {"color": Color("101011"), "grano": 0.0003, "variacion": 0.1}],
 	"vidrio": ["vidrio", {"color": Color("14191c")}],
 }
 

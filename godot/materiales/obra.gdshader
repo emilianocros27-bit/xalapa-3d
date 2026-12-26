@@ -1,7 +1,8 @@
 shader_type spatial;
 #include "res://materiales/comun.gdshaderinc"
-// Muros, piedra, teja, madera, metal y tela de los lugares icónicos. Sin UV: se
-// mapea en los ejes del edificio, así las hiladas siguen la fachada.
+// Muros, piedra, teja, madera, metal y tela de lugares icónicos y piezas
+// repetidas. Se mapea en los ejes del edificio, así las hiladas siguen la
+// fachada; con `usa_uv`, en los metros que trae la malla.
 
 uniform vec3 color : source_color = vec3(0.6);
 uniform float rugoso = 0.9;
@@ -15,6 +16,7 @@ uniform float junta = 0.006;        // media junta, en metros
 uniform float hundido = 0.004;      // cuánto se mete la junta
 uniform float curva = 0.0;          // lomo de cada pieza, en metros: teja
 uniform float veta = 0.0;           // fibra vertical de la madera
+uniform bool usa_uv = false;        // tejados: a lo largo del alero y pendiente arriba
 
 varying vec3 propio;
 varying vec3 normal_propia;
@@ -33,8 +35,8 @@ void fragment() {
 	float cerca = cercania(VERTEX);
 	if (cerca > 0.0) {
 		vec3 n = abs(normal_propia);
-		bool plano = n.y > max(n.x, n.z);
-		vec2 p = plano ? propio.xz : vec2(n.x > n.z ? propio.z : propio.x, propio.y);
+		bool plano = usa_uv || n.y > max(n.x, n.z);
+		vec2 p = usa_uv ? UV : plano ? propio.xz : vec2(n.x > n.z ? propio.z : propio.x, propio.y);
 		float medio = manchas(p, 0.13);
 		float fino = texture(ruido, p * 1.1).r;
 		float polvo = texture(ruido, p * 4.3).r;
@@ -43,7 +45,7 @@ void fragment() {
 		vec3 c = color * (1.0 + variacion * (medio + fino * 0.6 - 0.8) * 2.0);
 		if (pieza.x > 0.0) {
 			vec2 t = p / pieza;
-			t.x += 0.5 * mod(floor(t.y), 2.0);
+			t.x += curva > 0.0 ? 0.0 : 0.5 * mod(floor(t.y), 2.0);  // la teja va en canales
 			vec2 orilla = (0.5 - abs(fract(t) - 0.5)) * pieza;
 			float ver = detalle(p, min(pieza.x, pieza.y));
 			float ancho = max(fwidth(p.x), fwidth(p.y));
