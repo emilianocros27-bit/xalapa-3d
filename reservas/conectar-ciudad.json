@@ -1,0 +1,10 @@
+{
+  "tarea": "conectar-ciudad",
+  "autor": "felix",
+  "rutas": [
+    "godot/ambiente",
+    "godot/materiales",
+    "godot/visor"
+  ],
+  "desde": "2026-12-26 05:44 UTC"
+}
