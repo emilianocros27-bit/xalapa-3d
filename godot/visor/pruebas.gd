@@ -3,12 +3,14 @@ extends SceneTree
 ##   godot --headless --path godot --script res://visor/pruebas.gd
 
 const Contrato := preload("res://visor/contrato.gd")
+const Viajes := preload("res://visor/viajes.gd")
 
 var _fallas := 0
 
 
 func _initialize() -> void:
 	_contrato()
+	_viajes()
 	var escena: Node3D = load("res://visor/principal.tscn").instantiate()
 	escena.salida = ""  # con el bloque inventado, haya o no ciudad generada
 	root.add_child(escena)
@@ -35,6 +37,16 @@ func _contrato() -> void:
 	_revisar(Contrato.bloque_de(717999.0, 2160500.0) == Vector2i(-1, 0), "los bloques negativos usan floor")
 	_revisar(Contrato.nombre_bloque(-1, 2) == "b_-1_2", "nombre de bloque")
 	_revisar(Contrato.origen_bloque(-1, 2) == Vector3(-500, 0, -1000), "origen de bloque")
+
+
+func _viajes() -> void:
+	var cerca := true
+	for n in Viajes.total():
+		var p := Viajes.parada(n)
+		cerca = cerca and p[0] != "" and p[1].is_finite() and p[1].distance_to(p[2]) > 5.0 and p[1].distance_to(p[2]) < 200.0
+	_revisar(cerca and Viajes.total() >= 9, "hay una parada por lugar icónico")
+	var catedral: Vector3 = Viajes.parada(0)[2]
+	_revisar(Vector2(catedral.x, catedral.z).length() < 100.0, "la primera parada es la catedral")
 
 
 func _bloque(bloque: Node3D) -> void:
@@ -91,3 +103,16 @@ func _caminar(bloque: Node3D, camara: CharacterBody3D) -> void:
 	_revisar(fin.x - inicio.x > 4.0, "avanza y sube la guarnición (x = %.2f)" % fin.x)
 	_revisar(fin.x < 220.0, "la pared lo detiene (x = %.2f)" % fin.x)
 	_revisar(absf(fin.y - bloque.sobre_suelo(fin.x, fin.z, 0.0).y) < 0.12, "sigue pegado al suelo")
+	var vacio := Vector3(9000.0, 50.0, 9000.0)
+	camara.colocar(vacio, vacio + Vector3.FORWARD)
+	var alto := camara.global_position.y
+	for n in 30:
+		await physics_frame
+		camara.mover(Vector3.FORWARD, false, 1.0 / 60.0)
+	_revisar(is_equal_approx(camara.global_position.y, alto), "sin suelo cargado espera y no cae")
+	var enterrado: Vector3 = bloque.sobre_suelo(214.0, -262.0, -3.0)
+	camara.colocar(enterrado, enterrado + Vector3.RIGHT)
+	for n in 60:
+		await physics_frame
+		camara.mover(Vector3.ZERO, false, 1.0 / 60.0)
+	_revisar(absf(camara.global_position.y - bloque.sobre_suelo(214.0, -262.0, 0.0).y) < 0.12, "si queda enterrada sale a la superficie")
