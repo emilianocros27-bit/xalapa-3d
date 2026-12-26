@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[1] / "herramientas" / "coord.py"
 
@@ -40,7 +41,7 @@ class PruebaCoord(unittest.TestCase):
 
     def lanzar(self, cwd, *args):
         return subprocess.Popen([sys.executable, str(SCRIPT), *args], cwd=cwd,
-                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
 
     def correr(self, cwd, *args):
         p = self.lanzar(cwd, *args)
@@ -109,7 +110,7 @@ class PruebaCoord(unittest.TestCase):
     def editar(self, cwd, ruta, codigo):
         entrada = json.dumps({"cwd": str(cwd), "tool_input": {"file_path": str(ruta)}})
         r = subprocess.run([sys.executable, str(SCRIPT), "proteger"], cwd=cwd, input=entrada,
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(r.returncode, codigo, r.stderr)
         return r.stderr
 
@@ -160,6 +161,21 @@ class PruebaCoord(unittest.TestCase):
     def test_aviso_sin_conexion_no_estorba(self):
         self.remoto.rename(self.tmp / "apagado.git")
         self.assertIn("no se pudo comprobar", self.ok(self.beto, "aviso", "--inicio"))
+
+    def test_acentos_con_otra_codificacion(self):
+        with mock.patch.dict(os.environ, {"PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}):
+            self.ok(self.ana, "enviar", "Cúpula", "piñata → ñandú")
+            self.assertIn("piñata → ñandú", self.ok(self.beto, "leer"))
+
+    @unittest.skipIf(os.name == "nt", "simula un PATH de Unix")
+    def test_hook_sin_python_frena_ediciones(self):
+        hook = SCRIPT.with_name("hook.sh")
+        vacio = {"PATH": str(self.tmp / "nada")}
+        for orden, codigo in (("proteger", 2), ("aviso", 0)):
+            r = subprocess.run(["/bin/sh", str(hook), orden], env=vacio, capture_output=True)
+            self.assertEqual(r.returncode, codigo, r.stderr)
+        r = subprocess.run(["/bin/sh", str(hook), "estado"], cwd=self.ana, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_rutas_y_nombres_invalidos(self):
         self.falla(self.ana, "tomar", "x", "../fuera")

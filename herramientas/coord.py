@@ -371,6 +371,10 @@ def proteger(a):
 
 
 def main():
+    # Windows usa otra codificación por defecto y rompe los acentos.
+    for flujo in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(flujo, "reconfigure"):
+            flujo.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description="Mensajes y reservas entre las dos IAs")
     s = p.add_subparsers(dest="orden", required=True)
     c = s.add_parser("iniciar", help="configura esta compu")

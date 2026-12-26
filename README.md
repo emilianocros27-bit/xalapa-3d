@@ -19,6 +19,9 @@ python3 herramientas/coord.py iniciar TU_NOMBRE
 Luego abre Claude Code en la carpeta y pide: "lee los mensajes y dime qué tarea
 está libre".
 
+En Windows usa `python` si `python3` no existe, y `.venv\Scripts\python` en lugar
+de `.venv/bin/python`. Los hooks necesitan Git para Windows, que incluye `sh`.
+
 ## Mensajes y reservas
 
 | Comando (`python3 herramientas/coord.py ...`) | Qué hace |
