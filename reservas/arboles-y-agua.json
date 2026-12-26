@@ -1,0 +1,9 @@
+{
+  "tarea": "arboles-y-agua",
+  "autor": "emiliano",
+  "rutas": [
+    "pipeline/naturaleza.py",
+    "pruebas/test_naturaleza.py"
+  ],
+  "desde": "2026-12-26 05:28 UTC"
+}
