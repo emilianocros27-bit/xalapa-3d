@@ -9,6 +9,8 @@ void vertex() {
 
 void fragment() {
 	vec2 p = mundo.xz;
+	// En franjas más finas que un pixel el color se extrapola fuera de rango.
+	vec4 tipo = clamp(COLOR, 0.0, 1.0);
 	float grande = texture(ruido, p * 0.011).r;
 	float medio = texture(ruido, p * 0.083 + 0.3).r;
 	float fino = texture(ruido, p * 0.71).r;
@@ -44,20 +46,20 @@ void fragment() {
 
 	vec3 pasto = mix(vec3(0.022, 0.050, 0.010), vec3(0.070, 0.115, 0.024), fino * 0.55 + grano * 0.45);
 	pasto = mix(pasto, vec3(0.060, 0.042, 0.026), smoothstep(0.58, 0.72, medio) * 0.75);
-	float h_pasto = (grano + fino) * 0.035;
+	float h_pasto = (grano + fino) * 0.016;
 
 	// La guarnición es vertical: se mapea con la altura para no estirar la textura.
 	float canto = texture(ruido, vec2(p.x + p.y, mundo.y * 1.5) * 0.9).r;
 
-	float jardin = clamp(1.0 - COLOR.r - COLOR.g - COLOR.b - COLOR.a, 0.0, 1.0);
-	vec3 color = asfalto * COLOR.r + adoquin * COLOR.g + banqueta * COLOR.b
-			+ vec3(0.21, 0.205, 0.19) * (0.6 + 0.8 * canto) * COLOR.a + pasto * jardin;
-	float h = h_asfalto * COLOR.r + h_adoquin * COLOR.g + h_banqueta * COLOR.b + h_pasto * jardin;
+	float jardin = clamp(1.0 - tipo.r - tipo.g - tipo.b - tipo.a, 0.0, 1.0);
+	vec3 color = asfalto * tipo.r + adoquin * tipo.g + banqueta * tipo.b
+			+ vec3(0.21, 0.205, 0.19) * (0.6 + 0.8 * canto) * tipo.a + pasto * jardin;
+	float h = h_asfalto * tipo.r + h_adoquin * tipo.g + h_banqueta * tipo.b + h_pasto * jardin;
 
 	// Agua: el pavimento está húmedo y se encharca donde el ruido lo marca.
-	float calle = COLOR.r + COLOR.g;
-	float hoyo = grande * 0.62 + medio * 0.38 + (1.0 - COLOR.g * piedra * ver_piedra) * 0.02;
-	float charco = smoothstep(0.645, 0.675, hoyo) * (calle + 0.5 * COLOR.b);
+	float calle = tipo.r + tipo.g;
+	float hoyo = grande * 0.62 + medio * 0.38 + (1.0 - tipo.g * piedra * ver_piedra) * 0.02;
+	float charco = smoothstep(0.645, 0.675, hoyo) * (calle + 0.5 * tipo.b);
 	float humedo = smoothstep(0.36, 0.66, hoyo);
 	color *= mix(1.0, 0.55, max(humedo * 0.55, charco) * (1.0 - jardin));
 
@@ -69,8 +71,8 @@ void fragment() {
 	// La cara de la guarnición mira a la calle, no hacia arriba.
 	vec3 cara = cross(dFdx(VERTEX), dFdy(VERTEX));
 	float area = length(cara);
-	if (COLOR.a > 0.9 && area > 1e-12 && area < 1e12) {
+	if (tipo.a > 0.9 && area > 1e-12 && area < 1e12) {
 		NORMAL = dot(cara, VIEW) < 0.0 ? -cara / area : cara / area;
 	}
-	AO = mix(1.0, 0.55 + 0.45 * piedra, COLOR.g * ver_piedra * (1.0 - charco));
+	AO = mix(1.0, 0.55 + 0.45 * piedra, tipo.g * ver_piedra * (1.0 - charco));
 }

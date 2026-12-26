@@ -154,6 +154,10 @@ func _techo_teja(ancho: float, fondo: float, alto: float, color: Color) -> void:
 				-normal, Color(0.3, 0.3, 0, 1), Rect2(0, 0, ancho, largo))
 		_c.cara("teja", _p(0, alero, w), _p(ancho, alero, w), _p(ancho, alero + 0.12, w), _p(0, alero + 0.12, w),
 				hacia, color, Rect2(0, 0, ancho, 0.12))
+		# Canto de los costados, para que no se vea el hueco entre teja y viga.
+		for u in [0.0, ancho]:
+			_c.cara("teja", _p(u, alero, w), _p(u, cumbre, medio), _p(u, cumbre + 0.12, medio), _p(u, alero + 0.12, w),
+					-_a if u == 0.0 else _a, color, Rect2(0, 0, largo, 0.12))
 	for u in [0.0, ancho]:
 		var normal: Vector3 = -_a if u == 0.0 else _a
 		_c.triangulo("muro", _p(u, alto, 0), _p(u, alto, fondo), _p(u, cumbre, medio), normal, color,
