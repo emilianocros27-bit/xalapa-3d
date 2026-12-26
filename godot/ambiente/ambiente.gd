@@ -53,10 +53,14 @@ func _crear_sol() -> void:
 	sol.basis = Basis.looking_at(-hacia)
 	sol.light_color = COLOR_SOL
 	sol.light_energy = 2.7
-	sol.light_angular_distance = 0.6
+	# Con más, el borde suave (PCSS) se ve como una trama de puntos.
+	sol.light_angular_distance = 0.15
 	sol.light_volumetric_fog_energy = 0.38
 	sol.shadow_enabled = true
 	sol.shadow_blur = 1.2
+	# Con más, la sombra se despega del objeto; con menos, salen ondas en los techos.
+	sol.shadow_bias = 0.06
+	sol.shadow_normal_bias = 1.2
 	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sol.directional_shadow_max_distance = 320.0
 	sol.directional_shadow_split_1 = 0.06
