@@ -56,12 +56,23 @@ class PruebaNaturaleza(unittest.TestCase):
         self.assertFalse(calle.contains(shapely.Point(a[0, :2])))
         self.assertEqual(len(self.arboles(forma, agua=box(E0 + 40, N0 + 40, E0 + 65, N0 + 65))), 0)
 
+    def test_lagos_separados_por_una_represa(self):
+        def suelo(e, n):
+            return H0 + np.clip((e - E0 - 100) / 2, 0, 10)   # 10 m de desnivel en 20 m
+        lago = box(E0 + 20, N0 + 20, E0 + 200, N0 + 90)
+        partes = sorted(nat.espejos(rejilla(suelo), lago), key=lambda p: p[1])
+        self.assertEqual([round(h - H0) for _, h in partes], [0, 10])
+        self.assertAlmostEqual(partes[0][0].area, 80 * 70, delta=500)
+        self.assertAlmostEqual(partes[1][0].area, 80 * 70, delta=500)
+        self.assertFalse(partes[0][0].intersects(box(E0 + 106, N0, E0 + 200, N0 + 99)))
+
     def test_lago_horizontal(self):
         t = rejilla(lambda e, n: H0 + 0.01 * (e - E0))
         lago = box(E0 + 20, N0 + 20, E0 + 120, N0 + 90)
-        h = nat.nivel(t, lago)
+        ((forma, h),) = nat.espejos(t, lago)
+        self.assertEqual(forma, lago)
         self.assertAlmostEqual(h, H0 + 0.7, delta=0.02)
-        (m,) = nat.mallas_agua(t, [lago], [h], NADA, 0, 0)
+        (m,) = nat.mallas_agua(t, [(lago, h)], NADA, 0, 0)
         self.assertEqual(m.material, "agua")
         np.testing.assert_allclose(m.posiciones[:, 1], h - H0 + 0.15, atol=1e-3)
         a, b, c = (m.posiciones[m.triangulos[:, k]] for k in range(3))
