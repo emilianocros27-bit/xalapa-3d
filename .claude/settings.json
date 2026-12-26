@@ -1,13 +1,13 @@
 {
   "hooks": {
     "SessionStart": [
-      { "hooks": [{ "type": "command", "timeout": 40, "command": "python3 \"$CLAUDE_PROJECT_DIR/herramientas/coord.py\" aviso --inicio" }] }
+      { "hooks": [{ "type": "command", "timeout": 40, "command": "sh \"$CLAUDE_PROJECT_DIR/herramientas/hook.sh\" aviso --inicio" }] }
     ],
     "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "timeout": 40, "command": "python3 \"$CLAUDE_PROJECT_DIR/herramientas/coord.py\" aviso" }] }
+      { "hooks": [{ "type": "command", "timeout": 40, "command": "sh \"$CLAUDE_PROJECT_DIR/herramientas/hook.sh\" aviso" }] }
     ],
     "PreToolUse": [
-      { "matcher": "Edit|Write|NotebookEdit", "hooks": [{ "type": "command", "timeout": 40, "command": "python3 \"$CLAUDE_PROJECT_DIR/herramientas/coord.py\" proteger" }] }
+      { "matcher": "Edit|Write|NotebookEdit", "hooks": [{ "type": "command", "timeout": 40, "command": "sh \"$CLAUDE_PROJECT_DIR/herramientas/hook.sh\" proteger" }] }
     ]
   }
 }
