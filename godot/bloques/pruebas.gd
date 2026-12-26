@@ -3,6 +3,7 @@ extends SceneTree
 ##   godot --headless --path godot -s res://bloques/pruebas.gd
 
 const Cargador := preload("res://bloques/cargador.gd")
+const Piezas := preload("res://bloques/piezas.gd")
 const CARPETA := "user://prueba_bloques"
 const ANCHO := 6
 
@@ -47,9 +48,33 @@ func _correr() -> void:
 	_comparar("quita lo que sale del margen", _visibles(cargador, "b_"), ["b_2_0", "b_3_0", "b_4_0"])
 	_comparar("lejos vuelve a verse", _visibles(cargador, "lejos_"), ["lejos_b_0_0", "lejos_b_1_0"])
 
+	_probar_piezas()
 	cargador.free()
 	print("FALLARON %d" % _malas if _malas else "Todo bien")
 	quit(1 if _malas else 0)
+
+
+func _probar_piezas() -> void:
+	var ruta := CARPETA.path_join("p.piezas.f32")
+	var f := FileAccess.open(ruta, FileAccess.WRITE)
+	# Ventana al doble de ancho, coche en subida hacia el norte y un tipo que no existe.
+	f.store_buffer(PackedFloat32Array([10, 2, -20, 0, 3.2, 1.25, Piezas.VENTANA, 0.5,
+		300, 5, -400, PI / 2.0, 4.2, 1, Piezas.COCHE, 0.25, 0, 0, 0, 0, 1, 1, 99, 0]).to_byte_array())
+	f.close()
+	var grupos := Piezas.leer(ruta)
+	_comparar("piezas: cerca y lejos por tipo", grupos.size(), 4)
+	for g in grupos:
+		var d: PackedFloat32Array = g.datos
+		var t := Transform3D(Vector3(d[0], d[4], d[8]), Vector3(d[1], d[5], d[9]), Vector3(d[2], d[6], d[10]), Vector3(d[3], d[7], d[11]))
+		if g.tipo == Piezas.VENTANA:
+			_comparar("ventana estirada", (t * Vector3(0.8, 1.25, 0)).is_equal_approx(Vector3(11.6, 3.25, -20)), true)
+		else:
+			_comparar("coche inclinado", (t * Vector3(2.1, 0, 0)).is_equal_approx(Vector3(300, 5.5, -402.1)), true)
+			_comparar("coche sin aplastar", t.basis.y, Vector3.UP)
+	var mallas := Piezas.mallas({})
+	for tipo in Piezas.TIPOS:
+		var n: int = mallas[tipo][0].get_faces().size() / 3 if mallas[tipo][0] else 0
+		_comparar("pieza %d de hasta 600 triángulos (%d)" % [tipo, n], n <= 600, true)
 
 
 func _esperar(cargador: Node) -> void:
