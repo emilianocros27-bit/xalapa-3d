@@ -1,5 +1,6 @@
 extends RefCounted
-## Un material por superficie, con los nombres de CONTRATO.md.
+## Un material por superficie, con los nombres de CONTRATO.md, y los que usan
+## los lugares icónicos de `godot/landmarks/`.
 ##
 ##   cargador.materiales = Materiales.todos()
 ##
@@ -24,6 +25,28 @@ const SUPERFICIES := {
 	"pintura_amarilla": ["pintura", {"tinta": Color(0.80, 0.56, 0.12)}],
 }
 
+## Los de `godot/landmarks/comun.gd`, con sus mismos colores.
+const LUGARES := {
+	"muro_crema": ["obra", {"color": Color("c2a25f"), "variacion": 0.10, "escurrido": 0.32, "musgo": 0.15}],
+	"muro_verde": ["obra", {"color": Color("7d8267"), "variacion": 0.10, "escurrido": 0.30, "musgo": 0.15}],
+	"moldura_blanca": ["obra", {"color": Color("c4c0b5"), "grano": 0.0008, "variacion": 0.07, "escurrido": 0.28, "musgo": 0.12}],
+	"zocalo_rojo": ["obra", {"color": Color("431815"), "rugoso": 0.75, "variacion": 0.16, "escurrido": 0.2, "musgo": 0.25}],
+	"cupula_roja": ["obra", {"color": Color("5c241b"), "rugoso": 0.82, "variacion": 0.2, "musgo": 0.35}],
+	"azotea": ["obra", {"color": Color("5b5650"), "variacion": 0.2, "musgo": 0.4}],
+	"piedra": ["obra", {"color": Color("3a3835"), "grano": 0.004, "variacion": 0.2, "musgo": 0.4,
+		"pieza": Vector2(0.9, 0.45), "junta": 0.006}],
+	"cantera": ["obra", {"color": Color("8a8176"), "grano": 0.003, "variacion": 0.15, "escurrido": 0.25, "musgo": 0.25,
+		"pieza": Vector2(0.8, 0.4), "junta": 0.005}],
+	"madera": ["obra", {"color": Color("2c1a11"), "rugoso": 0.62, "grano": 0.0004, "variacion": 0.1, "veta": 0.5,
+		"pieza": Vector2(0.16, 2.4), "junta": 0.003, "hundido": 0.003}],
+	"bronce": ["obra", {"color": Color("4a3b22"), "rugoso": 0.45, "metal": 0.8, "grano": 0.0003, "variacion": 0.25, "escurrido": 0.3}],
+	"herreria": ["obra", {"color": Color("141416"), "rugoso": 0.55, "metal": 0.4, "grano": 0.0003, "variacion": 0.15}],
+	"toldo_verde": ["obra", {"color": Color("0c4a3a"), "grano": 0.0003, "variacion": 0.12, "escurrido": 0.2}],
+	"tela_roja": ["obra", {"color": Color("7a1512"), "grano": 0.0003, "variacion": 0.08}],
+	"sombra": ["obra", {"color": Color("0d0b0a"), "grano": 0.0, "variacion": 0.0}],
+	"vidrio": ["vidrio", {"color": Color("14191c")}],
+}
+
 static var _hechos := {}
 
 
@@ -31,14 +54,15 @@ static func todos() -> Dictionary:
 	if _hechos.is_empty():
 		var ruido := _textura(31, 0.02, FastNoiseLite.TYPE_SIMPLEX_SMOOTH)
 		var celdas := _textura(32, 0.03, FastNoiseLite.TYPE_CELLULAR)
-		for nombre: String in SUPERFICIES:
+		var lista := SUPERFICIES.merged(LUGARES)
+		for nombre: String in lista:
 			var m := ShaderMaterial.new()
 			m.resource_name = nombre
-			m.shader = load(CARPETA + SUPERFICIES[nombre][0] + ".gdshader")
+			m.shader = load(CARPETA + lista[nombre][0] + ".gdshader")
 			m.set_shader_parameter("ruido", ruido)
 			m.set_shader_parameter("celdas", celdas)
-			for clave: String in SUPERFICIES[nombre][1]:
-				m.set_shader_parameter(clave, SUPERFICIES[nombre][1][clave])
+			for clave: String in lista[nombre][1]:
+				m.set_shader_parameter(clave, lista[nombre][1][clave])
 			_hechos[nombre] = m
 	return _hechos.duplicate()
 
