@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+import shapely
 from shapely.geometry import Polygon, box
 from shapely.geometry.polygon import orient
 
@@ -21,9 +22,9 @@ def rejilla(formula):
     return Terreno(718002.5, 2160502.5, formula(e, n) * np.ones_like(e))
 
 
-def geo(poligono):
-    lon, lat = A_GEO.transform(*zip(*poligono))
-    return [{"lon": a, "lat": b} for a, b in zip(lon, lat)]
+def fila(ident, poligono, fuentes, **extra):
+    geo = shapely.transform(poligono, lambda p: np.column_stack(A_GEO.transform(p[:, 0], p[:, 1])))
+    return {"id": ident, "geometry": shapely.to_wkb(geo).hex(), "sources": fuentes, **extra}
 
 
 def cuadro(lado, x=E, y=N):
@@ -36,8 +37,8 @@ def volumen(m):
 
 
 class PruebaEdificios(unittest.TestCase):
-    def altura(self, suelo, sup, contorno=None, **etiquetas):
-        e = Edificio("way/1", orient(contorno or cuadro(30)), {k.replace("__", ":"): v for k, v in etiquetas.items()})
+    def altura(self, suelo, sup, **datos):
+        e = Edificio("way/1", orient(cuadro(30)), datos)
         asignar_alturas([e], rejilla(suelo), rejilla(sup))
         return e
 
@@ -51,9 +52,15 @@ class PruebaEdificios(unittest.TestCase):
 
     def test_altura_si_no_existia_en_2009(self):
         plano = lambda e, n: 1410  # noqa: E731
-        self.assertEqual((lambda e: (e.origen, round(e.alto, 6)))(self.altura(plano, plano, building__levels="4")), ("osm", 12))
-        self.assertEqual(self.altura(plano, plano, height="7.5 m").alto, 7.5)
-        self.assertEqual(self.altura(plano, plano, building__levels="varios").origen, "estimado")
+        self.assertEqual((lambda e: (e.origen, round(e.alto, 6)))(self.altura(plano, plano, pisos=4)), ("overture", 12))
+        self.assertEqual(self.altura(plano, plano, alto=7.5).alto, 7.5)
+        self.assertEqual(self.altura(plano, plano, pisos=None).origen, "estimado")
+
+    def test_arbol_sobre_casa_chica(self):
+        def alta(e, n):
+            return 1410 + 50
+        self.assertEqual(self.altura(lambda e, n: 1410, alta, fuente="Google Open Buildings").origen, "estimado")
+        self.assertEqual(self.altura(lambda e, n: 1410, alta, fuente="OpenStreetMap").origen, "lidar")
 
     def test_ladera_no_entierra_el_techo(self):
         def suelo(e, n):
@@ -74,19 +81,18 @@ class PruebaEdificios(unittest.TestCase):
             self.assertTrue((np.einsum("ij,ij->i", cara, m.normales[m.triangulos[:, 0]]) > 0).all())
             np.testing.assert_allclose(m.posiciones.min(0), [100, 0, -130], atol=1e-6)
 
-    def test_lectura_osm(self):
-        ext = list(cuadro(30).exterior.coords)
-        hueco = list(box(E + 10, N + 10, E + 20, N + 20).exterior.coords)
-        elementos = [
-            {"type": "relation", "id": 7, "tags": {"building": "yes"}, "members": [
-                {"type": "way", "role": "outer", "geometry": geo(ext[:3])},
-                {"type": "way", "role": "outer", "geometry": geo(ext[2:])},
-                {"type": "way", "role": "inner", "geometry": geo(hueco)}]},
-            {"type": "way", "id": 8, "tags": {"building": "roof"}, "geometry": geo(cuadro(20, E + 50).exterior.coords)},
-            {"type": "way", "id": 9, "tags": {"building": "yes"}, "geometry": geo(ext[:3])},
-        ]
-        lista = leer_edificios(elementos)
-        self.assertEqual([e.id for e in lista], ["relation/7"])
+    def test_lectura_overture(self):
+        patio = Polygon(cuadro(30).exterior.coords, [box(E + 10, N + 10, E + 20, N + 20).exterior.coords])
+        osm = [{"property": "/properties/height", "dataset": "otro", "record_id": "w9"},
+               {"property": "", "dataset": "OpenStreetMap", "record_id": "r7@3"}]
+        ml = [{"property": "", "dataset": "Google Open Buildings", "record_id": None}]
+        lista = leer_edificios([
+            fila("a", patio, osm, names={"primary": "Palacio"}),
+            fila("b", cuadro(20, E + 50), ml),
+            fila("c", cuadro(20, E + 80), ml, **{"class": "roof"}),
+            fila("d", cuadro(20, E + 110), ml, is_underground=True),
+            fila("e", cuadro(1, E + 140), ml)])
+        self.assertEqual([(e.id, e.datos["nombre"]) for e in lista], [("relation/7", "Palacio"), ("b", "")])
         self.assertAlmostEqual(lista[0].contorno.area, 800, delta=0.5)
 
     def test_repetidos(self):

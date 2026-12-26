@@ -27,7 +27,6 @@ RAIZ = Path(__file__).resolve().parents[1]
 DATOS = RAIZ / "datos" / "inegi"
 SALIDA = RAIZ / "salida" / "bloques"
 API = "https://www.inegi.org.mx/app/geo2/elevacionesmex/getF10KDescarga.do"
-SITIOS = ("https://www.inegi.org.mx/", "https://overpass-api.de/")
 PASO = 5.0       # separación de las muestras de INEGI
 CENTRO = 2.5     # las muestras están al centro de cada celda de 5 m
 MAX_BYTES = 200_000_000
@@ -52,8 +51,8 @@ def hoja_de(lon, lat):
     return np.char.add(np.char.add("E14B27", letra), numero)
 
 
-def pedir(url, datos=None):
-    if not url.startswith(SITIOS):
+def _pedir(url, datos=None):
+    if not url.startswith("https://www.inegi.org.mx/"):
         raise ValueError(f"dirección inesperada: {url}")
     pedido = urllib.request.Request(url, data=datos, headers={"User-Agent": "python-urllib"})
     contexto = ssl.create_default_context(cafile=certifi.where())
@@ -75,11 +74,11 @@ def leer_hoja(hoja, modelo="T"):
         return np.load(cache)
     print(f"Descargando {hoja} ({modelo}) de INEGI...")
     consulta = urllib.parse.urlencode({"res": 5, "mod": modelo, "cve": hoja}).encode()
-    ascii_ = [x for x in json.loads(pedir(API, consulta)) if x["cve_soft"] == "19"]
+    ascii_ = [x for x in json.loads(_pedir(API, consulta)) if x["cve_soft"] == "19"]
     if not ascii_:
         raise ValueError(f"INEGI no tiene LiDAR de 5 m ({modelo}) para {hoja}")
     url = ascii_[0]["url_descarga"] + ascii_[0]["archivo"].split(",")[0].replace("|", "")
-    with zipfile.ZipFile(io.BytesIO(pedir(url))) as z:
+    with zipfile.ZipFile(io.BytesIO(_pedir(url))) as z:
         xyz = next(n for n in z.infolist() if n.filename.lower().endswith(".xyz"))
         if xyz.file_size > MAX_BYTES:
             raise ValueError("archivo descomprimido demasiado grande")

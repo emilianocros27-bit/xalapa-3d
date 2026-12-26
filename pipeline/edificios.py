@@ -1,33 +1,36 @@
 #!/usr/bin/env python3
-"""Edificios por bloque: contornos de OpenStreetMap y alturas medidas con LiDAR.
+"""Edificios por bloque: contornos de Overture Maps y alturas medidas con LiDAR.
 
 La altura del techo sale del modelo de superficie de INEGI (2009). Si ahí no
-había nada construido, se usan las etiquetas de OSM o un valor estimado; cada
+había nada construido, se usan los pisos de Overture o un valor estimado; cada
 edificio registra de dónde salió su altura.
 """
 import argparse
 import json
+import os
 import re
-import urllib.parse
 from collections import Counter
 from dataclasses import dataclass, field
 from functools import partial
 
+import certifi
 import mapbox_earcut as earcut
 import numpy as np
 import shapely
 from pyproj import Transformer
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
 
 from contrato import EPSG, H0, bloque_de, esquina, nombre_bloque
 from glb import Malla, escribir_glb
-from terreno import RAIZ, Terreno, leer_hoja, pedir
+from terreno import RAIZ, Terreno, leer_hoja
 
-DATOS = RAIZ / "datos" / "osm"
+DATOS = RAIZ / "datos" / "overture"
+# Versión fija para que las dos personas generen la misma ciudad. Overture retira
+# las versiones viejas: al cambiarla, avisar y revisar el resultado.
+VERSION = "2026-12-16.0"
 SALIDA = RAIZ / "salida" / "edificios"
-API = "https://overpass-api.de/api/interpreter"
-FUENTE = "© OpenStreetMap contributors (ODbL). Alturas: INEGI, MDE LiDAR 5 m"
+FUENTE = "© OpenStreetMap contributors, Overture Maps Foundation, Microsoft, Google (ODbL). Alturas: INEGI, MDE LiDAR 5 m"
 COLOR = (0.62, 0.55, 0.45)
 MARGEN = 100        # metros extra: edificios que cruzan el borde de la zona
 CIMIENTO = 0.5      # metros bajo el suelo, para no dejar huecos en pendientes
@@ -35,68 +38,69 @@ ALTO_MINIMO = 2.2   # menos que esto en el LiDAR: no había edificio en 2009
 ALTO_PISO = 3.0
 PISOS_ESTIMADOS = 2
 AREA_MINIMA = 9.0
-OMITIR = {"roof", "ruins", "construction", "no"}
+ESBELTEZ = 1.5      # alto / raíz del área; más que esto suele ser un árbol encima
+OMITIR = {"roof"}   # techumbres sin muros
 
 A_GEO = Transformer.from_crs(EPSG, 4326, always_xy=True)
 A_UTM = Transformer.from_crs(4326, EPSG, always_xy=True)
+COLUMNAS = ["id", "geometry", "sources", "names", "class", "height", "num_floors", "is_underground"]
 
 
 @dataclass
 class Edificio:
-    id: str               # "way/123"
+    id: str               # "way/123" si viene de OSM; si no, el ID de Overture
     contorno: Polygon     # UTM
-    etiquetas: dict = field(default_factory=dict)
+    datos: dict = field(default_factory=dict)
     base: float = 0.0     # metros sobre el nivel del mar
     techo: float = 0.0
     alto: float = 0.0     # del suelo medio al techo
-    origen: str = ""      # lidar, osm o estimado
+    origen: str = ""      # lidar, overture o estimado
 
 
-def descargar_osm(este0, norte0, este1, norte1):
+def descargar_overture(este0, norte0, este1, norte1):
+    """Filas de Overture que tocan la zona; la geometría va en WKB hexadecimal."""
     lon, lat = A_GEO.transform([este0, este0, este1, este1], [norte0, norte1, norte0, norte1])
-    caja = f"{min(lat):.5f},{min(lon):.5f},{max(lat):.5f},{max(lon):.5f}"
-    cache = DATOS / f"edificios_{caja.replace(',', '_')}.json"
+    caja = tuple(round(v, 5) for v in (min(lon), min(lat), max(lon), max(lat)))
+    cache = DATOS / f"edificios_{VERSION}_{'_'.join(map(str, caja))}.json"
     if not cache.exists():
-        print("Descargando contornos de OpenStreetMap...")
-        consulta = (f'[out:json][timeout:60];(way["building"]({caja});'
-                    f'relation["building"]({caja}););out body geom;')
-        crudo = pedir(API, urllib.parse.urlencode({"data": consulta}).encode())
-        # Overpass responde 200 aunque se agote el tiempo; no guardar eso.
-        if json.loads(crudo).get("remark"):
-            raise ValueError("OpenStreetMap devolvió datos incompletos; intenta más tarde")
+        from overturemaps.core import record_batch_reader
+        print(f"Descargando contornos de Overture {VERSION}...")
+        os.environ.setdefault("SSL_CERT_FILE", certifi.where())
+        lector = record_batch_reader("building", bbox=caja, release=VERSION)
+        if lector is None:
+            raise ValueError(f"Overture no devolvió edificios para {caja}")
+        filas = lector.read_all().select(COLUMNAS).to_pylist()
+        for f in filas:
+            f["geometry"] = f["geometry"].hex()
         DATOS.mkdir(parents=True, exist_ok=True)
-        cache.write_bytes(crudo)
-    return json.loads(cache.read_text(encoding="utf-8"))["elements"]
+        temporal = cache.with_suffix(".tmp")
+        temporal.write_text(json.dumps(filas, ensure_ascii=False, default=str), encoding="utf-8")
+        temporal.replace(cache)
+    return json.loads(cache.read_text(encoding="utf-8"))
 
 
-def _linea(puntos):
-    x, y = A_UTM.transform([p["lon"] for p in puntos], [p["lat"] for p in puntos])
-    return np.column_stack([x, y])
+def _identidad(fila):
+    """(id, fuente del contorno). OSM llega como "w123@4" y pasa a "way/123"."""
+    principal = next((s for s in fila["sources"] if not s.get("property")), {})
+    m = re.match(r"([nwr])(\d+)", principal.get("record_id") or "")
+    if principal.get("dataset") == "OpenStreetMap" and m:
+        return {"n": "node", "w": "way", "r": "relation"}[m[1]] + "/" + m[2], "OpenStreetMap"
+    return fila["id"], principal.get("dataset", "")
 
 
-def _poligonos(elemento):
-    if elemento["type"] == "way":
-        p = _linea(elemento["geometry"])
-        return [Polygon(p)] if len(p) >= 4 and np.allclose(p[0], p[-1]) else []
-
-    def anillos(papel):
-        lineas = [LineString(_linea(m["geometry"])) for m in elemento["members"]
-                  if m["type"] == "way" and (m.get("role") or "outer") == papel and len(m.get("geometry", [])) > 1]
-        return list(shapely.polygonize(lineas).geoms) if lineas else []
-    huecos = shapely.union_all(anillos("inner"))
-    return [p.difference(huecos) for p in anillos("outer")]
-
-
-def leer_edificios(elementos):
+def leer_edificios(filas):
     lista = []
-    for e in elementos:
-        etiquetas = e.get("tags", {})
-        if etiquetas.get("building") in OMITIR:
+    for f in filas:
+        if f.get("class") in OMITIR or f.get("is_underground"):
             continue
-        for p in _poligonos(e):
-            for parte in shapely.get_parts(shapely.make_valid(p)):
-                if parte.geom_type == "Polygon" and parte.area >= AREA_MINIMA:
-                    lista.append(Edificio(f"{e['type']}/{e['id']}", orient(parte), etiquetas))
+        ident, fuente = _identidad(f)
+        datos = {"fuente": fuente, "nombre": (f.get("names") or {}).get("primary") or "",
+                 "alto": f.get("height"), "pisos": f.get("num_floors")}
+        utm = shapely.transform(shapely.from_wkb(bytes.fromhex(f["geometry"])),
+                                lambda p: np.column_stack(A_UTM.transform(p[:, 0], p[:, 1])))
+        for parte in shapely.get_parts(shapely.make_valid(utm)):
+            if parte.geom_type == "Polygon" and parte.area >= AREA_MINIMA:
+                lista.append(Edificio(ident, orient(parte), datos))
     return quitar_repetidos(lista)
 
 
@@ -127,11 +131,6 @@ def _muestras(poligono, paso=1.0):
     return np.array([c.x]), np.array([c.y])
 
 
-def _numero(texto):
-    m = re.match(r"\s*(\d+(?:\.\d+)?)", str(texto or ""))
-    return float(m[1]) if m else 0.0
-
-
 def asignar_alturas(edificios, terreno, superficie):
     for e in edificios:
         x, y = _muestras(e.contorno)
@@ -139,11 +138,13 @@ def asignar_alturas(edificios, terreno, superficie):
         borde = np.vstack([np.asarray(a.segmentize(5).coords) for a in (e.contorno.exterior, *e.contorno.interiors)])
         orilla = terreno.altura(borde[:, 0], borde[:, 1])
         medido = float(np.median(superficie.altura(x, y) - suelo))
-        etiqueta = _numero(e.etiquetas.get("height")) or ALTO_PISO * _numero(e.etiquetas.get("building:levels"))
-        if medido >= ALTO_MINIMO:
+        declarado = e.datos.get("alto") or ALTO_PISO * (e.datos.get("pisos") or 0)
+        # Solo en contornos detectados por satélite: los de OSM los trazó alguien.
+        arbol = e.datos.get("fuente") != "OpenStreetMap" and medido > ESBELTEZ * e.contorno.area ** 0.5
+        if medido >= ALTO_MINIMO and not arbol:
             alto, e.origen = medido, "lidar"
-        elif etiqueta:
-            alto, e.origen = etiqueta, "osm"
+        elif declarado:
+            alto, e.origen = declarado, "overture"
         else:
             alto, e.origen = ALTO_PISO * PISOS_ESTIMADOS, "estimado"
         e.base = float(orilla.min()) - CIMIENTO
@@ -192,7 +193,7 @@ def generar(i0, j0, i1, j1):
     e0, n0 = esquina(i0, j0)
     e1, n1 = esquina(i1 + 1, j1 + 1)
     por_bloque = {(i, j): [] for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)}
-    for e in leer_edificios(descargar_osm(e0 - MARGEN, n0 - MARGEN, e1 + MARGEN, n1 + MARGEN)):
+    for e in leer_edificios(descargar_overture(e0 - MARGEN, n0 - MARGEN, e1 + MARGEN, n1 + MARGEN)):
         b = bloque_de(e.contorno.centroid.x, e.contorno.centroid.y)
         if b in por_bloque:
             por_bloque[b].append(e)
@@ -226,7 +227,7 @@ def main():
         print(f"{nombre}: {len(lista)} edificios, {len(m.triangulos)} triángulos, "
               f"origen de altura {dict(Counter(e.origen for e in lista))}")
         fichas += [{"id": e.id, "bloque": nombre, "alto": round(e.alto, 1), "origen": e.origen,
-                    "nombre": e.etiquetas.get("name", "")} for e in lista]
+                    "contorno": e.datos["fuente"], "nombre": e.datos["nombre"]} for e in lista]
     (SALIDA / "edificios.json").write_text(json.dumps(fichas, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

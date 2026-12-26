@@ -32,14 +32,17 @@ Calles y edificios deben apoyarse con `Terreno.altura`.
 | Dato | Fuente | Condiciones |
 |---|---|---|
 | Relieve | INEGI, MDE LiDAR de terreno, 5 m, vuelo de 2009, carta E14B27 | [Términos de libre uso](https://www.inegi.org.mx/inegi/terminos.html): citar a INEGI |
-| Contornos de edificios | OpenStreetMap, vía Overpass | [ODbL](https://www.openstreetmap.org/copyright): mostrar "© OpenStreetMap contributors" |
+| Contornos de edificios | [Overture Maps](https://overturemaps.org), versión 2026-12-16.0: OpenStreetMap, Microsoft y Google | ODbL: mostrar "© OpenStreetMap contributors, Overture Maps Foundation, Microsoft, Google" |
 
 - Datum ITRF92: se usa como WGS84; la diferencia no se nota a esta escala.
 - Alturas NAVD88, en metros sobre el nivel del mar.
 - Altura de edificio = modelo de superficie menos terreno, mediana del interior.
-  Lo construido después de 2009 usa etiquetas de OSM o 2 pisos estimados.
+  Lo construido después de 2009 usa los pisos de Overture o 2 pisos estimados.
+- Contornos de satélite demasiado altos para su tamaño se tratan como árbol
+  encima del techo y usan altura estimada.
 - Techos planos: el LiDAR de 5 m no alcanza para tejados, torres ni cúpulas.
-- En el km² del centro, OSM solo tiene 254 edificios útiles (13 % del suelo).
-  El 85 % de las celdas que el LiDAR ve a más de 2.5 m no tiene contorno; ahí
-  se mezclan árboles y edificios faltantes.
+- Km² del centro: 1,824 edificios que cubren 42 % del suelo; 1,559 con altura
+  medida. Los contornos de satélite pueden fallar: revisar al hacer cada zona.
+- La versión de Overture es fija (`VERSION` en `edificios.py`) para que ambos
+  generen lo mismo. Overture retira versiones viejas: habrá que actualizarla.
 - Solo cubre la carta E14B27. Fuera de ella el script avisa y se detiene.
