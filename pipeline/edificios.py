@@ -256,6 +256,29 @@ def reemplazados(carpeta=RAIZ / "godot" / "landmarks"):
     return ids
 
 
+def despejados(carpeta=RAIZ / "godot" / "landmarks"):
+    """Suelo UTM que ocupan los lugares icónicos además de sus edificios.
+
+    Sale de la constante opcional DESPEJA: polígonos en (x, fondo), los ejes de
+    `Obra.levantar`. Ahí no van coches, postes, faroles, bancas ni árboles.
+    """
+    numero = r"(-?\d+(?:\.\d+)?)"
+    zonas = []
+    for guion in sorted(carpeta.glob("*.gd")):
+        texto = guion.read_text(encoding="utf-8")
+        lista = re.search(r"^const DESPEJA\b[^=]*=\s*\[(.*?)^\]", texto, re.M | re.S)
+        if not lista:
+            continue
+        este, norte, giro = (float(re.search(rf"^const {n} := {numero}", texto, re.M)[1]) for n in ("ESTE", "NORTE", "ROTACION_Y"))
+        c, s = np.cos(giro), np.sin(giro)
+        for poligono in re.findall(r"\[([^\[\]]*)\]", lista[1]):
+            p = np.array(re.findall(rf"Vector2\({numero}, {numero}\)", poligono), float)
+            if len(p) != poligono.count("Vector2") or len(p) < 3:
+                raise ValueError(f"DESPEJA de {guion.name} solo admite polígonos de Vector2 con números")
+            zonas.append(shapely.make_valid(Polygon(p @ [[c, s], [-s, c]] + [este, norte])))
+    return shapely.union_all(zonas)
+
+
 def generar(i0, j0, i1, j1):
     """{(i, j): [Edificio]} con alturas; cada edificio va donde cae su centroide."""
     e0, n0 = esquina(i0, j0)

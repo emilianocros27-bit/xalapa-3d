@@ -12,7 +12,7 @@ from shapely.geometry.polygon import orient
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
 from contrato import H0  # noqa: E402
 from edificios import (ALTO_MINIMO, CIMIENTO, Edificio, asignar_alturas,  # noqa: E402
-                       leer_edificios, malla_edificios, quitar_falsos, quitar_repetidos, reemplazados)
+                       despejados, leer_edificios, malla_edificios, quitar_falsos, quitar_repetidos, reemplazados)
 from terreno import A_GEO, Terreno  # noqa: E402
 
 E, N = 718100.0, 2160600.0
@@ -126,6 +126,19 @@ class PruebaEdificios(unittest.TestCase):
             (Path(d) / "b.gd").write_text("const REEMPLAZA: Array[String] = []\nconst OTRO = [\"way/9\"]\n", encoding="utf-8")
             self.assertEqual(reemplazados(Path(d)), {"way/1", "relation/2"})
         self.assertIn("way/1065969984", reemplazados())
+
+    def test_despejados(self):
+        base = "const ESTE := 718100.5\nconst NORTE := 2160600.0\nconst ROTACION_Y := 1.5707963\n"
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "sin.gd").write_text(base, encoding="utf-8")
+            self.assertTrue(despejados(Path(d)).is_empty)
+            (Path(d) / "con.gd").write_text(base + "const DESPEJA: Array[Array] = [\n\t[Vector2(0, 0), Vector2(10, 0), Vector2(10.0, 4), Vector2(0, 4)],\n]\n", encoding="utf-8")
+            # Girado un cuarto: la fachada corre al norte y el fondo queda al oeste.
+            np.testing.assert_allclose(despejados(Path(d)).bounds, (718096.5, 2160600, 718100.5, 2160610), atol=1e-3)
+            (Path(d) / "mal.gd").write_text(base + "const DESPEJA: Array[Array] = [\n\t[Vector2(0, 0), Vector2(ANCHO, 0), Vector2(1, 4)],\n]\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                despejados(Path(d))
+        despejados()
 
     def test_repetidos(self):
         a, b, c = Edificio("way/1", cuadro(30)), Edificio("way/2", cuadro(28)), Edificio("way/3", cuadro(30, E + 25))
