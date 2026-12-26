@@ -18,6 +18,8 @@ const VISTAS_CIUDAD := [
 	["catedral", Vector3(-14.1, 1.65, 3.1), Vector3(-50.4, 12.0, -25.4)],
 	["calle", Vector3(-307.4, 1.65, 6.1), Vector3(-287.4, 2.25, 6.1)],
 	["concreto", Vector3(-416.3, 1.65, 437.9), Vector3(-431.0, 2.5, 423.2)],
+	["parque", Vector3(-150.0, 1.65, 60.0), Vector3(-190.0, 5.0, 110.0)],
+	["lago", Vector3(-262.0, 3.0, 392.0), Vector3(-200.0, 0.0, 425.0)],
 	["azoteas", Vector3(-200.0, 38.0, -5.0), Vector3(-60.0, 0.0, -20.0)],
 	["aerea", Vector3(-430.0, 190.0, 430.0), Vector3(0.0, 0.0, -60.0)],
 	["desde_el_sur", Vector3(-600.0, 420.0, 2200.0), Vector3(0.0, 0.0, -600.0)],
@@ -31,6 +33,7 @@ var sobre_suelo: Callable
 ## Nulo con el bloque inventado.
 var cargador: Node3D
 var camara: CharacterBody3D
+var naturaleza: Node3D
 
 
 func _ready() -> void:
@@ -95,6 +98,10 @@ func _esperar_ciudad() -> Dictionary:
 	while not lista[0] and Time.get_ticks_msec() - inicio < ESPERA_CARGA * 1000.0:
 		await get_tree().process_frame
 	var carga: Dictionary = cargador.progreso()
+	while naturaleza and naturaleza.progreso().faltan and Time.get_ticks_msec() - inicio < ESPERA_CARGA * 1000.0:
+		await get_tree().process_frame
+	if naturaleza:
+		carga.naturaleza = naturaleza.progreso()
 	carga.completa = lista[0]
 	carga.segundos = (Time.get_ticks_msec() - inicio) / 1000.0
 	return carga
