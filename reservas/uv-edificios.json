@@ -1,0 +1,13 @@
+{
+  "tarea": "uv-edificios",
+  "autor": "emiliano",
+  "rutas": [
+    "CONTRATO.md",
+    "pipeline/edificios.py",
+    "pipeline/exportar.py",
+    "pipeline/glb.py",
+    "pruebas/test_edificios.py",
+    "pruebas/test_exportar.py"
+  ],
+  "desde": "2026-12-26 05:21 UTC"
+}
