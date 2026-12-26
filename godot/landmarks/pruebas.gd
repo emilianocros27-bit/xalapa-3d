@@ -5,6 +5,15 @@ const Obra := preload("res://landmarks/comun.gd")
 const MAX_CERCA := 60000
 const MAX_LEJOS := 6000
 const Lugares := preload("res://landmarks/lugares.gd")
+const Camara := preload("res://visor/camara.gd")
+## Caminatas en los ejes de cada lugar: pies al salir, hacia dónde y [altura, z]
+## donde debe acabar: arriba de la escalera y sin atravesar el muro.
+const CAMINATAS := {
+	"catedral": [Vector3(0, -2.24, 14), Vector3(0, 0, -20), Vector2(0.0, 1.13)],
+	"palacio_municipal": [Vector3(25.1, -1.53, 6), Vector3(25.1, 0, -20), Vector2(0.0, -3.85)],
+	"iglesia_san_jose": [Vector3(8.7, -2.9, 24), Vector3(8.7, 0, -20), Vector2(0.0, 0.5)],
+	"tlaqna": [Vector3(10, -4.4, 22.4), Vector3(10, 0, -20), Vector2(0.0, -7.7)],
+}
 
 var _fallas := 0
 
@@ -13,6 +22,7 @@ func _initialize() -> void:
 	_piezas()
 	for nombre: String in Lugares.LUGARES:
 		_lugar(nombre, Lugares.LUGARES[nombre])
+	await _caminar()
 	print("Todo bien" if _fallas == 0 else "FALLAS: %d" % _fallas)
 	quit(mini(_fallas, 1))
 
@@ -69,3 +79,38 @@ func _lugar(nombre: String, guion: GDScript) -> void:
 	var nodo: Node3D = guion.crear()
 	_revisar(nombre + " crear", nodo.get_child_count() == 2 and not guion.REEMPLAZA.is_empty())
 	nodo.free()
+
+
+## Los lugares son sólidos y sus escaleras se suben a pie.
+func _caminar() -> void:
+	var lugares := Lugares.new()
+	root.add_child(lugares)
+	await process_frame
+	for nombre: String in CAMINATAS:
+		var datos: Array = CAMINATAS[nombre]
+		var lugar: Node3D = lugares.get_child(Lugares.LUGARES.keys().find(nombre))
+		var desde: Vector3 = datos[0]
+		var hacia: Vector3 = datos[1]
+		var meta: Vector2 = datos[2]
+		var suelo := StaticBody3D.new()
+		var forma := CollisionShape3D.new()
+		forma.shape = BoxShape3D.new()
+		forma.shape.size = Vector3(200, 1, 200)
+		suelo.add_child(forma)
+		suelo.position = lugar.transform * Vector3(0, desde.y - 0.5, 0)
+		root.add_child(suelo)
+		var persona := Camara.new()
+		persona.con_control = false
+		root.add_child(persona)
+		var ojos := Vector3.UP * (Camara.OJOS + 0.1)
+		persona.colocar(lugar.transform * desde + ojos, lugar.transform * Vector3(hacia.x, desde.y, hacia.z) + ojos)
+		persona.cambiar_modo(false)
+		for k in 3:
+			await physics_frame
+		for k in 60 * 25:
+			persona.mover(Vector3.FORWARD, false, 1.0 / 60.0)
+		var fin: Vector3 = lugar.transform.affine_inverse() * persona.position
+		_revisar(nombre + " a pie", absf(fin.y - meta.x) < 0.1 and absf(fin.z - meta.y) < 0.3, fin)
+		persona.free()
+		suelo.free()
+	lugares.free()
