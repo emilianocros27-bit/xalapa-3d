@@ -3,11 +3,21 @@ uniform sampler2D ruido : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D celdas : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float agua : hint_range(0.0, 1.0) = 0.5;
 
+// A esta distancia empieza y termina de quitarse el detalle; más allá queda el color.
+const float LEJOS_DESDE = 260.0;
+const float LEJOS_HASTA = 420.0;
+
 varying vec3 mundo;
 varying vec3 normal_mundo;
 
 // Va dentro de vertex(): Godot no deja asignar varyings en otra función.
 #define SITUAR mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; normal_mundo = mat3(MODEL_MATRIX) * NORMAL;
+
+// 1 cerca y 0 a lo lejos. Con 0 se saltan las texturas; en el borde pesa casi
+// nada, así que no se nota si una derivada cruza la rama.
+float cercania(vec3 vista) {
+	return 1.0 - smoothstep(LEJOS_DESDE, LEJOS_HASTA, length(vista));
+}
 
 float azar(vec2 p) {
 	p = fract(mod(p, 1024.0) * vec2(0.1234, 0.4562));
