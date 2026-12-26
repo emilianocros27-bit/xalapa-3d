@@ -1,0 +1,9 @@
+{
+  "tarea": "registrar-lugares",
+  "autor": "emiliano",
+  "rutas": [
+    "godot/landmarks/lugares.gd",
+    "godot/landmarks/prueba.gd"
+  ],
+  "desde": "2026-12-26 07:14 UTC"
+}
