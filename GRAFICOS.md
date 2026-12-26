@@ -27,7 +27,7 @@ El detalle se gasta donde se mira. Cada zona tiene un nivel:
 | Nivel | Dónde | Qué lleva | Presupuesto |
 |---|---|---|---|
 | A | Lugares icónicos | Modelo propio: molduras, balcones, torres | Hasta 60 mil triángulos de cerca (unos 150 m) y 6 mil de lejos |
-| B | Toda la ciudad, a menos de unos 170 m de la cámara | Ventanas, balcones, puertas y tinacos con relieve, como copias; tejados, aleros y pretiles | Hasta 300 triángulos por pieza |
+| B | Toda la ciudad, a menos de unos 170 m de la cámara | Ventanas, balcones, puertas y tinacos con relieve, como copias; tejados, aleros y pretiles | Hasta 500 triángulos por pieza |
 | C | De 170 a unos 420 m | Las mismas piezas en un solo cuadro con imagen | 2 triángulos por pieza |
 | D | A más de unos 420 m | Color y silueta, sin ruido ni relieve de textura | Mallas de `lejos/` |
 

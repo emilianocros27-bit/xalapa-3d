@@ -88,11 +88,14 @@ renglón de 8 `float32` little-endian por pieza:
 - (x, y, z): centro de la base de la pieza, sobre el muro y local al bloque.
 - `giro`: radianes alrededor de Y. Con giro 0, el frente mira a +Z.
 - `tipo`: 0 ventana, 1 ventana alta, 2 balcón, 3 puerta, 4 cortina metálica,
-  5 tinaco, 6 cornisa.
+  5 tinaco, 6 cornisa, 7 poste de luz, 8 cable, 9 farol, 10 banca,
+  11 barandal, 12 coche estacionado.
+- En cable, barandal y coche, `alto` es lo que sube el suelo a lo largo de
+  `ancho`. El cable y el barandal empiezan en (x, y, z); el coche va centrado.
 - El visor las dibuja como copias y pasa (azar, ancho, alto, tipo) en
   `INSTANCE_CUSTOM`.
 
-Son una aproximación: ninguna fuente dice dónde está cada ventana.
+Son una aproximación: ninguna fuente dice dónde está cada pieza.
 
 En `lejos/`, las casas de menos de 110 m² van en el nodo `edificios_chicos`, con
 el material `edificios`, para dejar de dibujarlas a varios kilómetros.
@@ -166,6 +169,7 @@ static func crear(materiales := {}) -> Node3D:
 - `materiales` sustituye por nombre. Si falta uno, se usa un color liso:
   `muro_crema`, `muro_verde`, `moldura_blanca`, `zocalo_rojo`, `cupula_roja`,
   `vidrio`, `madera`, `piedra`, `cantera`, `bronce`, `herreria`, `sombra`,
-  `toldo_verde`, `tela_roja`, `azotea`, `teja`, `cortina`, `tinaco`. Sin UV: mapeo por posición.
+  `toldo_verde`, `tela_roja`, `azotea`, `teja`, `cortina`, `tinaco`,
+`poste`, `cable`, `farol`, `llanta`, `pintura_coche`. Sin UV: mapeo por posición.
 
 GDScript guarda los `Vector3` en 32 bits: resta `E0` y `N0` antes de crear uno.
