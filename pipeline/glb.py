@@ -16,6 +16,8 @@ class Malla:
     triangulos: np.ndarray  # (m, 3), antihorarios vistos desde afuera
     color: tuple = (0.6, 0.6, 0.6)  # RGB lineal
     material: str = ""              # si falta, el nombre del nodo
+    uv: np.ndarray = None           # (n, 2), TEXCOORD_0
+    uv2: np.ndarray = None          # (n, 2), TEXCOORD_1
 
 
 def escribir_glb(ruta, mallas, fuente=""):
@@ -46,8 +48,11 @@ def escribir_glb(ruta, mallas, fuente=""):
                           UINT16 if corto else UINT32, INDICES)
             materiales.append({"name": m.material or nombre, "pbrMetallicRoughness": {
                 "baseColorFactor": [*m.color, 1.0], "metallicFactor": 0.0, "roughnessFactor": 1.0}})
-            partes.append({"attributes": {"POSITION": pos, "NORMAL": nor}, "indices": ind,
-                           "material": len(materiales) - 1})
+            atributos = {"POSITION": pos, "NORMAL": nor}
+            for canal, uv in enumerate((m.uv, m.uv2)):
+                if uv is not None:
+                    atributos[f"TEXCOORD_{canal}"] = agregar(np.asarray(uv, "<f4"), "VEC2", FLOAT, VERTICES)
+            partes.append({"attributes": atributos, "indices": ind, "material": len(materiales) - 1})
         nodos.append({"name": nombre, "mesh": len(objetos)})
         objetos.append({"name": nombre, "primitives": partes})
 
