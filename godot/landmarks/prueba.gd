@@ -69,6 +69,14 @@ const VISTAS := {
 		["letras", Vector3(-15, -1.5, 32), Vector3(-10, 1, 10)],
 		["aerea", Vector3(-75, 42, 65), Vector3(0, 2, -30)],
 	],
+	"casa_del_lago": [
+		["patio", Vector3(-2, 1.7, 13), Vector3(9, 4.2, -10)],
+		["lago", Vector3(2, 2.5, 48), Vector3(1, 4.5, 0)],
+		["entrada", Vector3(-36, 7.2, 5.5), Vector3(-25, 7.6, -3.5)],
+		["escalera", Vector3(-15, 1.7, 9), Vector3(-26, 5, -1)],
+		["foro", Vector3(3, 1.7, -2), Vector3(14, 5, -15)],
+		["aerea", Vector3(-45, 38, 50), Vector3(0, 4, -15)],
+	],
 	"iglesia_san_jose": [
 		["frente", Vector3(9, -1, 34), Vector3(8, 5, 0)],
 		["esquina", Vector3(32, -2, 30), Vector3(10, 6, -4)],
