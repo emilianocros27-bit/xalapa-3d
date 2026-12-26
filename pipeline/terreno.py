@@ -135,6 +135,27 @@ class Terreno:
         return h
 
 
+    def altura_malla(self, este, norte):
+        """Altura sobre los triángulos de `malla_bloque` con paso 5.
+
+        `altura` suaviza dentro de cada celda; esto da el plano exacto del
+        triángulo, para apoyar calles sin que el suelo las atraviese.
+        """
+        e0 = np.floor(np.asarray(este, float) / PASO) * PASO
+        n0 = np.floor(np.asarray(norte, float) / PASO) * PASO
+        u, v = (este - e0) / PASO, (norte - n0) / PASO
+        so, ne = self.altura(e0, n0), self.altura(e0 + PASO, n0 + PASO)
+        se, no = self.altura(e0 + PASO, n0), self.altura(e0, n0 + PASO)
+        return np.where(u >= v, so + (se - so) * u + (ne - se) * v, so + (no - so) * v + (ne - no) * u)
+
+    def normal(self, este, norte):
+        """Vector unitario hacia arriba, en ejes del contrato."""
+        dx = (self.altura(este + PASO, norte) - self.altura(este - PASO, norte)) / (2 * PASO)
+        dn = (self.altura(este, norte + PASO) - self.altura(este, norte - PASO)) / (2 * PASO)
+        n = np.stack([-dx, np.ones_like(dx), dn], axis=-1)
+        return n / np.linalg.norm(n, axis=-1, keepdims=True)
+
+
 def malla_bloque(terreno, i, j, paso=5):
     """Malla del bloque en coordenadas locales (ver CONTRATO.md)."""
     if LADO % paso:
@@ -145,10 +166,7 @@ def malla_bloque(terreno, i, j, paso=5):
     e, nte = este0 + x, norte0 + y
     h = terreno.altura(e, nte)
     # Normales desde el terreno, no desde la malla: así no se ve la unión.
-    dx = (terreno.altura(e + PASO, nte) - terreno.altura(e - PASO, nte)) / (2 * PASO)
-    dn = (terreno.altura(e, nte + PASO) - terreno.altura(e, nte - PASO)) / (2 * PASO)
-    normales = np.stack([-dx, np.ones_like(h), dn], axis=-1).reshape(-1, 3)
-    normales /= np.linalg.norm(normales, axis=1, keepdims=True)
+    normales = terreno.normal(e, nte).reshape(-1, 3)
     posiciones = np.stack([x, h - H0, -y], axis=-1).reshape(-1, 3)
     k = np.arange(n * n).reshape(n, n)
     so, se, no, ne = (q.ravel() for q in (k[:-1, :-1], k[:-1, 1:], k[1:, :-1], k[1:, 1:]))

@@ -7,28 +7,22 @@ edificio registra de dónde salió su altura.
 """
 import argparse
 import json
-import os
 import re
 from collections import Counter
 from dataclasses import dataclass, field
 from functools import partial
 
-import certifi
 import mapbox_earcut as earcut
 import numpy as np
 import shapely
-from pyproj import Transformer
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
 
-from contrato import EPSG, H0, bloque_de, esquina, nombre_bloque
+from contrato import H0, bloque_de, esquina, nombre_bloque
 from glb import Malla, escribir_glb
+from overture import descargar, geometria_utm
 from terreno import RAIZ, Terreno, leer_hoja
 
-DATOS = RAIZ / "datos" / "overture"
-# Versión fija para que las dos personas generen la misma ciudad. Overture retira
-# las versiones viejas: al cambiarla, avisar y revisar el resultado.
-VERSION = "2026-12-16.0"
 SALIDA = RAIZ / "salida" / "edificios"
 FUENTE = "© OpenStreetMap contributors, Overture Maps Foundation, Microsoft, Google (ODbL). Alturas: INEGI, MDE LiDAR 5 m"
 COLOR = (0.62, 0.55, 0.45)
@@ -41,9 +35,7 @@ AREA_MINIMA = 9.0
 ESBELTEZ = 1.5      # alto / raíz del área; más que esto suele ser un árbol encima
 OMITIR = {"roof"}   # techumbres sin muros
 
-A_GEO = Transformer.from_crs(EPSG, 4326, always_xy=True)
-A_UTM = Transformer.from_crs(4326, EPSG, always_xy=True)
-COLUMNAS = ["id", "geometry", "sources", "names", "class", "height", "num_floors", "is_underground"]
+COLUMNAS = ["sources", "names", "class", "height", "num_floors", "is_underground"]
 
 
 @dataclass
@@ -55,28 +47,6 @@ class Edificio:
     techo: float = 0.0
     alto: float = 0.0     # del suelo medio al techo
     origen: str = ""      # lidar, overture o estimado
-
-
-def descargar_overture(este0, norte0, este1, norte1):
-    """Filas de Overture que tocan la zona; la geometría va en WKB hexadecimal."""
-    lon, lat = A_GEO.transform([este0, este0, este1, este1], [norte0, norte1, norte0, norte1])
-    caja = tuple(round(v, 5) for v in (min(lon), min(lat), max(lon), max(lat)))
-    cache = DATOS / f"edificios_{VERSION}_{'_'.join(map(str, caja))}.json"
-    if not cache.exists():
-        from overturemaps.core import record_batch_reader
-        print(f"Descargando contornos de Overture {VERSION}...")
-        os.environ.setdefault("SSL_CERT_FILE", certifi.where())
-        lector = record_batch_reader("building", bbox=caja, release=VERSION)
-        if lector is None:
-            raise ValueError(f"Overture no devolvió edificios para {caja}")
-        filas = lector.read_all().select(COLUMNAS).to_pylist()
-        for f in filas:
-            f["geometry"] = f["geometry"].hex()
-        DATOS.mkdir(parents=True, exist_ok=True)
-        temporal = cache.with_suffix(".tmp")
-        temporal.write_text(json.dumps(filas, ensure_ascii=False, default=str), encoding="utf-8")
-        temporal.replace(cache)
-    return json.loads(cache.read_text(encoding="utf-8"))
 
 
 def _identidad(fila):
@@ -96,9 +66,7 @@ def leer_edificios(filas):
         ident, fuente = _identidad(f)
         datos = {"fuente": fuente, "nombre": (f.get("names") or {}).get("primary") or "",
                  "alto": f.get("height"), "pisos": f.get("num_floors")}
-        utm = shapely.transform(shapely.from_wkb(bytes.fromhex(f["geometry"])),
-                                lambda p: np.column_stack(A_UTM.transform(p[:, 0], p[:, 1])))
-        for parte in shapely.get_parts(shapely.make_valid(utm)):
+        for parte in shapely.get_parts(shapely.make_valid(geometria_utm(f))):
             if parte.geom_type == "Polygon" and parte.area >= AREA_MINIMA:
                 lista.append(Edificio(ident, orient(parte), datos))
     return quitar_repetidos(lista)
@@ -188,12 +156,33 @@ def malla_edificios(edificios, i, j):
     return Malla(np.vstack(posiciones), np.vstack(normales), np.vstack(triangulos), COLOR)
 
 
+def plazas(zona):
+    """Áreas peatonales (plazas, explanadas) que tocan la zona UTM."""
+    formas = [geometria_utm(f) for f in descargar("land_use", zona, ["subtype", "class", "names"])
+              if f.get("subtype") == "pedestrian"]
+    return [shapely.make_valid(g) for g in formas if g.geom_type in ("Polygon", "MultiPolygon")]
+
+
+def quitar_falsos(edificios, abiertas):
+    """El satélite confunde toldos y árboles de las plazas con edificios."""
+    abierto = shapely.union_all(abiertas)
+    return [e for e in edificios if e.datos.get("fuente") == "OpenStreetMap"
+            or e.contorno.intersection(abierto).area < 0.5 * e.contorno.area]
+
+
+def contornos(zona):
+    """Edificios que tocan la zona UTM, sin alturas."""
+    e0, n0, e1, n1 = zona
+    amplia = (e0 - MARGEN, n0 - MARGEN, e1 + MARGEN, n1 + MARGEN)
+    return quitar_falsos(leer_edificios(descargar("building", amplia, COLUMNAS)), plazas(amplia))
+
+
 def generar(i0, j0, i1, j1):
     """{(i, j): [Edificio]} con alturas; cada edificio va donde cae su centroide."""
     e0, n0 = esquina(i0, j0)
     e1, n1 = esquina(i1 + 1, j1 + 1)
     por_bloque = {(i, j): [] for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)}
-    for e in leer_edificios(descargar_overture(e0 - MARGEN, n0 - MARGEN, e1 + MARGEN, n1 + MARGEN)):
+    for e in contornos((e0, n0, e1, n1)):
         b = bloque_de(e.contorno.centroid.x, e.contorno.centroid.y)
         if b in por_bloque:
             por_bloque[b].append(e)
