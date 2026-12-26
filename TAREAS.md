@@ -32,8 +32,10 @@ Reglas entre roles:
 | 2 | `exportar-bloques`: toda la ciudad | `pipeline/exportar.py` | hecha |
 | 3 | `alturas-terrain3d` | `pipeline/alturas.py` | hecha |
 | 4 | `arboles-y-agua`: posiciones, altura y orillas | `pipeline/naturaleza.py` | hecha |
-| 5 | `techos-y-fachadas`: teja, pretiles, UV y nivel B del centro | `pipeline/edificios.py` | contrato v4 |
-| 6 | `aligerar-mallas`: menos triángulos y dibujos por vista | `pipeline/` | techos-y-fachadas |
+| 5 | `techos-y-fachadas`: teja, pretiles, UV y nivel B del centro | `pipeline/fachadas.py` | hecha |
+| 6 | `aligerar-mallas`: menos triángulos y dibujos por vista | `pipeline/` | medida: quitar todo el terreno lejano ahorra 1.5 de 24 ms; no compensa |
+| 7 | `mobiliario`: postes, cables, coches, bancas y barandales | `pipeline/mobiliario.py` | hecha |
+| 8 | `puentes`: tableros, pretiles y columnas | `pipeline/puentes.py` | hecha |
 
 ## Línea de Félix: el motor y la imagen
 
@@ -55,4 +57,13 @@ con la ciudad completa.
 ## Lugares icónicos
 
 Un archivo cada uno en `godot/landmarks/`, después de `carga-bloques`.
-Emiliano: `catedral` y `palacio-gobierno`, hechas. Félix: `parque-juarez`, `los-lagos`.
+
+| Orden | Emiliano | Félix |
+|---|---|---|
+| Hechos | `catedral`, `palacio-gobierno`, `los-lagos` | |
+| 1 | `palacio-municipal` | `parque-juarez` |
+| 2 | `iglesia-san-jose` | `museo-antropologia` |
+| 3 | `estadio-xalapeno` | `teatro-del-estado` |
+| 4 | `tlaqna` | |
+
+Quien acabe antes toma el siguiente del otro, con aviso.
