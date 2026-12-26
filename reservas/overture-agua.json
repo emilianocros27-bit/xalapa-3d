@@ -1,9 +1,0 @@
-{
-  "tarea": "overture-agua",
-  "autor": "emiliano",
-  "rutas": [
-    "pipeline/overture.py",
-    "pruebas/test_overture.py"
-  ],
-  "desde": "2026-12-26 05:28 UTC"
-}
