@@ -1,7 +1,7 @@
 # Contrato técnico
 
 Lo que ambos lados deben respetar para que las piezas encajen.
-Versión: 2. Cambia solo por pull request aprobado por las dos personas.
+Versión: 3. Cambia solo por pull request aprobado por las dos personas.
 
 ## Coordenadas
 
@@ -43,9 +43,28 @@ nombre = "b_{i}_{j}"      ejemplo: b_0_0, b_-1_2
 - En desarrollo, el visor carga los `.glb` con `GLTFDocument` desde
   `salida/bloques/`, sin copiarlos al proyecto.
 
+### Versión lejana
+
+`salida/lejos/b_{i}_{j}.glb` tiene los mismos nodos y la misma posición, con
+relieve cada 25 m, edificios simplificados y calles de un solo material
+(`calle_lejana`). Sirve para ver la ciudad a distancia. La orilla del terreno
+baja como falda para tapar rendijas. No mostrar ambas versiones a la vez.
+
+### Materiales
+
+Cada malla trae un material con nombre; en Godot se sustituye por su shader:
+
+- `terreno` y `edificios`: uno con el nombre del nodo.
+- `calles`: `asfalto`, `concreto`, `adoquin`, `escalones`, `andador`,
+  `banqueta`, `guarnicion`, `pintura_blanca`, `pintura_amarilla`.
+
+Todavía no hay UV: usar mapeo por posición (triplanar).
+
 ## Índice
 
-`salida/bloques/indice.json`, generado por el pipeline y leído por el visor:
+`salida/bloques/indice.json`, generado por el pipeline y leído por el visor.
+`salida/lejos/indice.json` tiene el mismo formato. Un bloque que no aparece ahí
+no existe:
 
 ```json
 {
