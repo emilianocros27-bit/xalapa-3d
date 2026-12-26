@@ -31,6 +31,14 @@ const VISTAS := {
 		["monumento", Vector3(39, 7.3, -52), Vector3(47, 7.3, -59)],
 		["aerea", Vector3(75, 45, 75), Vector3(15, 0, -15)],
 	],
+	"pinacoteca_diego_rivera": [
+		["entrada", Vector3(5.6, 1.6, 8.5), Vector3(5.1, 3.1, -1.5)],
+		["letrero", Vector3(5.9, 1.7, 1.8), Vector3(7.0, 2.8, -2.6)],
+		["sala", Vector3(1.9, 1.7, -5.0), Vector3(5.4, 2.4, -14.0)],
+		["mezzanine", Vector3(7.6, 4.6, -17.5), Vector3(4.0, 2.2, -8.0)],
+		["calle", Vector3(-4, 3.2, 17), Vector3(5.5, 3.2, -2)],
+		["aerea", Vector3(-20, 15, 17), Vector3(4, 2.5, -7)],
+	],
 	"museo_antropologia": [
 		["plaza", Vector3(8, 1.7, 44), Vector3(8, 3, 0)],
 		["entrada", Vector3(-9, 1.7, 11), Vector3(12, 3.2, 0)],

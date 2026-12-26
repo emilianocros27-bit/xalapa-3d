@@ -41,6 +41,8 @@ const TERRAZA := 6.0
 ## En (x, norte), como pide `levantar`.
 const MIRADOR: Array[Vector2] = [Vector2(-0.1, -53.6), Vector2(-2.9, 0.6), Vector2(-44.8, -0.5),
 	Vector2(-44.1, -10.6), Vector2(-23.9, -10.0), Vector2(-22.0, -54.6)]
+## Parte maciza. El ala poniente va hueca: ahí está `pinacoteca_diego_rivera.gd`.
+const MACIZO: Array[Vector2] = [Vector2(-0.1, -53.6), Vector2(-2.9, 0.6), Vector2(-24.2, 0.04), Vector2(-23.9, -10.0), Vector2(-22.0, -54.6)]
 const BAJO_MIRADOR: Array[Vector2] = [Vector2(-21.5, -66.4), Vector2(-10.1, -65.7), Vector2(-10.3, -60.0),
 	Vector2(-4.9, -59.8), Vector2(-5.1, -53.9), Vector2(-21.8, -54.6)]
 
@@ -97,10 +99,8 @@ static func crear(materiales := {}) -> Node3D:
 		parte.mesh = construir(detalle).malla(materiales)
 		if detalle:
 			parte.visibility_range_end = CERCA
-			parte.visibility_range_end_margin = 10.0
 		else:
 			parte.visibility_range_begin = CERCA
-			parte.visibility_range_begin_margin = 10.0
 		raiz.add_child(parte)
 	return raiz
 
@@ -160,7 +160,8 @@ static func _balaustrada(o: Obra, puntos: Array, detalle: bool, copas := false) 
 static func _mirador(o: Obra, detalle: bool) -> void:
 	o.lugar = Transform3D.IDENTITY
 	o.levantar(CREMA, PackedVector2Array(BAJO_MIRADOR), -10.0, 1.2)
-	o.levantar(CREMA, PackedVector2Array(MIRADOR), -10.0, TERRAZA - 0.35)
+	o.levantar(CREMA, PackedVector2Array(MACIZO), -10.0, TERRAZA - 0.7)
+	o.levantar(CREMA, PackedVector2Array(MIRADOR), TERRAZA - 0.7, TERRAZA - 0.35)
 	o.levantar("moldura_blanca", Geometry2D.offset_polygon(PackedVector2Array(MIRADOR), 0.25)[0], TERRAZA - 0.35, TERRAZA - 0.1)
 	o.levantar(PISO, PackedVector2Array(MIRADOR), TERRAZA - 0.1, TERRAZA)
 	# La orilla norte se abre donde llega el camino del parque.
