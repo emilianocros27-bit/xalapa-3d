@@ -4,7 +4,8 @@
 Por cada bloque escribe dos versiones con los mismos nodos:
 
     salida/bloques/b_i_j.glb   detalle completo, con b_i_j.piezas.f32 para las
-                               ventanas, balcones y demás piezas repetidas
+                               ventanas, balcones, postes, coches y demás
+                               piezas repetidas
     salida/lejos/b_i_j.glb     ligera, para verla a distancia
 
 Trabaja por grupos de 4 x 4 bloques en paralelo y se puede interrumpir: al
@@ -24,6 +25,7 @@ import shapely
 import calles
 import edificios
 import fachadas
+import mobiliario
 from contrato import H0, LADO, esquina, nombre_bloque
 from glb import Malla, escribir_glb
 from overture import descargar, geometria_utm, preparar
@@ -94,6 +96,7 @@ def hacer_grupo(i0, j0, i1, j1, pedidos):
     por_bloque = edificios.generar(i0, j0, i1, j1)
     vecinos = [e for lista in por_bloque.values() for e in lista]
     capas = calles.capas_de_zona(zona)
+    muebles = mobiliario.generar(zona)
     cifras = []
     for i, j in pedidos:
         ex, ny = esquina(i, j)
@@ -102,6 +105,7 @@ def hacer_grupo(i0, j0, i1, j1, pedidos):
         lista = por_bloque[(i, j)]
         nodos = {"terreno": malla_bloque(terreno, i, j)}
         piezas = fachadas.piezas(lista, i, j, vecinos) if lista else np.empty((0, 8), "<f4")
+        piezas = np.vstack([piezas, mobiliario.del_bloque(muebles, i, j)]).astype("<f4")
         vias = calles.mallas_bloque(terreno, locales, i, j)
         if vias:
             nodos["calles"] = vias
@@ -187,8 +191,8 @@ def main():
     limites = tuple(a.zona or CIUDAD)
     # Hasta el borde de los grupos, para que ningún proceso descargue por su cuenta.
     zona = zona_de(*(v // GRUPO * GRUPO for v in limites[:2]), *(v // GRUPO * GRUPO + GRUPO - 1 for v in limites[2:]))
-    amplia = (zona[0] - 150, zona[1] - 150, zona[2] + 150, zona[3] + 150)
-    for tipo in ("building", "segment", "land_use"):
+    amplia = (zona[0] - 500, zona[1] - 500, zona[2] + 500, zona[3] + 500)
+    for tipo in ("building", "segment", "land_use", "water"):
         preparar(tipo, amplia)
     if a.zona:
         elegidos = [(i, j) for i in range(limites[0], limites[2] + 1) for j in range(limites[1], limites[3] + 1)]

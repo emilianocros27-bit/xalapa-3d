@@ -205,11 +205,32 @@ def malla_edificios(edificios, i, j, hastiales=(), pretiles=()):
                  uv=np.vstack(uvs), uv2=np.vstack(uvs2))
 
 
+PARQUE_MAXIMO = 250.0   # metros por lado; más grande, no se alcanza a ver completo
+JARDIN_MINIMO = 0.25    # con menos, faltan jardines por dibujar
+
+
 def plazas(zona):
-    """Áreas peatonales (plazas, explanadas) que tocan la zona UTM."""
-    formas = [geometria_utm(f) for f in descargar("land_use", zona)
-              if f.get("subtype") == "pedestrian"]
-    return [shapely.make_valid(g) for g in formas if g.geom_type in ("Polygon", "MultiPolygon")]
+    """Áreas peatonales (plazas, explanadas) que tocan la zona UTM.
+
+    También los parques que traen dibujados sus jardines: el resto es piso.
+    """
+    e0, n0, e1, n1 = zona
+    amplia = (e0 - PARQUE_MAXIMO, n0 - PARQUE_MAXIMO, e1 + PARQUE_MAXIMO, n1 + PARQUE_MAXIMO)
+    formas = {"pedestrian": [], "park": [], "grass": []}
+    for f in descargar("land_use", amplia):
+        clase = "pedestrian" if f.get("subtype") == "pedestrian" else f.get("class")
+        g = geometria_utm(f)
+        if clase in formas and g.geom_type in ("Polygon", "MultiPolygon"):
+            formas[clase].append(shapely.make_valid(g))
+    salida = formas["pedestrian"]
+    if formas["grass"]:
+        jardines = shapely.union_all(formas["grass"])
+        for p in formas["park"]:
+            x0, y0, x1, y1 = p.bounds
+            if max(x1 - x0, y1 - y0) < PARQUE_MAXIMO and p.intersection(jardines).area >= JARDIN_MINIMO * p.area:
+                salida.append(p.difference(jardines))
+    cuadro = shapely.box(*zona)
+    return [g for g in salida if g.intersects(cuadro)]
 
 
 def quitar_falsos(edificios, abiertas):

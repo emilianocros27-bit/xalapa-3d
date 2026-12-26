@@ -23,6 +23,7 @@ from terreno import PASO, RAIZ, Terreno
 SALIDA = RAIZ / "salida" / "calles"
 MARGEN = 40        # calles de fuera que asoman al bloque
 BANQUETA = 1.6     # metros de ancho
+LEJOS_DE_CALLE = 2.5   # una banqueta a más que esto de la calle es un andador
 
 # clase: (ancho en un sentido, ancho en doble sentido, material, lleva banqueta)
 VIAS = {
@@ -98,7 +99,7 @@ def _rayas(linea, largo, hueco, ancho):
 
 def trazar(vias, explanadas, edificios):
     """{material: polígono UTM} sin traslapes entre materiales de suelo."""
-    piezas, aceras, pintura = defaultdict(list), [], defaultdict(list)
+    piezas, aceras, sueltas, pintura = defaultdict(list), [], [], defaultdict(list)
     nudos, centrales, cruces = defaultdict(set), [], []
     for f in vias:
         clase, sub = f.get("class"), f.get("subclass")
@@ -109,7 +110,8 @@ def trazar(vias, explanadas, edificios):
                 cruces.append(linea)
                 continue
             if sub == "sidewalk":
-                continue  # las banquetas salen del borde de la calle
+                sueltas.append(linea)  # las banquetas salen del borde de la calle
+                continue
             solo = un_sentido(f)
             ancho = VIAS[clase][0 if solo else 1]
             if sub in ("alley", "driveway", "parking_aisle"):
@@ -124,6 +126,11 @@ def trazar(vias, explanadas, edificios):
             if clase in CON_RAYA:
                 centrales.append((linea, "pintura_blanca" if solo else "pintura_amarilla"))
     piezas["adoquin"] += explanadas
+    if sueltas:
+        # En los parques, OpenStreetMap marca andadores como banquetas.
+        junto = shapely.union_all(aceras).buffer(LEJOS_DE_CALLE) if aceras else VACIO
+        piezas["andador"] += [p.buffer(1.1, quad_segs=4) for l in sueltas
+                              for p in shapely.get_parts(shapely.difference(l, junto)) if p.length > 6]
 
     obstaculos = shapely.union_all(edificios) if edificios else VACIO
     capas, ocupado = {}, obstaculos
