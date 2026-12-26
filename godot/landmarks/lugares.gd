@@ -13,6 +13,7 @@ const LUGARES := {
 	"palacio_municipal": preload("res://landmarks/palacio_municipal.gd"),
 	"estadio_xalapeno": preload("res://landmarks/estadio_xalapeno.gd"),
 	"iglesia_san_jose": preload("res://landmarks/iglesia_san_jose.gd"),
+	"iglesia_el_calvario": preload("res://landmarks/iglesia_el_calvario.gd"),
 	"parque_juarez": preload("res://landmarks/parque_juarez.gd"),
 	"museo_antropologia": preload("res://landmarks/museo_antropologia.gd"),
 	"teatro_del_estado": preload("res://landmarks/teatro_del_estado.gd"),
