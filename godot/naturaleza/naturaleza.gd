@@ -20,6 +20,9 @@ const FLOTANTES := 16  # 12 de posición y 4 propios, como los pide MultiMesh
 const RADIO := 130.0
 ## Metros que avanza la cámara antes de volver a repartir.
 const PASO := 12.0
+## Los troncos solo estorban el paso a esta distancia; de sobra para PASO.
+const CHOQUE := 40.0
+const ALTO_CHOQUE := 3.0
 ## Más allá solo se dibuja la mitad de los árboles de cada bloque, y luego nada.
 const MITAD := 1500.0
 const ALCANCE := 3500.0
@@ -37,6 +40,8 @@ var _material_cartel: ShaderMaterial
 var _materiales_agua := {}
 var _malla_cartel: ArrayMesh
 var _centro := Vector2(INF, INF)
+var _troncos: StaticBody3D
+var _formas := {}  # radio en centímetros -> CylinderShape3D
 
 
 func _ready() -> void:
@@ -51,6 +56,9 @@ func _ready() -> void:
 		_pendientes.append(clave)
 		_con_agua[clave] = b.agua
 	_crear_materiales()
+	_troncos = StaticBody3D.new()
+	_troncos.name = "Troncos"
+	add_child(_troncos)
 	set_process(true)
 
 
@@ -62,7 +70,8 @@ func progreso() -> Dictionary:
 	var cerca := 0
 	for m in _cerca:
 		cerca += m.instance_count
-	return {"arboles": total, "con_detalle": cerca, "faltan": _pendientes.size()}
+	var estorban := PhysicsServer3D.body_get_shape_count(_troncos.get_rid()) if _troncos else 0
+	return {"arboles": total, "con_detalle": cerca, "estorban": estorban, "faltan": _pendientes.size()}
 
 
 func _process(_delta: float) -> void:
@@ -129,16 +138,34 @@ static func _copias(malla: Mesh) -> MultiMesh:
 	return m
 
 
+## Radio de copa con que se dibuja cada especie.
+static func _copa(tipo: int, alto: float, copa: float) -> float:
+	if tipo == Arboles.PALMA:
+		return clampf(copa, 2.2, 3.4)
+	if tipo == Arboles.ARAUCARIA:
+		return minf(copa, alto * 0.26)
+	return copa
+
+
+## Cilindro del grueso del tronco dibujado, con el pie en `pie`.
+func _estorbar(pie: Vector3, alto: float, copa: float) -> void:
+	var cm := maxi(roundi(copa * Arboles.GRUESO * 100.0), 5)
+	if not _formas.has(cm):
+		var forma := CylinderShape3D.new()
+		forma.radius = cm / 100.0
+		forma.height = ALTO_CHOQUE
+		_formas[cm] = forma
+	# En árboles bajos baja el cilindro: arriba solo hay hojas.
+	var centro := pie + Vector3.UP * (minf(alto * 0.7, ALTO_CHOQUE) - ALTO_CHOQUE / 2.0)
+	PhysicsServer3D.body_add_shape(_troncos.get_rid(), _formas[cm].get_rid(), Transform3D(Basis.IDENTITY, centro))
+
+
 ## Copia un árbol a la memoria de un MultiMesh: matriz por filas y datos propios.
 static func _escribir(a: PackedFloat32Array, i: int, d: PackedFloat32Array, j: int, origen: Vector3, girar: bool) -> void:
 	var alto := d[j + 3]
-	var copa := d[j + 4]
 	var azar := d[j + 5]
 	var tipo := Arboles.especie(azar, alto)
-	if tipo == Arboles.PALMA:
-		copa = clampf(copa, 2.2, 3.4)
-	elif tipo == Arboles.ARAUCARIA:
-		copa = minf(copa, alto * 0.26)
+	var copa := _copa(tipo, alto, d[j + 4])
 	var giro := fposmod(azar * 193.0, 1.0) * TAU if girar else 0.0
 	var c := cos(giro) * copa
 	var s := sin(giro) * copa
@@ -159,6 +186,7 @@ static func _escribir(a: PackedFloat32Array, i: int, d: PackedFloat32Array, j: i
 ## Pasa a detalle los árboles del círculo y apaga ahí sus carteles.
 func _repartir(aqui: Vector2) -> void:
 	_centro = aqui
+	PhysicsServer3D.body_clear_shapes(_troncos.get_rid())
 	var listas: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
 	for b: Vector2i in _datos:
 		var lejos := _distancia(b, aqui)
@@ -170,12 +198,16 @@ func _repartir(aqui: Vector2) -> void:
 		var d: PackedFloat32Array = _datos[b]
 		var junto := aqui - Vector2(origen.x, origen.z)
 		for j in range(0, d.size(), POR_ARBOL):
-			if junto.distance_squared_to(Vector2(d[j], d[j + 2])) < RADIO * RADIO:
-				var lista := listas[Arboles.especie(d[j + 5], d[j + 3])]
+			var lejos2 := junto.distance_squared_to(Vector2(d[j], d[j + 2]))
+			if lejos2 < RADIO * RADIO:
+				var tipo := Arboles.especie(d[j + 5], d[j + 3])
+				var lista := listas[tipo]
 				var i := lista.size()
 				lista.resize(i + FLOTANTES)
 				_escribir(lista, i, d, j, origen, true)
-				listas[Arboles.especie(d[j + 5], d[j + 3])] = lista
+				listas[tipo] = lista
+				if lejos2 < CHOQUE * CHOQUE:
+					_estorbar(origen + Vector3(d[j], d[j + 1], d[j + 2]), d[j + 3], _copa(tipo, d[j + 3], d[j + 4]))
 	for k in listas.size():
 		_cerca[k].instance_count = listas[k].size() / FLOTANTES
 		if listas[k]:

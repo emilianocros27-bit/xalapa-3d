@@ -93,6 +93,17 @@ class Mobiliario(unittest.TestCase):
         largos = [np.linalg.norm(b - a) for a, b in tramos]
         self.assertLessEqual(max(largos), m.TRAMO_BARANDAL * 1.02)
 
+    def test_barandal_deja_pasar(self):
+        lago = box(0, 0, 100, 60)
+        libre = m.Lugar(NADA, NADA, lago)
+        cruza, sigue = LineString([(50, -20), (50, 5)]), LineString([(0, -1.2), (100, -0.8)])
+        antes, con_paso = m.barandales([lago], libre), m.barandales([lago], libre, [(cruza, 3.0), (sigue, 3.0)])
+        self.assertTrue(any(shapely.LineString(t).intersects(cruza) for t in antes))
+        self.assertGreaterEqual(min(cruza.distance(shapely.LineString(t)) for t in con_paso), 1.75)
+        # Solo se abre el cruce; junto al andador que sigue la orilla queda completo.
+        largo = lambda tramos: sum(np.linalg.norm(b - a) for a, b in tramos)
+        self.assertAlmostEqual(largo(antes) - largo(con_paso), 3.6, delta=0.1)
+
     def test_del_bloque(self):
         todas = np.array([[E0 + 10, N0 + 20, H0 + 3, 0.5, 1, 1, m.POSTE, 0.2], [E0 + 510, N0 + 20, H0, 0, 1, 1, m.FAROL, 0]])
         r = m.del_bloque(todas, 0, 0)

@@ -128,7 +128,7 @@ class PruebaEdificios(unittest.TestCase):
         self.assertIn("way/1065969984", reemplazados())
 
     def test_despejados(self):
-        base = "const ESTE := 718100.5\nconst NORTE := 2160600.0\nconst ROTACION_Y := 1.5707963\n"
+        base = "const ESTE := 718100.5\nconst NORTE := 2160600.0\nconst ALTURA := 1400.0\nconst ROTACION_Y := 1.5707963\n"
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "sin.gd").write_text(base, encoding="utf-8")
             self.assertTrue(despejados(Path(d)).is_empty)

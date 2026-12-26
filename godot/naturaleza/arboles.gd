@@ -7,6 +7,8 @@ enum {FRONDOSO, JACARANDA, ARAUCARIA, PALMA}
 const LADO_HOJAS := 256
 ## El tronco baja un poco del suelo, para no flotar en las laderas.
 const RAIZ := Vector3(0, -0.05, 0)
+## Radio del tronco a la altura de una persona, por cada metro de copa.
+const GRUESO := 0.075
 
 static var _hechas := []
 

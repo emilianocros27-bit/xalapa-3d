@@ -104,25 +104,11 @@ static func _entrada(o: Obra, detalle: bool) -> void:
 		o.caja("herreria", Vector3(x - 0.03, 0.1, -3.22), Vector3(x + 0.03, 2.5, -3.14))
 	for x: float in [2.4, 4.8, 7.2, 9.6]:
 		o.caja(MURO, Vector3(x - 0.12, 0.1, -0.75), Vector3(x + 0.12, 1.3, -0.5))
-	_letrero(o, "MUSEO DE ANTROPOLOGÍA DE XALAPA", Vector3(22.5, 1.75, -0.24), 0.42)
-	_letrero(o, "UNIVERSIDAD VERACRUZANA", Vector3(22.5, 1.15, -0.24), 0.42)
+	o.letrero("bronce", "MUSEO DE ANTROPOLOGÍA DE XALAPA", Vector3(22.5, 1.75, -0.24), 0.42)
+	o.letrero("bronce", "UNIVERSIDAD VERACRUZANA", Vector3(22.5, 1.15, -0.24), 0.42)
 
 
 ## Letras de bulto, centradas en `centro`.
-static func _letrero(o: Obra, texto: String, centro: Vector3, alto: float) -> void:
-	var letras := TextMesh.new()
-	letras.text = texto
-	letras.font_size = 32
-	letras.pixel_size = alto / 23.0
-	letras.depth = 0.05
-	letras.curve_step = 3.0
-	var a := letras.get_mesh_arrays()
-	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-	var i: PackedInt32Array = a[Mesh.ARRAY_INDEX]
-	for k in range(0, i.size(), 3):
-		o.tri("bronce", centro + v[i[k]], centro + v[i[k + 2]], centro + v[i[k + 1]])
-
-
 ## Cada sala es un cuerpo de concreto; hacia el jardín tiene ventanales entre muros.
 static func _salas(o: Obra, detalle: bool) -> void:
 	for s: Vector3 in SALAS:
