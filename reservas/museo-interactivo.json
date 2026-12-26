@@ -1,0 +1,9 @@
+{
+  "tarea": "museo-interactivo",
+  "autor": "emiliano",
+  "rutas": [
+    "godot/landmarks/museo_interactivo.gd",
+    "godot/landmarks/museo_interactivo.gd.uid"
+  ],
+  "desde": "2026-12-26 20:58 UTC"
+}
