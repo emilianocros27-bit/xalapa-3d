@@ -1,0 +1,15 @@
+{
+  "tarea": "unir-lugares",
+  "autor": "emiliano",
+  "rutas": [
+    "godot/landmarks/comun.gd",
+    "godot/landmarks/lugares.gd",
+    "godot/landmarks/prueba.gd",
+    "pipeline/edificios.py",
+    "pipeline/lugares.py",
+    "pipeline/terreno.py",
+    "pruebas/test_edificios.py",
+    "pruebas/test_terreno.py"
+  ],
+  "desde": "2026-12-26 07:28 UTC"
+}
