@@ -14,6 +14,10 @@ const ALTURA := 1384.5
 const ROTACION_Y := 0.0
 # Las otras dos huellas son detecciones falsas sobre el atrio y su estacionamiento.
 const REEMPLAZA: Array[String] = ["way/426574584", "ee3c750f-a52f-42da-93b3-ee62948cde4c", "5d286fee-f750-4d3a-8413-2ce0403b0428"]
+## Atrio, en (x, fondo): el pipeline no pone nada ahí.
+const DESPEJA: Array[Array] = [
+	[Vector2(-13.5, -17.5), Vector2(22.6, -17.5), Vector2(22.6, 0.0), Vector2(-13.5, 0.0)],
+]
 
 const CERCA := 170.0
 const CIMIENTO := -7.0
