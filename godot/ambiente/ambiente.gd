@@ -7,12 +7,40 @@ const COLOR_SOL := Color(1.0, 0.79, 0.58)
 
 const CIELO := preload("res://ambiente/cielo.gdshader")
 const NEBLINA := preload("res://ambiente/neblina.gdshader")
+## Lado mayor de la textura de relieve; la neblina no necesita más detalle.
+const LADO_RELIEVE := 512
+## En pantallas de más líneas que estas, la escena se dibuja más chica y se amplía.
+const LINEAS_COMPLETAS := 1200
+const ESCALA_GRANDE := 0.77
+
+## Material de los bancos de neblina.
+var neblina: ShaderMaterial
 
 
 func _ready() -> void:
 	_crear_sol()
 	_crear_entorno()
 	_crear_neblina()
+	_ajustar_escala()
+	get_viewport().size_changed.connect(_ajustar_escala)
+
+
+static func escala_3d(lineas: int) -> float:
+	return ESCALA_GRANDE if lineas > LINEAS_COMPLETAS else 1.0
+
+
+func _ajustar_escala() -> void:
+	var vista := get_viewport()
+	var escala := escala_3d(vista.size.y)
+	if escala == vista.scaling_3d_scale:
+		return
+	vista.scaling_3d_scale = escala
+	if escala == 1.0:
+		vista.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	elif OS.get_name() == "macOS":
+		vista.scaling_3d_mode = Viewport.SCALING_3D_MODE_METALFX_SPATIAL
+	else:
+		vista.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
 
 
 func _crear_sol() -> void:
@@ -34,7 +62,10 @@ func _crear_sol() -> void:
 	sol.directional_shadow_split_1 = 0.06
 	sol.directional_shadow_split_2 = 0.18
 	sol.directional_shadow_split_3 = 0.45
-	sol.directional_shadow_blend_splits = true
+	# Mezclar los cortes cuesta casi 3 ms en una M2 y apenas se nota.
+	sol.directional_shadow_blend_splits = false
+	# Con el valor normal (20 m) los edificios altos pierden su sombra de cerca.
+	sol.directional_shadow_pancake_size = 200.0
 	add_child(sol)
 
 
@@ -78,7 +109,7 @@ func _crear_entorno() -> void:
 	e.volumetric_fog_sky_affect = 0.25
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.60, 0.62, 0.65)
-	e.fog_density = 0.0011
+	e.fog_density = 0.00032  # a 3 km todavía se ve un tercio del color
 	e.fog_aerial_perspective = 0.6
 	e.fog_sky_affect = 0.0
 	e.fog_sun_scatter = 0.0
@@ -98,10 +129,42 @@ func _crear_neblina() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = NEBLINA
 	material.set_shader_parameter("ruido", textura)
+	neblina = material
 	var volumen := FogVolume.new()
 	volumen.shape = RenderingServer.FOG_VOLUME_SHAPE_WORLD
 	volumen.material = material
 	add_child(volumen)
+
+
+## Asienta la neblina sobre las alturas de `salida/terreno/`, según CONTRATO.md.
+## Devuelve falso si no existen; entonces se queda el plano inclinado.
+func seguir_relieve(carpeta: String) -> bool:
+	var ruta := carpeta.path_join("alturas.json")
+	var archivo := FileAccess.open(carpeta.path_join("alturas.f32"), FileAccess.READ)
+	if not archivo or not FileAccess.file_exists(ruta):
+		return false
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(ruta))
+	if not d is Dictionary or archivo.get_length() != int(d.ancho) * int(d.alto) * 4:
+		push_error("alturas.json no corresponde con alturas.f32 en %s" % carpeta)
+		return false
+	var ancho := int(d.ancho)
+	var salto := ceili(maxf(ancho, d.alto) / LADO_RELIEVE)
+	var columnas := ceili(float(ancho) / salto)
+	var filas := ceili(float(d.alto) / salto)
+	var valores := PackedFloat32Array()
+	valores.resize(columnas * filas)
+	for f in filas:
+		archivo.seek(4 * f * salto * ancho)
+		var fila := archivo.get_buffer(4 * ancho).to_float32_array()
+		for c in columnas:
+			valores[f * columnas + c] = fila[c * salto]
+	var imagen := Image.create_from_data(columnas, filas, false, Image.FORMAT_RF, valores.to_byte_array())
+	imagen.convert(Image.FORMAT_RH)
+	var paso: float = d.paso * salto
+	neblina.set_shader_parameter("relieve", ImageTexture.create_from_image(imagen))
+	# Las muestras están en el centro de cada pixel.
+	neblina.set_shader_parameter("zona", Vector4(d.x0 - paso / 2.0, d.z0 - paso / 2.0, columnas * paso, filas * paso))
+	return true
 
 
 func _ruido_2d() -> ImageTexture:

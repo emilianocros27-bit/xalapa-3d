@@ -26,7 +26,7 @@ func _ready() -> void:
 	add_child(_camara)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	_bajar_neblina(ambiente)
+	ambiente.seguir_relieve(ProjectSettings.globalize_path("res://").path_join("../salida/terreno"))
 	_elegir_vistas()
 	if _vistas.is_empty():
 		get_tree().quit(1)
@@ -64,20 +64,6 @@ func _suelo(x: float, z: float) -> float:
 	var golpe := get_world_3d().direct_space_state.intersect_ray(
 			PhysicsRayQueryParameters3D.create(Vector3(x, 600, z), Vector3(x, -600, z)))
 	return golpe.position.y if golpe else NAN
-
-
-## La neblina se asienta sobre un plano; aquí se ajusta al relieve cargado.
-func _bajar_neblina(ambiente: Node3D) -> void:
-	var y := {}
-	for lado: Vector2 in [Vector2(-400, 0), Vector2(400, 0), Vector2(0, -400), Vector2(0, 400), Vector2.ZERO]:
-		y[lado] = _suelo(lado.x, lado.y)
-		if is_nan(y[lado]):
-			return
-	var plano := Vector3((y[Vector2(400, 0)] - y[Vector2(-400, 0)]) / 800.0,
-			(y[Vector2(0, 400)] - y[Vector2(0, -400)]) / 800.0, y[Vector2.ZERO])
-	for nodo in ambiente.get_children():
-		if nodo is FogVolume:
-			nodo.material.set_shader_parameter("plano", plano)
 
 
 ## Metros libres desde `ojos` hacia `d`, hasta 200.
@@ -159,7 +145,7 @@ func _medir(carpeta: String) -> void:
 			"triangulos": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 			"ojos": str(vista[1]),
 		}
-		await RenderingServer.frame_post_draw
+		RenderingServer.force_draw()  # macOS no dibuja una ventana tapada y la espera no acabaría
 		get_viewport().get_texture().get_image().save_png(carpeta.path_join(vista[0] + ".png"))
 	var texto := JSON.stringify(resultado, "  ", false)
 	FileAccess.open(carpeta.path_join("medicion.json"), FileAccess.WRITE).store_string(texto)

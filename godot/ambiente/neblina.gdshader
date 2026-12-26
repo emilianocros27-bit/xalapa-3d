@@ -8,10 +8,17 @@ uniform float altura_media = 11.0;
 uniform vec3 viento = vec3(0.9, 0.0, 0.35);
 // Plano medio del relieve: y = c + a·x + b·z.
 uniform vec3 plano = vec3(0.045, 0.03, 18.0);
+// Con ciudad real, su relieve: x y z de la esquina noroeste, ancho y alto en metros.
+uniform sampler2D relieve : repeat_disable, filter_linear;
+uniform vec4 zona = vec4(0.0);
 
 void fog() {
 	vec3 p = WORLD_POSITION;
-	float sobre_suelo = max(p.y - (plano.x * p.x + plano.y * p.z + plano.z), 0.0);
+	float suelo = plano.x * p.x + plano.y * p.z + plano.z;
+	if (zona.z > 0.0) {
+		suelo = textureLod(relieve, (p.xz - zona.xy) / zona.zw, 0.0).r;
+	}
+	float sobre_suelo = max(p.y - suelo, 0.0);
 	float asentada = exp(-sobre_suelo / altura_media);
 	vec3 q = p - viento * TIME;
 	float grande = texture(ruido, q * vec3(0.0045, 0.009, 0.0045)).r;

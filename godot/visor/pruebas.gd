@@ -10,11 +10,13 @@ var _fallas := 0
 func _initialize() -> void:
 	_contrato()
 	var escena: Node3D = load("res://visor/principal.tscn").instantiate()
+	escena.salida = ""  # con el bloque inventado, haya o no ciudad generada
 	root.add_child(escena)
 	await process_frame
 	_bloque(escena.get_node("BloquePrueba"))
 	_ambiente(escena.get_node("Ambiente"))
 	await _caminar(escena.get_node("BloquePrueba"), escena.get_node("Camara"))
+	_neblina(escena.get_node("Ambiente"))
 	print("PRUEBAS: %s" % ("bien" if _fallas == 0 else "%d fallas" % _fallas))
 	escena.queue_free()
 	await process_frame
@@ -43,6 +45,8 @@ func _bloque(bloque: Node3D) -> void:
 
 
 func _ambiente(ambiente: Node3D) -> void:
+	_revisar(ambiente.escala_3d(1080) == 1.0 and ambiente.escala_3d(1200) == 1.0, "a 1080 líneas dibuja completo")
+	_revisar(ambiente.escala_3d(1438) < 1.0 and ambiente.escala_3d(2160) < 1.0, "en pantallas grandes dibuja menos y amplía")
 	var sol: DirectionalLight3D = ambiente.get_node("Sol")
 	_revisar(sol.shadow_enabled and sol.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "sombras en cascada")
 	_revisar(sol.global_basis.z.x > 0.9 and sol.global_basis.z.y > 0.0, "sol bajo hacia el este")
@@ -51,6 +55,23 @@ func _ambiente(ambiente: Node3D) -> void:
 			var e: Environment = nodo.environment
 			_revisar(e.tonemap_mode == Environment.TONE_MAPPER_ACES, "ACES")
 			_revisar(e.ssao_enabled and e.volumetric_fog_enabled, "oclusión y neblina volumétrica")
+
+
+func _neblina(ambiente: Node3D) -> void:
+	var carpeta := "user://prueba_relieve"
+	DirAccess.make_dir_recursive_absolute(carpeta)
+	_revisar(not ambiente.seguir_relieve(carpeta + "/no_existe"), "sin alturas la neblina usa el plano")
+	var datos := {"version": 1, "ancho": 1100, "alto": 3, "paso": 5, "x0": -500, "z0": -500}
+	FileAccess.open(carpeta + "/alturas.json", FileAccess.WRITE).store_string(JSON.stringify(datos))
+	var archivo := FileAccess.open(carpeta + "/alturas.f32", FileAccess.WRITE)
+	for f in 3:
+		for c in 1100:
+			archivo.store_float(c * 0.1 + f)
+	archivo.close()
+	_revisar(ambiente.seguir_relieve(carpeta), "la neblina lee el relieve")
+	var imagen: Image = ambiente.neblina.get_shader_parameter("relieve").get_image()
+	_revisar(imagen.get_width() <= 512, "el relieve de la neblina se reduce")
+	_revisar(absf(imagen.get_pixel(10, 0).r - 3.0) < 0.01, "conserva las alturas al reducir")
 
 
 func _caminar(bloque: Node3D, camara: CharacterBody3D) -> void:
