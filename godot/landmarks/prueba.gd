@@ -1,7 +1,7 @@
 extends Node3D
 ## Un lugar icónico dentro de la ciudad, para verlo y medirlo:
 ##   godot --path godot res://landmarks/prueba.tscn -- --medir=CARPETA
-## Con --salida=CARPETA usa otros bloques; con --sin-lugar mide solo la ciudad.
+## Con --lugar=NOMBRE elige cuál; con --salida=CARPETA usa otros bloques; con --sin-lugar mide solo la ciudad.
 
 const Cargador := preload("res://bloques/cargador.gd")
 const Ambiente := preload("res://ambiente/ambiente.gd")
@@ -9,22 +9,32 @@ const Camara := preload("res://visor/camara.gd")
 const Contrato := preload("res://visor/contrato.gd")
 const Materiales := preload("res://materiales/materiales.gd")
 const Lugares := preload("res://landmarks/lugares.gd")
-const Catedral := preload("res://landmarks/catedral.gd")
 
-## Nombre, ojos y punto al que mira, en ejes del edificio.
-const VISTAS := [
-	["frente", Vector3(6, 2.5, 34), Vector3(10.5, 13, 0)],
-	["esquina", Vector3(48, 3, 30), Vector3(19, 12, -6)],
-	["portico", Vector3(5, 1.6, 13), Vector3(11, 7, 0)],
-	["portada", Vector3(36, 2, 7), Vector3(25, 6, -9)],
-	["campanas", Vector3(30, 26, 14), Vector3(17.7, 26, -3)],
-	["aerea", Vector3(75, 48, 60), Vector3(15, 6, -20)],
-	["lejos", Vector3(130, 70, 190), Vector3(10, 10, -20)],
-]
+## Por lugar: nombre, ojos y punto al que mira, en ejes del edificio.
+const VISTAS := {
+	"catedral": [
+		["frente", Vector3(6, 2.5, 34), Vector3(10.5, 13, 0)],
+		["esquina", Vector3(48, 3, 30), Vector3(19, 12, -6)],
+		["portico", Vector3(5, 1.6, 13), Vector3(11, 7, 0)],
+		["portada", Vector3(36, 2, 7), Vector3(25, 6, -9)],
+		["campanas", Vector3(30, 26, 14), Vector3(17.7, 26, -3)],
+		["aerea", Vector3(75, 48, 60), Vector3(15, 6, -20)],
+		["lejos", Vector3(130, 70, 190), Vector3(10, 10, -20)],
+	],
+	"palacio_gobierno": [
+		["frente", Vector3(44, 5, 34), Vector3(44.5, 8, 0)],
+		["esquina", Vector3(98, 3, 20), Vector3(60, 7, 0)],
+		["arcos", Vector3(30, 1.8, 11), Vector3(42, 5, 0)],
+		["portal", Vector3(14, 1.7, -2.2), Vector3(60, 2.5, -2.4)],
+		["remate", Vector3(50, 15, 16), Vector3(44.5, 14, 0)],
+		["aerea", Vector3(110, 50, 60), Vector3(40, 0, -30)],
+	],
+}
 
 var _camara := Camara.new()
 var _cargador := Cargador.new()
 var _lugar := Transform3D.IDENTITY
+var _vistas := []
 
 
 func _ready() -> void:
@@ -39,8 +49,11 @@ func _ready() -> void:
 		var lugares := Lugares.new()
 		lugares.materiales = _cargador.materiales
 		add_child(lugares)
-	_lugar = Transform3D(Basis(Vector3.UP, Catedral.ROTACION_Y), Contrato.a_local(Catedral.ESTE, Catedral.NORTE, Catedral.ALTURA))
-	_mirar(VISTAS[1])
+	var nombre: String = opciones.get("--lugar", "catedral")
+	var guion: GDScript = Lugares.LUGARES[nombre]
+	_lugar = Transform3D(Basis(Vector3.UP, guion.ROTACION_Y), Contrato.a_local(guion.ESTE, guion.NORTE, guion.ALTURA))
+	_vistas = VISTAS[nombre]
+	_mirar(_vistas[1])
 	add_child(_cargador)
 	if opciones.has("--medir"):
 		_medir(opciones["--medir"])
@@ -60,7 +73,7 @@ func _medir(carpeta: String) -> void:
 		var p: Dictionary = _cargador.progreso()
 		if p.lejos + p.fallidos >= p.total and p.cerca > 0:
 			break
-	for vista: Array in VISTAS:
+	for vista: Array in _vistas:
 		_mirar(vista)
 		await get_tree().create_timer(1.5).timeout
 		var cuadros := 0
