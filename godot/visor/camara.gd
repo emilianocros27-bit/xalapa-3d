@@ -10,6 +10,8 @@ const VEL_VOLAR := 14.0
 const VEL_VOLAR_RAPIDO := 70.0
 const SALTO := 3.6
 const GRAVEDAD := 9.8
+## Metros en que busca suelo, hacia abajo y luego desde arriba.
+const FONDO := 400.0
 const SENSIBILIDAD := 0.0022
 
 var volando := true
@@ -95,10 +97,26 @@ func mover(rumbo: Vector3, rapido: bool, delta: float) -> void:
 	velocity.x = lerpf(velocity.x, plano.x, suave)
 	velocity.z = lerpf(velocity.z, plano.z, suave)
 	if not is_on_floor():
+		if not _hay_suelo():
+			velocity = Vector3.ZERO  # el bloque aún no carga: espera en su lugar
+			return
 		velocity.y -= GRAVEDAD * delta
 	elif con_control and Input.is_physical_key_pressed(KEY_SPACE):
 		velocity.y = SALTO
 	move_and_slide()
+
+
+## Si no hay suelo debajo pero sí arriba, quedó enterrada: sale a la superficie.
+func _hay_suelo() -> bool:
+	for arriba: float in [ESTATURA, FONDO]:
+		var desde := global_position + Vector3.UP * arriba
+		var rayo := PhysicsRayQueryParameters3D.create(desde, global_position + Vector3.DOWN * FONDO, collision_mask, [get_rid()])
+		var golpe := get_world_3d().direct_space_state.intersect_ray(rayo)
+		if golpe:
+			if golpe.position.y > global_position.y:
+				global_position.y = golpe.position.y + 0.05
+			return true
+	return false
 
 
 func _eje(negativa: Key, positiva: Key) -> float:

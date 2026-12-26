@@ -15,6 +15,7 @@ const LUGARES := {
 	"iglesia_san_jose": preload("res://landmarks/iglesia_san_jose.gd"),
 	"parque_juarez": preload("res://landmarks/parque_juarez.gd"),
 	"museo_antropologia": preload("res://landmarks/museo_antropologia.gd"),
+	"teatro_del_estado": preload("res://landmarks/teatro_del_estado.gd"),
 	"tlaqna": preload("res://landmarks/tlaqna.gd"),
 }
 
@@ -29,3 +30,4 @@ func _ready() -> void:
 		nodo.position = Contrato.a_local(lugar.ESTE, lugar.NORTE, lugar.ALTURA)
 		nodo.rotation.y = lugar.ROTACION_Y
 		add_child(nodo)
+		(nodo.get_node("Cerca") as MeshInstance3D).create_trimesh_collision()

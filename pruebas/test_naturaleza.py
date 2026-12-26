@@ -36,6 +36,10 @@ class PruebaNaturaleza(unittest.TestCase):
         self.assertAlmostEqual(a[0, 3], 12, places=6)
         self.assertAlmostEqual(a[0, 2], H0 + 0.1 * (a[0, 0] - E0), places=6)
 
+    def test_sin_fuentes(self):
+        fuente, lago = box(10, 10, 20, 20), box(30, 0, 200, 90)
+        self.assertEqual(nat.sin_fuentes([fuente, lago], box(5, 5, 40, 40)), [lago])
+
     def test_edificios_no_son_arboles(self):
         techo = lambda e, n: 9.0 * ((abs(e - E0 - 100) < 15) & (abs(n - N0 - 100) < 15))  # noqa: E731
         casa = box(E0 + 85, N0 + 85, E0 + 115, N0 + 115)

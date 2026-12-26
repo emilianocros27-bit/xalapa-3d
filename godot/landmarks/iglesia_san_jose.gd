@@ -311,8 +311,10 @@ static func _atrio(o: Obra, detalle: bool) -> void:
 		o.caja(MURO, Vector3(x, -0.1, fin - largo), Vector3(x + 0.3, 0.95, fin))
 		o.caja(CLARO, Vector3(x - 0.05, 0.95, fin - largo), Vector3(x + 0.35, 1.05, fin))
 	if detalle:
-		o.lugar = Transform3D(Basis.IDENTITY, Vector3(CENTRO, 0, ATRIO))
-		o.barandal(-ESCALERA / 2.0, ESCALERA / 2.0, -2.9, 0.0, 2.4, 0.16)
+		# Las dos hojas, abiertas hacia la calle para poder entrar.
+		for x: float in [a + 0.05, b - 0.05]:
+			o.lugar = Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(x, 0, ATRIO))
+			o.barandal(0.0, ESCALERA / 2.0, -2.9, 0.0, 2.4, 0.16)
 	_libre(o)
 
 

@@ -13,10 +13,12 @@ const Cargador := preload("res://bloques/cargador.gd")
 const Lugares := preload("res://landmarks/lugares.gd")
 const Naturaleza := preload("res://naturaleza/naturaleza.gd")
 const Materiales := preload("res://materiales/materiales.gd")
+const Viajes := preload("res://visor/viajes.gd")
 
 const AYUDA := """WASD mover   Ratón mirar   Shift rápido
 E / Q subir y bajar (volando)   Espacio saltar (caminando)
-F volar o caminar   H ocultar ayuda   Esc soltar ratón"""
+F volar o caminar   N / B lugar siguiente o anterior
+H ocultar ayuda   Esc soltar ratón"""
 
 ## Carpeta con la ciudad generada. Vacía: siempre el bloque inventado.
 var salida := ProjectSettings.globalize_path("res://").path_join("../salida").simplify_path()
@@ -31,6 +33,8 @@ var _naturaleza: Naturaleza
 
 var _texto: Label
 var _con_ayuda := true
+var _parada := -1
+var _lugar := ""
 
 
 func _ready() -> void:
@@ -87,14 +91,33 @@ func sobre_suelo(x: float, z: float, sobre: float) -> Vector3:
 
 func _process(_delta: float) -> void:
 	var modo := "Volando" if _camara.volando else "Caminando"
-	_texto.text = "%d FPS   %s" % [Engine.get_frames_per_second(), modo]
+	_texto.text = "%d FPS   %s   %s" % [Engine.get_frames_per_second(), modo, _lugar]
 	if _con_ayuda:
 		_texto.text += "\n" + AYUDA
 
 
 func _unhandled_key_input(evento: InputEvent) -> void:
-	if evento.pressed and not evento.echo and evento.physical_keycode == KEY_H:
-		_con_ayuda = not _con_ayuda
+	if not evento.pressed or evento.echo:
+		return
+	match evento.physical_keycode:
+		KEY_H:
+			_con_ayuda = not _con_ayuda
+		KEY_N:
+			viajar(_parada + 1)
+		KEY_B:
+			viajar(maxi(_parada, 0) - 1)
+
+
+## Lleva la cámara a un lugar icónico. Después del último sigue el primero.
+func viajar(n: int) -> void:
+	if not _cargador:
+		return
+	_parada = posmod(n, Viajes.total())
+	var destino := Viajes.parada(_parada)
+	_lugar = destino[0]
+	var ojos: Vector3 = destino[1]
+	ojos.y = maxf(ojos.y, sobre_suelo(ojos.x, ojos.z, _camara.OJOS).y)
+	_camara.colocar(ojos, destino[2])
 
 
 func _crear_texto() -> void:
