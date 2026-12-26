@@ -1,0 +1,12 @@
+{
+  "tarea": "rebaja-terreno",
+  "autor": "emiliano",
+  "rutas": [
+    "pipeline/edificios.py",
+    "pipeline/lugares.py",
+    "pipeline/terreno.py",
+    "pruebas/test_edificios.py",
+    "pruebas/test_terreno.py"
+  ],
+  "desde": "2026-12-26 07:09 UTC"
+}
