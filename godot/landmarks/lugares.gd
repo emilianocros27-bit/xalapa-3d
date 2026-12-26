@@ -14,6 +14,7 @@ const LUGARES := {
 	"estadio_xalapeno": preload("res://landmarks/estadio_xalapeno.gd"),
 	"iglesia_san_jose": preload("res://landmarks/iglesia_san_jose.gd"),
 	"parque_juarez": preload("res://landmarks/parque_juarez.gd"),
+	"tlaqna": preload("res://landmarks/tlaqna.gd"),
 }
 
 ## Sustitutos por nombre, el mismo diccionario que usa el cargador.

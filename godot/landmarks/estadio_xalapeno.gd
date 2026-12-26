@@ -160,15 +160,6 @@ static func _dentro(afuera: PackedVector2Array, adentro: PackedVector2Array, k: 
 	return (adentro[k] - afuera[k]).normalized()
 
 
-## Barra de sección rectangular entre dos puntos.
-static func _barra(o: Obra, material: String, a: Vector3, b: Vector3, ancho: float, alto: float) -> void:
-	var eje := (b - a).normalized()
-	var lado := eje.cross(Vector3.UP).normalized()
-	o.lugar = Transform3D(Basis(eje, lado.cross(eje), lado), a)
-	o.caja(material, Vector3(0, 0, -ancho / 2.0), Vector3(a.distance_to(b), alto, ancho / 2.0))
-	o.lugar = Transform3D.IDENTITY
-
-
 static func _gradas(o: Obra, afuera: PackedVector2Array, adentro: PackedVector2Array, detalle: bool) -> void:
 	var ultima := afuera.size() - 1
 	var paso := 1 if detalle else 3
@@ -200,7 +191,7 @@ static func _gradas(o: Obra, afuera: PackedVector2Array, adentro: PackedVector2A
 					o.lugar = Transform3D(Basis(_p((b0 - a0).normalized(), 0.0), Vector3.UP, _p(ia, 0.0)), _p(a1, y))
 					o.caja(CLARO, Vector3(-ESCALERA, 0, 0), Vector3(ESCALERA, (arriba - y) / 2.0, hondo / 2.0))
 					o.lugar = Transform3D.IDENTITY
-			_barra(o, CLARO, _p(adentro[k], PIE), _p(adentro[s], PIE), 0.3, 0.55)
+			o.barra(CLARO, _p(adentro[k], PIE), _p(adentro[s], PIE), 0.3, 0.55)
 		else:
 			_cara(o, ASIENTO, _p(adentro[k], PIE), _p(adentro[s], PIE), _p(rb, PASILLO), _p(ra, PASILLO), Vector3.UP)
 		# Pasillo de arriba y muro hacia la calle.
@@ -222,7 +213,7 @@ static func _gradas(o: Obra, afuera: PackedVector2Array, adentro: PackedVector2A
 			_cara(o, CLARO, _p(a0, -1.5), _p(a1, -1.5), _p(a1, y1), _p(a0, y), fuera)
 		_cara(o, CLARO, _p(ra, -1.5), _p(afuera[e], -1.5), _p(afuera[e], PASILLO), _p(ra, PASILLO), fuera)
 		if detalle:
-			_barra(o, CLARO, _p(ra, PASILLO), _p(afuera[e], PASILLO), 0.25, 1.0)
+			o.barra(CLARO, _p(ra, PASILLO), _p(afuera[e], PASILLO), 0.25, 1.0)
 
 
 ## Butacas de una fila entre dos estaciones; deja libre el paso de las escaleras.
@@ -336,9 +327,9 @@ static func _marquesina(o: Obra, afuera: PackedVector2Array, adentro: PackedVect
 		_cara(o, CLARO, _p(afuera[k], alto), _p(afuera[k + 1], alto), _p(afuera[k + 1], SOFITO + 0.35), _p(afuera[k], SOFITO + 0.35), -campo)
 		_cara(o, CLARO, _p(ca, punta), _p(cb, punta), _p(cb, orilla), _p(ca, orilla), campo)
 		if detalle:
-			_barra(o, GRADA, _p(afuera[k], alto), _p(ca, punta), 0.3, 0.3)
-			_barra(o, GRADA, _p(afuera[k].lerp(afuera[k + 1], 0.5), alto), _p(ca.lerp(cb, 0.5), punta), 0.2, 0.22)
-			_barra(o, "toldo_verde", _p(afuera[k], alto), _p(afuera[k + 1], alto), 0.25, 0.3)
+			o.barra(GRADA, _p(afuera[k], alto), _p(ca, punta), 0.3, 0.3)
+			o.barra(GRADA, _p(afuera[k].lerp(afuera[k + 1], 0.5), alto), _p(ca.lerp(cb, 0.5), punta), 0.2, 0.22)
+			o.barra("toldo_verde", _p(afuera[k], alto), _p(afuera[k + 1], alto), 0.25, 0.3)
 	for e: int in [inicio, fin]:
 		var hacia := _dentro(afuera, adentro, e)
 		var otra := e - 1 if e == fin else e + 1
