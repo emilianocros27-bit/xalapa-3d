@@ -1,9 +1,0 @@
-{
-  "tarea": "niveles-lagos",
-  "autor": "emiliano",
-  "rutas": [
-    "pipeline/naturaleza.py",
-    "pruebas/test_naturaleza.py"
-  ],
-  "desde": "2026-12-26 06:27 UTC"
-}
