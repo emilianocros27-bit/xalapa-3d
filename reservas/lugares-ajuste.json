@@ -1,0 +1,17 @@
+{
+  "tarea": "lugares-ajuste",
+  "autor": "emiliano",
+  "rutas": [
+    "godot/landmarks/casa_del_lago.gd",
+    "godot/landmarks/catedral.gd",
+    "godot/landmarks/comun.gd",
+    "godot/landmarks/estadio_xalapeno.gd",
+    "godot/landmarks/iglesia_san_jose.gd",
+    "godot/landmarks/mercado_jauregui.gd",
+    "godot/landmarks/palacio_gobierno.gd",
+    "godot/landmarks/palacio_municipal.gd",
+    "godot/landmarks/rectoria_uv.gd",
+    "godot/landmarks/tlaqna.gd"
+  ],
+  "desde": "2026-12-26 20:53 UTC"
+}
