@@ -1,0 +1,10 @@
+{
+  "tarea": "museo-lista",
+  "autor": "emiliano",
+  "rutas": [
+    "godot/landmarks/lugares.gd",
+    "godot/landmarks/prueba.gd",
+    "godot/landmarks/pruebas.gd"
+  ],
+  "desde": "2026-12-26 21:03 UTC"
+}
