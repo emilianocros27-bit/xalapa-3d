@@ -1,0 +1,9 @@
+{
+  "tarea": "museo-antropologia",
+  "autor": "felix",
+  "rutas": [
+    "godot/landmarks/museo_antropologia.gd",
+    "godot/landmarks/museo_antropologia.gd.uid"
+  ],
+  "desde": "2026-12-26 07:11 UTC"
+}
