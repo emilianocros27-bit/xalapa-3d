@@ -1,0 +1,15 @@
+{
+  "tarea": "asilo-sayago",
+  "autor": "felix",
+  "rutas": [
+    "godot/landmarks/asilo_sayago.gd",
+    "godot/landmarks/asilo_sayago.gd.uid",
+    "godot/landmarks/comun.gd",
+    "godot/landmarks/escalinata_xallitic.gd",
+    "godot/landmarks/lugares.gd",
+    "godot/landmarks/prueba.gd",
+    "godot/materiales/materiales.gd",
+    "godot/visor/viajes.gd"
+  ],
+  "desde": "2026-12-27 10:13 UTC"
+}
