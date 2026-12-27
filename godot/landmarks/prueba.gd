@@ -89,6 +89,14 @@ const VISTAS := {
 		["pretil", Vector3(-5.5, 9.0, 6.5), Vector3(2.5, 8.6, -1.5)],
 		["aerea", Vector3(-16, 32, 30), Vector3(13, 1, -10)],
 	],
+	"xallitic": [
+		["lavaderos", Vector3(-1.6, 1.7, 10.6), Vector3(11, 1.7, -2.5)],
+		["cruz", Vector3(10.5, 1.7, 4.4), Vector3(-6, 3.4, 8.4)],
+		["puente", Vector3(-6.5, 5.4, 10.5), Vector3(-24, 5.6, 9.5)],
+		["andador", Vector3(-1.0, 4.4, 17.4), Vector3(12, 0.8, 11.0)],
+		["piletas", Vector3(3.4, 1.7, -0.9), Vector3(13, 0.6, -3.6)],
+		["aerea", Vector3(22, 27, 34), Vector3(-7, 1, 2)],
+	],
 	"museo_antropologia": [
 		["plaza", Vector3(8, 1.7, 44), Vector3(8, 3, 0)],
 		["entrada", Vector3(-9, 1.7, 11), Vector3(12, 3.2, 0)],
