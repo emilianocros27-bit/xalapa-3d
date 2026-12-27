@@ -1,5 +1,6 @@
 shader_type spatial;
 #include "res://materiales/comun.gdshaderinc"
+#include "res://materiales/ondas.gdshaderinc"
 // Adoquín a tresbolillo, con junta oscura y algo de musgo.
 
 void vertex() {
@@ -35,6 +36,7 @@ void fragment() {
 		SPECULAR = mix(0.35, 0.5, m.x);
 		float h = (piedra * 0.022 + id * 0.006 * piedra) * ver + grano * 0.003;
 		NORMAL = normalize(mix(NORMAL, mix(relieve(VERTEX, NORMAL, h), NORMAL, m.x * 0.96), cerca));
+		NORMAL = ondas(NORMAL, p, m.x * cerca * detalle(p, 0.12), VIEW_MATRIX);
 		AO = mix(1.0, mix(1.0, 0.55 + 0.45 * piedra, ver * (1.0 - m.x)), cerca);
 	}
 }

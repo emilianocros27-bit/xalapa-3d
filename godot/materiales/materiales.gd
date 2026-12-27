@@ -110,6 +110,13 @@ static func mojar(agua: float) -> void:
 		m.set_shader_parameter("agua", clampf(agua, 0.0, 1.0))
 
 
+## Ondas de las gotas en los charcos, de 0 a 1.
+static func llover(fuerza: float) -> void:
+	for m: ShaderMaterial in todos().values():
+		if m.shader.resource_path.get_file().get_basename() in ["asfalto", "adoquin", "concreto"]:
+			m.set_shader_parameter("lluvia", clampf(fuerza, 0.0, 1.0))
+
+
 static func _textura(semilla: int, frecuencia: float, tipo: FastNoiseLite.NoiseType) -> ImageTexture:
 	var r := FastNoiseLite.new()
 	r.seed = semilla

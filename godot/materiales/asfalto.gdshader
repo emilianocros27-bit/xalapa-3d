@@ -1,5 +1,6 @@
 shader_type spatial;
 #include "res://materiales/comun.gdshaderinc"
+#include "res://materiales/ondas.gdshaderinc"
 // Asfalto viejo: parches, grietas y charcos.
 
 void vertex() {
@@ -32,5 +33,6 @@ void fragment() {
 		ROUGHNESS = mix(ROUGHNESS, mix(mix(0.85, 0.42, m.y) + (fino - 0.5) * 0.12, 0.05, m.x), cerca);
 		SPECULAR = mix(0.3, 0.5, m.x);
 		NORMAL = normalize(mix(NORMAL, mix(relieve(VERTEX, NORMAL, grano * 0.005 - grieta * 0.012 + parche * 0.004), NORMAL, m.x * 0.96), cerca));
+		NORMAL = ondas(NORMAL, p, m.x * cerca * detalle(p, 0.12), VIEW_MATRIX);
 	}
 }
