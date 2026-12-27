@@ -1,0 +1,9 @@
+{
+  "tarea": "aligerar-aereas",
+  "autor": "felix",
+  "rutas": [
+    "godot/ambiente/ambiente.gd",
+    "godot/visor/pruebas.gd"
+  ],
+  "desde": "2026-12-27 01:35 UTC"
+}
