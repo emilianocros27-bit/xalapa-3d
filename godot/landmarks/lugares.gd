@@ -15,6 +15,7 @@ const LUGARES := {
 	"iglesia_san_jose": preload("res://landmarks/iglesia_san_jose.gd"),
 	"iglesia_el_calvario": preload("res://landmarks/iglesia_el_calvario.gd"),
 	"centro_recreativo": preload("res://landmarks/centro_recreativo.gd"),
+	"colegio_preparatorio": preload("res://landmarks/colegio_preparatorio.gd"),
 	"parque_juarez": preload("res://landmarks/parque_juarez.gd"),
 	"pinacoteca_diego_rivera": preload("res://landmarks/pinacoteca_diego_rivera.gd"),
 	"museo_antropologia": preload("res://landmarks/museo_antropologia.gd"),
