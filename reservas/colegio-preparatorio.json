@@ -1,0 +1,15 @@
+{
+  "tarea": "colegio-preparatorio",
+  "autor": "felix",
+  "rutas": [
+    "godot/landmarks/colegio_preparatorio.gd",
+    "godot/landmarks/colegio_preparatorio.gd.uid",
+    "godot/landmarks/comun.gd",
+    "godot/landmarks/lugares.gd",
+    "godot/landmarks/prueba.gd",
+    "godot/landmarks/pruebas.gd",
+    "godot/materiales/materiales.gd",
+    "godot/visor/viajes.gd"
+  ],
+  "desde": "2026-12-27 04:45 UTC"
+}
