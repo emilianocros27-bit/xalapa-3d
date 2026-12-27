@@ -84,6 +84,22 @@ func _neblina(ambiente: Node3D) -> void:
 	var imagen: Image = ambiente.neblina.get_shader_parameter("relieve").get_image()
 	_revisar(imagen.get_width() <= 512, "el relieve de la neblina se reduce")
 	_revisar(absf(imagen.get_pixel(10, 0).r - 3.0) < 0.01, "conserva las alturas al reducir")
+	_oclusion(ambiente)
+
+
+func _oclusion(ambiente: Node3D) -> void:
+	_revisar(ambiente.fuerza_oclusion(2.0) == 1.0 and ambiente.fuerza_oclusion(30.0) == 1.0, "oclusión completa en la calle y en los techos")
+	_revisar(ambiente.fuerza_oclusion(45.0) == 0.0, "sin oclusión desde muy arriba")
+	# El relieve de prueba sube 0.1 m por muestra, desde x = -500 y cada 5 m.
+	_revisar(absf(ambiente._sobre_suelo(Vector3(0.0, 40.0, -500.0)) - 30.0) < 0.5, "mide la altura sobre el suelo")
+	_revisar(is_finite(ambiente._sobre_suelo(Vector3(-9e5, 0.0, 9e5))), "fuera del mapa no falla")
+	var e: Environment = ambiente._entorno
+	ambiente._ajustar_oclusion(60.0)
+	_revisar(not e.ssao_enabled, "arriba se apaga")
+	ambiente._ajustar_oclusion(44.0)
+	_revisar(not e.ssao_enabled, "no parpadea en la orilla")
+	ambiente._ajustar_oclusion(2.0)
+	_revisar(e.ssao_enabled and is_equal_approx(e.ssao_intensity, 2.4), "al bajar vuelve completa")
 
 
 func _caminar(bloque: Node3D, camara: CharacterBody3D) -> void:
