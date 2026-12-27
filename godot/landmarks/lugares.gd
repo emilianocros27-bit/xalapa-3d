@@ -20,6 +20,7 @@ const LUGARES := {
 	"palacio_episcopal": preload("res://landmarks/palacio_episcopal.gd"),
 	"xallitic": preload("res://landmarks/xallitic.gd"),
 	"escalinata_xallitic": preload("res://landmarks/escalinata_xallitic.gd"),
+	"asilo_sayago": preload("res://landmarks/asilo_sayago.gd"),
 	"centro_recreativo": preload("res://landmarks/centro_recreativo.gd"),
 	"colegio_preparatorio": preload("res://landmarks/colegio_preparatorio.gd"),
 	"parque_juarez": preload("res://landmarks/parque_juarez.gd"),

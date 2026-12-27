@@ -112,7 +112,7 @@ static func construir(detalle: bool) -> Obra:
 	_canal(o, detalle)
 	_muros(o, detalle)
 	_amarillo(o, detalle)
-	_casas(o, detalle)
+	o.casas(CASAS, detalle, _tope)
 	return o
 
 
@@ -336,64 +336,8 @@ static func _ventana(o: Obra, x: float, y: float, ancho: float, alto: float, det
 		o.caja("herreria", Vector3(x - m, y + alza, 0.19), Vector3(x + m, y + alza + 0.03, 0.23))
 
 
-static func _planta(casa: Array) -> PackedVector2Array:
-	var planta := PackedVector2Array()
-	for k in range(0, casa[3].size(), 2):
-		planta.append(Vector2(casa[3][k], casa[3][k + 1]))
-	return planta
-
-
-## Casas de la ladera: muros, azotea y ventanas donde ninguna otra casa estorba.
-static func _casas(o: Obra, detalle: bool) -> void:
-	var plantas: Array[PackedVector2Array] = []
-	for casa in CASAS:
-		plantas.append(_planta(casa))
-	for i in CASAS.size():
-		var casa := CASAS[i]
-		var planta := plantas[i]
-		var base: float = casa[1]
-		var alto: float = casa[2]
-		_libre(o)
-		o.levantar(casa[0], planta, base - 2.0, alto)
-		for dentro in Geometry2D.offset_polygon(planta, -0.22):
-			o.levantar("azotea" if i % 3 else "teja", dentro, alto - 0.1, alto + 0.03)
-		if detalle and i % 2 == 0:
-			var c := Vector2.ZERO
-			for p in planta:
-				c += p / planta.size()
-			o.tornear("tinaco", PackedVector2Array([Vector2(0.5, 0.0), Vector2(0.55, 1.0), Vector2(0.25, 1.3), Vector2(0.0, 1.35)]), Vector3(c.x, alto + 0.03, -c.y), 10)
-		for k in planta.size():
-			var a := planta[k]
-			var b := planta[(k + 1) % planta.size()]
-			var largo := a.distance_to(b)
-			if largo < 3.0:
-				continue
-			var rumbo := (b - a) / largo
-			var afuera := Vector2(rumbo.y, -rumbo.x)
-			if Geometry2D.is_point_in_polygon((a + b) / 2.0 + afuera * 0.1, planta):
-				afuera = -afuera
-				rumbo = -rumbo
-				a = b
-			o.lugar = Transform3D(Basis(Vector3(rumbo.x, 0, -rumbo.y), Vector3.UP, Vector3(afuera.x, 0, -afuera.y)), Vector3(a.x, 0, -a.y))
-			var n := maxi(1, int(largo / 3.4))
-			for q in n:
-				var x := (q + 0.5) * largo / n
-				var punto := a + rumbo * x + afuera * 0.8
-				var tope := base + 0.6
-				if punto.x > IZQUIERDA and punto.x < DERECHA + 0.05:
-					tope = maxf(tope, _nivel(punto.y) + 0.5)
-				elif punto.x > -7.7 and punto.x < 0.0:
-					tope = maxf(tope, 7.0)
-				for j in CASAS.size():
-					if j != i and Geometry2D.is_point_in_polygon(punto, plantas[j]):
-						tope = maxf(tope, float(CASAS[j][2]) + 0.4)
-				var y := alto - 2.3
-				while y > tope:
-					var claro := 0.55 if (i + q) % 2 else 0.7
-					if detalle:
-						o.caja("moldura_blanca", Vector3(x - claro - 0.1, y - 0.12, -0.02), Vector3(x + claro + 0.1, y, 0.12))
-						o.caja("herreria", Vector3(x - 0.025, y, 0.0), Vector3(x + 0.025, y + 1.3, 0.05))
-						o.cuadro("moldura_blanca", Vector3(x - claro - 0.09, y, 0.015), Vector3(x + claro + 0.09, y, 0.015), Vector3(x + claro + 0.09, y + 1.39, 0.015), Vector3(x - claro - 0.09, y + 1.39, 0.015))
-					o.cuadro("vidrio", Vector3(x - claro, y, 0.03), Vector3(x + claro, y, 0.03), Vector3(x + claro, y + 1.3, 0.03), Vector3(x - claro, y + 1.3, 0.03))
-					y -= 2.9
-	_libre(o)
+## Desde qué altura puede haber ventanas: no contra los muros ni bajo los escalones.
+static func _tope(punto: Vector2) -> float:
+	if punto.x > IZQUIERDA and punto.x < DERECHA + 0.05:
+		return _nivel(punto.y) + 0.5
+	return 7.0 if punto.x > -7.7 and punto.x < 0.0 else -10.0
