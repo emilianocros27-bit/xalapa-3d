@@ -25,7 +25,7 @@ func _initialize() -> void:
 	_revisar(not gotas.visible and lluvia.fuerza == 0.0, "empieza sin lluvia y sin dibujar gotas")
 	_revisar(gotas.mesh.surface_get_array_index_len(0) == Lluvia.CUANTAS * 6, "dos triángulos por gota")
 	var suyos: Array = Lluvia.GOTAS.get_shader_uniform_list().map(func(u: Dictionary) -> String: return u.name)
-	_revisar("fuerza" in suyos and "resguardo" in suyos, "el shader de las gotas compila")
+	_revisar("fuerza" in suyos and "techos" in suyos, "el shader de las gotas compila")
 
 	lluvia.siguiente()
 	_revisar(lluvia.objetivo == Lluvia.CHIPICHIPI and Lluvia.nombre(lluvia.objetivo) == "Chipichipi", "primero chipichipi")
@@ -61,14 +61,23 @@ func _techo(lluvia: Node3D) -> void:
 	losa.add_child(forma)
 	losa.position.y = 4.0
 	root.add_child(losa)
+	lluvia.poner(0.0)
 	lluvia.poner(1.0)
+	for n in 3:
+		await physics_frame
+	_revisar(absf(lluvia.techo(0.0, 0.0) - 4.1) < 0.01 and absf(lluvia.techo(-4.5, 4.5) - 4.1) < 0.01, "el techo tapa las gotas desde el primer momento")
+	_revisar(lluvia.techo(8.0, 0.0) == Lluvia.SIN_TECHO, "y fuera del techo sí llueve")
+	losa.position.x = 20.0
 	for n in 60:
 		await physics_frame
-	_revisar(lluvia._resguardo == Lluvia.DESPEJE, "bajo techo no caen gotas junto a la cámara")
-	losa.position.y = -4.0
-	for n in 60:
+	_revisar(lluvia.techo(0.0, 0.0) == Lluvia.SIN_TECHO and absf(lluvia.techo(20.0, 0.0) - 4.1) < 0.01, "el mapa se pone al día")
+	losa.position.x = 400.0
+	for n in 3:
 		await physics_frame
-	_revisar(lluvia._resguardo == 0.0, "al salir vuelven")
+	camara.position.x = 400.0
+	for n in 3:
+		await physics_frame
+	_revisar(absf(lluvia.techo(400.0, 0.0) - 4.1) < 0.01, "al viajar se llena de una vez")
 
 
 func _revisar(condicion: bool, texto: String) -> void:

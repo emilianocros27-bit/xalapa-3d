@@ -6,7 +6,8 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, skip_ve
 uniform vec3 caja = vec3(34.0, 20.0, 34.0);     // metros
 uniform vec3 caida = vec3(1.6, -9.0, 0.7);       // metros por segundo
 uniform float fuerza : hint_range(0.0, 1.0) = 0.0;
-uniform float resguardo = 0.0;                   // metros sin gotas, bajo techo
+// Altura de lo más alto en cada celda de 1 m; se repite como mosaico alrededor.
+uniform sampler2D techos : filter_nearest, repeat_disable;
 uniform vec3 color : source_color = vec3(0.80, 0.84, 0.88);
 
 varying float ver;
@@ -30,8 +31,12 @@ void vertex() {
 
 	vec3 orilla = 1.0 - smoothstep(0.38, 0.5, abs(p - centro) / caja);
 	ver = clamp(0.0022 / ancho * 2.2, 0.12, 1.0) * orilla.x * orilla.y * orilla.z;
-	ver *= smoothstep(0.5 + resguardo, 1.2 + resguardo * 1.3, lejos);
-	if (cual > fuerza || ver <= 0.0) {
+	ver *= smoothstep(0.5, 1.2, lejos);
+	int lado_mapa = textureSize(techos, 0).x;
+	ivec2 celda = ivec2(floor(p.xz)) % lado_mapa;
+	celda = (celda + lado_mapa) % lado_mapa;  // el resto de un negativo sale negativo
+	bool tapada = p.y < texelFetch(techos, celda, 0).r;
+	if (cual > fuerza || ver <= 0.0 || tapada) {
 		p = ojo;  // todos los vértices en un punto: no se dibuja
 		ver = 0.0;
 	}

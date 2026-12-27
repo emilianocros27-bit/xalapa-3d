@@ -16,9 +16,15 @@ const AGUACERO := 1.0
 const TARDA := 8.0
 ## Agua del suelo sin lluvia, la de siempre (`agua` en comun.gdshaderinc).
 const AGUA_NORMAL := 0.5
-## Hasta dónde se busca un techo sobre la cámara, y cuánto se despeja debajo.
-const ALTO_TECHO := 25.0
-const DESPEJE := 3.5
+## Mapa de techos alrededor de la cámara, en celdas de 1 m: las gotas no los cruzan.
+## Cubre la caja de gotas del shader hacia donde se mire.
+const LADO := 56
+const POR_PASO := 64      # rayos por paso de física; da la vuelta en menos de 1 s
+const SOBRE := 60.0       # metros sobre la cámara desde donde se busca
+const BAJO := 30.0
+const SIN_TECHO := -10000.0
+## Con un salto mayor (viajar a otro lugar) el mapa se llena de una vez.
+const SALTO := 8.0
 
 var ambiente: Node3D
 ## Hacia dónde va la lluvia, de 0 a 1.
@@ -29,12 +35,21 @@ var fuerza := 0.0
 
 var _gotas: MeshInstance3D
 var _material: ShaderMaterial
-var _resguardo := 0.0
+var _alturas := PackedFloat32Array()
+var _imagen: Image
+var _techos: ImageTexture
+var _turno := 0
+var _ultimo := Vector3.INF
 
 
 func _ready() -> void:
 	_material = ShaderMaterial.new()
 	_material.shader = GOTAS
+	_alturas.resize(LADO * LADO)
+	_alturas.fill(SIN_TECHO)
+	_imagen = Image.create_from_data(LADO, LADO, false, Image.FORMAT_RF, _alturas.to_byte_array())
+	_techos = ImageTexture.create_from_image(_imagen)
+	_material.set_shader_parameter("techos", _techos)
 	_gotas = MeshInstance3D.new()
 	_gotas.name = "Gotas"
 	_gotas.mesh = _malla(CUANTAS)
@@ -52,25 +67,42 @@ func _process(delta: float) -> void:
 		poner(move_toward(fuerza, clampf(objetivo, 0.0, 1.0), delta / TARDA))
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	var camara := get_viewport().get_camera_3d()
 	if not camara:
 		return
 	var ojo := camara.global_position
-	var rayo := PhysicsRayQueryParameters3D.create(ojo, ojo + Vector3.UP * ALTO_TECHO)
 	var cuerpo := camara.get_parent() as CollisionObject3D  # quien camina
+	var rayo := PhysicsRayQueryParameters3D.new()
 	if cuerpo:
 		rayo.exclude = [cuerpo.get_rid()]
-	var techo := not get_world_3d().direct_space_state.intersect_ray(rayo).is_empty()
-	var nuevo := move_toward(_resguardo, DESPEJE if techo else 0.0, delta * DESPEJE * 2.0)
-	if nuevo != _resguardo:
-		_resguardo = nuevo
-		_material.set_shader_parameter("resguardo", _resguardo)
+	var espacio := get_world_3d().direct_space_state
+	var cuantas := POR_PASO if ojo.distance_to(_ultimo) < SALTO else LADO * LADO
+	_ultimo = ojo
+	var x0 := floori(ojo.x) - LADO / 2
+	var z0 := floori(ojo.z) - LADO / 2
+	for n in cuantas:
+		var x := x0 + _turno % LADO
+		var z := z0 + _turno / LADO
+		_turno = (_turno + 1) % (LADO * LADO)
+		rayo.from = Vector3(x + 0.5, ojo.y + SOBRE, z + 0.5)
+		rayo.to = Vector3(x + 0.5, ojo.y - BAJO, z + 0.5)
+		var golpe := espacio.intersect_ray(rayo)
+		_alturas[posmod(z, LADO) * LADO + posmod(x, LADO)] = golpe.position.y if golpe else SIN_TECHO
+	_imagen.set_data(LADO, LADO, false, Image.FORMAT_RF, _alturas.to_byte_array())
+	_techos.update(_imagen)
+
+
+## Altura de lo más alto en ese punto, según el mapa.
+func techo(x: float, z: float) -> float:
+	return _alturas[posmod(floori(z), LADO) * LADO + posmod(floori(x), LADO)]
 
 
 ## Cambia la lluvia de golpe, por ejemplo para una captura.
 func poner(cuanta: float) -> void:
 	fuerza = clampf(cuanta, 0.0, 1.0)
+	if not _gotas.visible:
+		_ultimo = Vector3.INF  # el mapa de techos es viejo
 	_gotas.visible = fuerza > 0.0
 	set_physics_process(_gotas.visible)
 	_material.set_shader_parameter("fuerza", fuerza)

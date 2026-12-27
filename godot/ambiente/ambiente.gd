@@ -179,7 +179,7 @@ func _crear_entorno() -> void:
 ## 0 es el amanecer de siempre y 1 un cielo cerrado de lluvia.
 func nublar(cuanto: float) -> void:
 	_cielo.set_shader_parameter("nublado", cuanto)
-	_sol.light_energy = lerpf(ENERGIA_SOL, 0.3, cuanto)
+	_sol.light_energy = lerpf(ENERGIA_SOL, 0.04, cuanto)  # sin sombras marcadas
 	_sol.light_color = COLOR_SOL.lerp(Color(0.86, 0.90, 0.95), cuanto)
 	_entorno.fog_light_color = COLOR_NIEBLA.lerp(Color(0.40, 0.43, 0.46), cuanto)
 	_entorno.fog_density = lerpf(DENSIDAD_LEJOS, 0.0010, cuanto)
