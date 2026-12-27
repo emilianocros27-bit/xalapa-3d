@@ -16,6 +16,7 @@ const LUGARES := {
 	"iglesia_el_calvario": preload("res://landmarks/iglesia_el_calvario.gd"),
 	"el_beaterio": preload("res://landmarks/el_beaterio.gd"),
 	"escuela_rebsamen": preload("res://landmarks/escuela_rebsamen.gd"),
+	"comision_geografica": preload("res://landmarks/comision_geografica.gd"),
 	"centro_recreativo": preload("res://landmarks/centro_recreativo.gd"),
 	"colegio_preparatorio": preload("res://landmarks/colegio_preparatorio.gd"),
 	"parque_juarez": preload("res://landmarks/parque_juarez.gd"),

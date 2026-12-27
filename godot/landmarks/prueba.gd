@@ -73,6 +73,14 @@ const VISTAS := {
 		["patio", Vector3(9.5, 1.6, -25.0), Vector3(-1, 3.2, -10)],
 		["aerea", Vector3(-14, 27, 24), Vector3(2, 1, -18)],
 	],
+	"comision_geografica": [
+		["esquina", Vector3(0.6, 1.7, 13.5), Vector3(0, 5.2, 0)],
+		["puerta", Vector3(-2.6, 1.6, 5.6), Vector3(0.5, 3.0, 0)],
+		["lucio", Vector3(-7.4, 1.5, 2.2), Vector3(-20, 3.6, -14.5)],
+		["norte", Vector3(11.5, 2.0, 1.5), Vector3(17, 4.4, -14)],
+		["remate", Vector3(1.5, 9.5, 9.0), Vector3(0, 9.4, 0)],
+		["aerea", Vector3(6, 34, 34), Vector3(0, 1, -26)],
+	],
 	"museo_antropologia": [
 		["plaza", Vector3(8, 1.7, 44), Vector3(8, 3, 0)],
 		["entrada", Vector3(-9, 1.7, 11), Vector3(12, 3.2, 0)],
