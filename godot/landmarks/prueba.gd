@@ -57,6 +57,14 @@ const VISTAS := {
 		["planta_alta", Vector3(34.8, 5.6, -10), Vector3(16, 1.5, -34)],
 		["aerea", Vector3(38, 25, 6), Vector3(23, 0, -24)],
 	],
+	"el_beaterio": [
+		["calle", Vector3(29.5, 1.7, 8.5), Vector3(14, 4.6, 0)],
+		["portada", Vector3(22.5, 1.5, 7.5), Vector3(22.5, 4.4, 0)],
+		["lateral", Vector3(9.5, 1.2, 6.5), Vector3(9.3, 4.6, 0)],
+		["campanarios", Vector3(16.5, 1.6, 10.5), Vector3(22.8, 11.5, -1)],
+		["detalle", Vector3(16.8, 1.6, 4.2), Vector3(14.2, 5.6, 0)],
+		["aerea", Vector3(4, 24, 22), Vector3(17, 6, -6)],
+	],
 	"museo_antropologia": [
 		["plaza", Vector3(8, 1.7, 44), Vector3(8, 3, 0)],
 		["entrada", Vector3(-9, 1.7, 11), Vector3(12, 3.2, 0)],
