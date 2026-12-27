@@ -32,9 +32,8 @@ void vertex() {
 	vec3 orilla = 1.0 - smoothstep(0.38, 0.5, abs(p - centro) / caja);
 	ver = clamp(0.0022 / ancho * 2.2, 0.12, 1.0) * orilla.x * orilla.y * orilla.z;
 	ver *= smoothstep(0.5, 1.2, lejos);
-	int lado_mapa = textureSize(techos, 0).x;
-	ivec2 celda = ivec2(floor(p.xz)) % lado_mapa;
-	celda = (celda + lado_mapa) % lado_mapa;  // el resto de un negativo sale negativo
+	// Con mod() y no con %, que con negativos no está definido en la tarjeta.
+	ivec2 celda = ivec2(mod(floor(p.xz), vec2(textureSize(techos, 0))));
 	bool tapada = p.y < texelFetch(techos, celda, 0).r;
 	if (cual > fuerza || ver <= 0.0 || tapada) {
 		p = ojo;  // todos los vértices en un punto: no se dibuja
