@@ -65,6 +65,14 @@ const VISTAS := {
 		["detalle", Vector3(16.8, 1.6, 4.2), Vector3(14.2, 5.6, 0)],
 		["aerea", Vector3(4, 24, 22), Vector3(17, 6, -6)],
 	],
+	"escuela_rebsamen": [
+		["calle", Vector3(-15, 1.5, 6.2), Vector3(1, 3.6, 0)],
+		["frente", Vector3(3.6, 0.5, 6.6), Vector3(3, 3.6, 0)],
+		["escalinata", Vector3(-1.6, 0.5, 4.0), Vector3(3.6, 2.6, -6)],
+		["portico", Vector3(8.0, 1.6, -1.6), Vector3(1.2, 2.4, -6.5)],
+		["patio", Vector3(9.5, 1.6, -25.0), Vector3(-1, 3.2, -10)],
+		["aerea", Vector3(-14, 27, 24), Vector3(2, 1, -18)],
+	],
 	"museo_antropologia": [
 		["plaza", Vector3(8, 1.7, 44), Vector3(8, 3, 0)],
 		["entrada", Vector3(-9, 1.7, 11), Vector3(12, 3.2, 0)],
