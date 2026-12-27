@@ -15,6 +15,7 @@ const NOMBRES := {
 	"colegio_preparatorio": "Colegio Preparatorio",
 	"el_beaterio": "El Beaterio",
 	"escuela_rebsamen": "Escuela Rébsamen",
+	"comision_geografica": "Antigua Comisión Geográfica",
 	"parque_juarez": "Parque Juárez",
 	"museo_antropologia": "Museo de Antropología",
 	"teatro_del_estado": "Teatro del Estado",

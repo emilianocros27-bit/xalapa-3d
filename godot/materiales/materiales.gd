@@ -45,6 +45,7 @@ const LUGARES := {
 	"tablero_verde": ["obra", {"color": Color("56807a"), "variacion": 0.1, "escurrido": 0.2, "musgo": 0.1}],
 	"caoba": ["obra", {"color": Color("54290f"), "rugoso": 0.5, "grano": 0.0004, "variacion": 0.12, "veta": 0.5}],
 	"moldura_gris": ["obra", {"color": Color("7f8086"), "grano": 0.0008, "variacion": 0.08, "escurrido": 0.28, "musgo": 0.12}],
+	"moldura_perla": ["obra", {"color": Color("a09e9e"), "grano": 0.0008, "variacion": 0.08, "escurrido": 0.28, "musgo": 0.08}],
 	"mosaico_verde": ["obra", {"color": Color("2f8069"), "rugoso": 0.35, "variacion": 0.2, "pieza": Vector2(0.05, 0.05), "junta": 0.003, "hundido": 0.001}],
 	"moldura_blanca": ["obra", {"color": Color("c4c0b5"), "grano": 0.0008, "variacion": 0.07, "escurrido": 0.28, "musgo": 0.12}],
 	"zocalo_rojo": ["obra", {"color": Color("431815"), "rugoso": 0.75, "variacion": 0.16, "escurrido": 0.2, "musgo": 0.25}],
