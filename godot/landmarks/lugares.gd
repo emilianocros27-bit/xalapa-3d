@@ -14,6 +14,7 @@ const LUGARES := {
 	"estadio_xalapeno": preload("res://landmarks/estadio_xalapeno.gd"),
 	"iglesia_san_jose": preload("res://landmarks/iglesia_san_jose.gd"),
 	"iglesia_el_calvario": preload("res://landmarks/iglesia_el_calvario.gd"),
+	"el_beaterio": preload("res://landmarks/el_beaterio.gd"),
 	"centro_recreativo": preload("res://landmarks/centro_recreativo.gd"),
 	"colegio_preparatorio": preload("res://landmarks/colegio_preparatorio.gd"),
 	"parque_juarez": preload("res://landmarks/parque_juarez.gd"),
