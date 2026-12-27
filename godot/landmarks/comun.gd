@@ -10,7 +10,7 @@ const COLORES := {
 	"muro_crema": Color("c2a25f"), "moldura_blanca": Color("c4c0b5"), "zocalo_rojo": Color("431815"),
 	"cupula_roja": Color("5c241b"), "vidrio": Color("14191c"), "madera": Color("2c1a11"),
 	"piedra": Color("3a3835"), "bronce": Color("4a3b22"), "herreria": Color("141416"), "sombra": Color("0d0b0a"),
-	"muro_verde": Color("7d8267"), "toldo_verde": Color("0c4a3a"), "tela_roja": Color("7a1512"), "azotea": Color("5b5650"), "cantera": Color("8a8176"), "placa_concreto": Color("8f8d86"), "muro_durazno": Color("c49c7c"), "mosaico_verde": Color("2f8069"), "muro_naranja": Color("ab5a30"), "muro_ambar": Color("b58c60"), "moldura_ladrillo": Color("96584e"), "muro_arena": Color("bfaa95"), "moldura_canela": Color("6b4a3a"), "muro_cal": Color("c9c6bd"), "laja": Color("55544f"), "muro_mostaza": Color("bd8a2c"), "muro_guinda": Color("5a2233"), "muro_perla": Color("9a9a96"), "muro_almagre": Color("6b3529"), "azulejo_azul": Color("2c4f86"), "moldura_perla": Color("a09e9e"), "moldura_gris": Color("7f8086"),
+	"muro_verde": Color("7d8267"), "toldo_verde": Color("0c4a3a"), "tela_roja": Color("7a1512"), "azotea": Color("5b5650"), "cantera": Color("8a8176"), "placa_concreto": Color("8f8d86"), "muro_durazno": Color("c49c7c"), "mosaico_verde": Color("2f8069"), "muro_naranja": Color("ab5a30"), "muro_ambar": Color("b58c60"), "moldura_ladrillo": Color("96584e"), "muro_arena": Color("bfaa95"), "moldura_canela": Color("6b4a3a"), "muro_cal": Color("c9c6bd"), "laja": Color("55544f"), "muro_mostaza": Color("bd8a2c"), "muro_guinda": Color("5a2233"), "muro_perla": Color("9a9a96"), "muro_limon": Color("7a9e24"), "moldura_morada": Color("4f3f6e"), "muro_almagre": Color("6b3529"), "azulejo_azul": Color("2c4f86"), "moldura_perla": Color("a09e9e"), "moldura_gris": Color("7f8086"),
 	"marmol": Color("b5a78f"), "muro_coral": Color("b5635e"), "muro_carmin": Color("963f3b"), "hoja_maceta": Color("2f4a1e"), "laton": Color("8a6d35"), "hierro_verde": Color("26352f"), "tablero_verde": Color("56807a"), "caoba": Color("54290f"),
 	"cortina": Color("82868a"), "tinaco": Color("1b1b1d"),
 	"poste": Color("77746c"), "cable": Color("0c0c0d"), "farol": Color("ddd6bd"), "llanta": Color("101011"),
@@ -212,6 +212,63 @@ func letrero(material: String, texto: String, centro: Vector3, alto: float, grue
 func copa(material: String, p: Vector3, alto := 1.0) -> void:
 	tornear(material, PackedVector2Array([Vector2(0.2, 0.0), Vector2(0.2, 0.12), Vector2(0.08, 0.22), Vector2(0.24, 0.6), Vector2(0.17, 0.72), Vector2(0.0, 1.0)]
 		.map(func(v: Vector2) -> Vector2: return v * alto)), p, 6)
+
+
+## Casas sencillas: muros, azotea y ventanas donde ninguna otra estorba. Cada una es
+## [material, base, altura, planta (x, fondo, x, fondo…)]. `tope` recibe un punto
+## (x, fondo) y da la altura desde la que ahí puede haber ventanas.
+func casas(lista: Array[Array], detalle: bool, tope: Callable) -> void:
+	var plantas: Array[PackedVector2Array] = []
+	for casa in lista:
+		var planta := PackedVector2Array()
+		for k in range(0, casa[3].size(), 2):
+			planta.append(Vector2(casa[3][k], casa[3][k + 1]))
+		plantas.append(planta)
+	for i in lista.size():
+		var casa := lista[i]
+		var planta := plantas[i]
+		var base: float = casa[1]
+		var alto: float = casa[2]
+		lugar = Transform3D.IDENTITY
+		levantar(casa[0], planta, base - 2.0, alto)
+		for dentro in Geometry2D.offset_polygon(planta, -0.22):
+			levantar("azotea" if i % 3 else "teja", dentro, alto - 0.1, alto + 0.03)
+		if detalle and i % 2 == 0:
+			var c := Vector2.ZERO
+			for p in planta:
+				c += p / planta.size()
+			tornear("tinaco", PackedVector2Array([Vector2(0.5, 0.0), Vector2(0.55, 1.0), Vector2(0.25, 1.3), Vector2(0.0, 1.35)]), Vector3(c.x, alto + 0.03, -c.y), 10)
+		for k in planta.size():
+			var a := planta[k]
+			var b := planta[(k + 1) % planta.size()]
+			var largo := a.distance_to(b)
+			if largo < 3.0:
+				continue
+			var rumbo := (b - a) / largo
+			var afuera := Vector2(rumbo.y, -rumbo.x)
+			if Geometry2D.is_point_in_polygon((a + b) / 2.0 + afuera * 0.1, planta):
+				afuera = -afuera
+				rumbo = -rumbo
+				a = b
+			lugar = Transform3D(Basis(Vector3(rumbo.x, 0, -rumbo.y), Vector3.UP, Vector3(afuera.x, 0, -afuera.y)), Vector3(a.x, 0, -a.y))
+			var n := maxi(1, int(largo / 3.4))
+			for q in n:
+				var x := (q + 0.5) * largo / n
+				var punto := a + rumbo * x + afuera * 0.8
+				var desde := maxf(base + 0.6, tope.call(punto))
+				for j in lista.size():
+					if j != i and Geometry2D.is_point_in_polygon(punto, plantas[j]):
+						desde = maxf(desde, float(lista[j][2]) + 0.4)
+				var y := alto - 2.3
+				while y > desde:
+					var claro := 0.55 if (i + q) % 2 else 0.7
+					if detalle:
+						caja("moldura_blanca", Vector3(x - claro - 0.1, y - 0.12, -0.02), Vector3(x + claro + 0.1, y, 0.12))
+						caja("herreria", Vector3(x - 0.025, y, 0.0), Vector3(x + 0.025, y + 1.3, 0.05))
+						cuadro("moldura_blanca", Vector3(x - claro - 0.09, y, 0.015), Vector3(x + claro + 0.09, y, 0.015), Vector3(x + claro + 0.09, y + 1.39, 0.015), Vector3(x - claro - 0.09, y + 1.39, 0.015))
+					cuadro("vidrio", Vector3(x - claro, y, 0.03), Vector3(x + claro, y, 0.03), Vector3(x + claro, y + 1.3, 0.03), Vector3(x - claro, y + 1.3, 0.03))
+					y -= 2.9
+	lugar = Transform3D.IDENTITY
 
 
 ## Crea la malla. Usa `materiales` por nombre y color liso en lo que falte.

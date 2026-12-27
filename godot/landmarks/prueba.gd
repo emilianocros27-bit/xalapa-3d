@@ -105,6 +105,14 @@ const VISTAS := {
 		["bajada", Vector3(2.2, 15.5, -66), Vector3(-0.5, 5, -25)],
 		["aerea", Vector3(-12, 40, 38), Vector3(8, 6, -22)],
 	],
+	"asilo_sayago": [
+		["frente", Vector3(0.6, 1.8, 8.3), Vector3(0.2, 4.2, 0)],
+		["subida", Vector3(12.5, 0.6, 8.6), Vector3(-2.5, 4.3, -0.5)],
+		["portada", Vector3(-2.6, 2.1, 5.4), Vector3(0.6, 3.0, 0)],
+		["balcon", Vector3(5.2, 5.9, 5.0), Vector3(-1.5, 6.2, 0)],
+		["bajada", Vector3(-17, 2.7, 8.0), Vector3(4, 3.6, 1.0)],
+		["aerea", Vector3(18, 26, 30), Vector3(-4, 1, -10)],
+	],
 	"museo_antropologia": [
 		["plaza", Vector3(8, 1.7, 44), Vector3(8, 3, 0)],
 		["entrada", Vector3(-9, 1.7, 11), Vector3(12, 3.2, 0)],

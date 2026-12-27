@@ -48,6 +48,8 @@ const LUGARES := {
 	"moldura_perla": ["obra", {"color": Color("a09e9e"), "grano": 0.0008, "variacion": 0.08, "escurrido": 0.28, "musgo": 0.08}],
 	"muro_cal": ["obra", {"color": Color("c9c6bd"), "variacion": 0.1, "escurrido": 0.35, "musgo": 0.18}],
 	"muro_almagre": ["obra", {"color": Color("6b3529"), "variacion": 0.14, "escurrido": 0.25, "musgo": 0.15}],
+	"muro_limon": ["obra", {"color": Color("7a9e24"), "variacion": 0.1, "escurrido": 0.22, "musgo": 0.1}],
+	"moldura_morada": ["obra", {"color": Color("4f3f6e"), "variacion": 0.1, "escurrido": 0.2, "musgo": 0.08}],
 	"muro_mostaza": ["obra", {"color": Color("bd8a2c"), "variacion": 0.1, "escurrido": 0.22, "musgo": 0.1}],
 	"muro_guinda": ["obra", {"color": Color("5a2233"), "variacion": 0.12, "escurrido": 0.2, "musgo": 0.08}],
 	"muro_perla": ["obra", {"color": Color("9a9a96"), "variacion": 0.14, "escurrido": 0.4, "musgo": 0.2}],
