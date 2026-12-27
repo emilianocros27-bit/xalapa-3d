@@ -16,6 +16,7 @@ const CAMINATAS := {
 	"el_beaterio": [Vector3(22.5, -0.32, 4), Vector3(22.5, 0, -20), Vector2(0.0, 0.45)],
 	"escuela_rebsamen": [Vector3(3, -1.32, 0.8), Vector3(3, 0, -30), Vector2(-0.03, -37.7)],
 	"xallitic": [Vector3(13.5, 0, 8), Vector3(13.5, 0, 30), Vector2(0.96, 19.2)],
+	"escalinata_xallitic": [Vector3(-2.2, 5.76, -32.5), Vector3(-2.2, 0, -120), Vector2(13.6, -64.5)],
 	"pinacoteca_diego_rivera": [Vector3(1.875, -0.6, 9), Vector3(1.875, 0, -30), Vector2(0.0, -20.2)],
 	"centro_recreativo": [Vector3(27.2, -0.85, 3), Vector3(27.2, 0, -30), Vector2(0.0, -23.2)],
 	"colegio_preparatorio": [Vector3(24.4, -0.5, 4), Vector3(24.4, 0, -30), Vector2(0.0, -12.7)],

@@ -97,6 +97,14 @@ const VISTAS := {
 		["piletas", Vector3(3.4, 1.7, -0.9), Vector3(13, 0.6, -3.6)],
 		["aerea", Vector3(22, 27, 34), Vector3(-7, 1, 2)],
 	],
+	"escalinata_xallitic": [
+		["pie", Vector3(-1.8, 1.4, 7.2), Vector3(-0.2, 4.6, -20)],
+		["desde_el_puente", Vector3(-3.5, 8.2, 20), Vector3(3.5, 3.4, -10)],
+		["amarillo", Vector3(4.5, 1.2, 14), Vector3(11, 4.2, 0)],
+		["subida", Vector3(-2.3, 6.1, -27.0), Vector3(0.2, 9.4, -48)],
+		["bajada", Vector3(2.2, 15.5, -66), Vector3(-0.5, 5, -25)],
+		["aerea", Vector3(-12, 40, 38), Vector3(8, 6, -22)],
+	],
 	"museo_antropologia": [
 		["plaza", Vector3(8, 1.7, 44), Vector3(8, 3, 0)],
 		["entrada", Vector3(-9, 1.7, 11), Vector3(12, 3.2, 0)],

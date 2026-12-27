@@ -18,6 +18,7 @@ const NOMBRES := {
 	"comision_geografica": "Antigua Comisión Geográfica",
 	"palacio_episcopal": "Antiguo Palacio Episcopal",
 	"xallitic": "Xallitic",
+	"escalinata_xallitic": "Escalinata de Xallitic",
 	"parque_juarez": "Parque Juárez",
 	"museo_antropologia": "Museo de Antropología",
 	"teatro_del_estado": "Teatro del Estado",
