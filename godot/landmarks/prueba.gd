@@ -48,6 +48,15 @@ const VISTAS := {
 		["sala", Vector3(30, 1.6, -21), Vector3(18, 1.8, -12)],
 		["aerea", Vector3(27, 17, 9), Vector3(13.5, 1, -11)],
 	],
+	"colegio_preparatorio": [
+		["fachada", Vector3(39, 1.9, 4.6), Vector3(24, 3.4, -1)],
+		["portada", Vector3(28.6, 1.6, 4.8), Vector3(23.9, 3.9, 0)],
+		["patio", Vector3(33.5, 1.7, -36.5), Vector3(20, -0.6, -14)],
+		["corredor", Vector3(11.4, 1.6, -36), Vector3(16, 0.8, -12)],
+		["escalera", Vector3(24.4, -1.8, -27), Vector3(24.4, 0.3, -11)],
+		["planta_alta", Vector3(34.8, 5.6, -10), Vector3(16, 1.5, -34)],
+		["aerea", Vector3(38, 25, 6), Vector3(23, 0, -24)],
+	],
 	"museo_antropologia": [
 		["plaza", Vector3(8, 1.7, 44), Vector3(8, 3, 0)],
 		["entrada", Vector3(-9, 1.7, 11), Vector3(12, 3.2, 0)],

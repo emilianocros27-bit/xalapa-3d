@@ -15,6 +15,7 @@ const CAMINATAS := {
 	"iglesia_san_jose": [Vector3(8.7, -2.9, 24), Vector3(8.7, 0, -20), Vector2(0.0, 0.5)],
 	"pinacoteca_diego_rivera": [Vector3(1.875, -0.6, 9), Vector3(1.875, 0, -30), Vector2(0.0, -20.2)],
 	"centro_recreativo": [Vector3(27.2, -0.85, 3), Vector3(27.2, 0, -30), Vector2(0.0, -23.2)],
+	"colegio_preparatorio": [Vector3(24.4, -0.5, 4), Vector3(24.4, 0, -30), Vector2(0.0, -12.7)],
 	"tlaqna": [Vector3(10, -4.4, 22.4), Vector3(10, 0, -20), Vector2(0.0, -7.7)],
 	"casa_del_lago": [Vector3(-16.7, 0.0, 4.8), Vector3(-34.65, 0, -7.2), Vector2(5.5, -7.0)],
 	"rectoria_uv": [Vector3(-18, -0.25, -45), Vector3(0, 0, -45), Vector2(1.5, -45.0)],

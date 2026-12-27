@@ -12,6 +12,7 @@ const NOMBRES := {
 	"estadio_xalapeno": "Estadio Xalapeño",
 	"iglesia_san_jose": "Iglesia de San José",
 	"centro_recreativo": "Centro Recreativo Xalapeño",
+	"colegio_preparatorio": "Colegio Preparatorio",
 	"parque_juarez": "Parque Juárez",
 	"museo_antropologia": "Museo de Antropología",
 	"teatro_del_estado": "Teatro del Estado",
