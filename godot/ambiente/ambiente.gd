@@ -13,8 +13,22 @@ const LADO_RELIEVE := 512
 const LINEAS_COMPLETAS := 1200
 const ESCALA_GRANDE := 0.77
 
+const FUERZA_OCLUSION := 2.4
+## Metros de la cámara sobre el suelo. Desde arriba la oclusión casi no se ve y
+## cuesta más de 2 ms por cuadro: se desvanece entre estas alturas y se apaga.
+const OCLUSION_COMPLETA := 30.0
+const SIN_OCLUSION := 45.0
+## Lo que hay que bajar para prenderla otra vez, y no estar cambiando en la orilla.
+const MARGEN_OCLUSION := 2.0
+
 ## Material de los bancos de neblina.
 var neblina: ShaderMaterial
+
+var _entorno: Environment
+## Alturas reducidas de `seguir_relieve`; vacío si no hay.
+var _alturas := PackedFloat32Array()
+var _columnas := 0
+var _zona := Rect2()
 
 
 func _ready() -> void:
@@ -23,6 +37,35 @@ func _ready() -> void:
 	_crear_neblina()
 	_ajustar_escala()
 	get_viewport().size_changed.connect(_ajustar_escala)
+
+
+func _process(_delta: float) -> void:
+	var camara := get_viewport().get_camera_3d()
+	if camara and _alturas:
+		_ajustar_oclusion(_sobre_suelo(camara.global_position))
+
+
+## Fuerza de la oclusión, de 0 a 1, a `metros` sobre el suelo.
+static func fuerza_oclusion(metros: float) -> float:
+	return 1.0 - smoothstep(OCLUSION_COMPLETA, SIN_OCLUSION, metros)
+
+
+func _ajustar_oclusion(metros: float) -> void:
+	var tope := SIN_OCLUSION if _entorno.ssao_enabled else SIN_OCLUSION - MARGEN_OCLUSION
+	var prendida := metros < tope
+	if prendida != _entorno.ssao_enabled:
+		_entorno.ssao_enabled = prendida
+	var fuerza := FUERZA_OCLUSION * fuerza_oclusion(metros)
+	if prendida and not is_equal_approx(fuerza, _entorno.ssao_intensity):
+		_entorno.ssao_intensity = fuerza
+
+
+## Metros de `p` sobre el relieve reducido. Fuera del mapa toma la orilla.
+func _sobre_suelo(p: Vector3) -> float:
+	var filas := _alturas.size() / _columnas
+	var c := clampi(int((p.x - _zona.position.x) / _zona.size.x * _columnas), 0, _columnas - 1)
+	var f := clampi(int((p.z - _zona.position.y) / _zona.size.y * filas), 0, filas - 1)
+	return p.y - _alturas[f * _columnas + c]
 
 
 static func escala_3d(lineas: int) -> float:
@@ -93,7 +136,7 @@ func _crear_entorno() -> void:
 
 	e.ssao_enabled = true
 	e.ssao_radius = 1.6
-	e.ssao_intensity = 2.4
+	e.ssao_intensity = FUERZA_OCLUSION
 	e.ssao_power = 1.4
 	e.ssao_light_affect = 0.12
 
@@ -120,6 +163,7 @@ func _crear_entorno() -> void:
 
 	var mundo := WorldEnvironment.new()
 	mundo.environment = e
+	_entorno = e
 	add_child(mundo)
 
 
@@ -167,7 +211,10 @@ func seguir_relieve(carpeta: String) -> bool:
 	var paso: float = d.paso * salto
 	neblina.set_shader_parameter("relieve", ImageTexture.create_from_image(imagen))
 	# Las muestras están en el centro de cada pixel.
-	neblina.set_shader_parameter("zona", Vector4(d.x0 - paso / 2.0, d.z0 - paso / 2.0, columnas * paso, filas * paso))
+	_zona = Rect2(d.x0 - paso / 2.0, d.z0 - paso / 2.0, columnas * paso, filas * paso)
+	neblina.set_shader_parameter("zona", Vector4(_zona.position.x, _zona.position.y, _zona.size.x, _zona.size.y))
+	_alturas = valores
+	_columnas = columnas
 	return true
 
 
