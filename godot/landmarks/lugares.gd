@@ -18,6 +18,7 @@ const LUGARES := {
 	"escuela_rebsamen": preload("res://landmarks/escuela_rebsamen.gd"),
 	"comision_geografica": preload("res://landmarks/comision_geografica.gd"),
 	"palacio_episcopal": preload("res://landmarks/palacio_episcopal.gd"),
+	"xallitic": preload("res://landmarks/xallitic.gd"),
 	"centro_recreativo": preload("res://landmarks/centro_recreativo.gd"),
 	"colegio_preparatorio": preload("res://landmarks/colegio_preparatorio.gd"),
 	"parque_juarez": preload("res://landmarks/parque_juarez.gd"),
