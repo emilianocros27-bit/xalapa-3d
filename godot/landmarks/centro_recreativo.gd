@@ -188,7 +188,7 @@ static func _muros(o: Obra, detalle: bool) -> void:
 		o.extruir(BAJO, orilla, 0.0, 0.025)
 		o.lugar = Transform3D.IDENTITY
 	# Lo que va sobre la puerta.
-	_lienzo(o, MURO, Vector2(PUERTA - medio, 0), Vector2(PUERTA + medio, 0), 2.4, 0.5)
+	_lienzo(o, MURO, Vector2(PUERTA - medio, 0), Vector2(PUERTA + medio, 0), 2.6, 0.45)
 	if detalle:
 		# Bajada de agua en la esquina.
 		_sobre(o, A, B)
@@ -284,16 +284,16 @@ static func _piso(o: Obra) -> void:
 	var p := PATIO
 	var alto := -0.3
 	# Corredores y sala, en franjas alrededor del patio.
-	o.levantar("piedra", _planta(IZQ, FRENTE, SALA, p.position.y), alto, 0.0)
-	o.levantar("piedra", _planta(IZQ, p.end.y, SALA, FONDO), alto, 0.0)
-	o.levantar("piedra", _planta(IZQ, p.position.y, p.position.x, p.end.y), alto, 0.0)
-	o.levantar("piedra", _planta(p.end.x, p.position.y, SALA, p.end.y), alto, 0.0)
-	o.levantar("piedra", PackedVector2Array([Vector2(SALA, FRENTE), Vector2(32.8, FRENTE), Vector2(33.1, FONDO), Vector2(SALA, FONDO)]), alto, 0.0)
+	o.levantar("cantera", _planta(IZQ, FRENTE, SALA, p.position.y), alto, 0.0)
+	o.levantar("cantera", _planta(IZQ, p.end.y, SALA, FONDO), alto, 0.0)
+	o.levantar("cantera", _planta(IZQ, p.position.y, p.position.x, p.end.y), alto, 0.0)
+	o.levantar("cantera", _planta(p.end.x, p.position.y, SALA, p.end.y), alto, 0.0)
+	o.levantar("cantera", PackedVector2Array([Vector2(SALA, FRENTE), Vector2(32.8, FRENTE), Vector2(33.1, FONDO), Vector2(SALA, FONDO)]), alto, 0.0)
 	o.levantar("cantera", _planta(p.position.x, p.position.y, p.end.x, p.end.y), alto - ESCALON_PATIO, -ESCALON_PATIO)
 	# Zaguán: del umbral al piso, en cuatro escalones.
 	var izq := PUERTA - 1.7
 	var der := PUERTA + 1.7
-	o.levantar("piedra", _planta(izq, 0.5, der, 3.2), CIMIENTO, UMBRAL)
+	o.levantar("cantera", _planta(izq, 0.5, der, 3.2), CIMIENTO, UMBRAL)
 	for k in 4:
 		var f := 3.2 + 0.35 * k
 		o.levantar("cantera", _planta(izq, f, der, f + 0.35 if k < 3 else FRENTE), CIMIENTO, UMBRAL * (1.0 - (k + 1) / 4.0))

@@ -11,7 +11,7 @@ const COLORES := {
 	"cupula_roja": Color("5c241b"), "vidrio": Color("14191c"), "madera": Color("2c1a11"),
 	"piedra": Color("3a3835"), "bronce": Color("4a3b22"), "herreria": Color("141416"), "sombra": Color("0d0b0a"),
 	"muro_verde": Color("7d8267"), "toldo_verde": Color("0c4a3a"), "tela_roja": Color("7a1512"), "azotea": Color("5b5650"), "cantera": Color("8a8176"), "placa_concreto": Color("8f8d86"), "muro_durazno": Color("c49c7c"), "mosaico_verde": Color("2f8069"), "muro_naranja": Color("ab5a30"), "moldura_gris": Color("7f8086"),
-	"marmol": Color("b5a78f"), "muro_coral": Color("bf4a49"), "muro_carmin": Color("8c2422"), "hoja_maceta": Color("2f4a1e"), "laton": Color("8a6d35"),
+	"marmol": Color("b5a78f"), "muro_coral": Color("b5635e"), "muro_carmin": Color("963f3b"), "hoja_maceta": Color("2f4a1e"), "laton": Color("8a6d35"),
 	"cortina": Color("82868a"), "tinaco": Color("1b1b1d"),
 	"poste": Color("77746c"), "cable": Color("0c0c0d"), "farol": Color("ddd6bd"), "llanta": Color("101011"),
 }
