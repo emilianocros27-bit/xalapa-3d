@@ -1,0 +1,19 @@
+{
+  "tarea": "lluvia-y-efectos",
+  "autor": "felix",
+  "rutas": [
+    "GRAFICOS.md",
+    "godot/ambiente/ambiente.gd",
+    "godot/ambiente/cielo.gdshader",
+    "godot/efectos",
+    "godot/materiales/adoquin.gdshader",
+    "godot/materiales/asfalto.gdshader",
+    "godot/materiales/concreto.gdshader",
+    "godot/materiales/materiales.gd",
+    "godot/materiales/ondas.gdshaderinc",
+    "godot/materiales/pruebas.gd",
+    "godot/visor/principal.gd",
+    "godot/visor/pruebas.gd"
+  ],
+  "desde": "2026-12-27 20:29 UTC"
+}
