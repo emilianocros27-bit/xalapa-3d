@@ -1,9 +1,0 @@
-{
-  "tarea": "centro-recreativo-comun",
-  "autor": "felix",
-  "rutas": [
-    "godot/landmarks/comun.gd",
-    "godot/materiales/materiales.gd"
-  ],
-  "desde": "2026-12-27 02:03 UTC"
-}
