@@ -62,9 +62,10 @@ ha probado en un teléfono.
 | Herramienta | Versión | Licencia | Móvil | Uso |
 |---|---|---|---|---|
 | [Godot](https://godotengine.org) | 4.8 | MIT | Sí | Motor |
+| Mallas y shaders de Godot | Integrados | MIT | Sí | Lluvia y ondas en los charcos |
 | Jolt Physics | Integrado en Godot | MIT | Sí | Física; es el predeterminado en proyectos nuevos |
 | [Terrain3D](https://github.com/TokisanGames/Terrain3D) | 1.1.0 | MIT | Experimental | Terreno principal. Admite Godot 4.5 a 4.8 |
-| [Effekseer](https://github.com/effekseer/EffekseerForGodot4) | 1.80.5.1 | MIT | Compila para Android e iOS | Lluvia, salpicaduras, hojas, humo. Falta probarlo en Godot 4.8 |
+| [Effekseer](https://github.com/effekseer/EffekseerForGodot4) | 1.80.5.1 | MIT | Compila para Android e iOS | Hojas y humo. Falta probarlo en Godot 4.8 |
 | Navegación de Godot (Recast) | Integrada | MIT | Sí | Peatones |
 | [ambientCG](https://ambientcg.com), [Poly Haven](https://polyhaven.com) | n/a | CC0 | n/a | Texturas |
 | [Mixamo](https://www.mixamo.com) | n/a | Términos de Adobe | n/a | Animación de peatones: caminar, pendiente, escaleras |
