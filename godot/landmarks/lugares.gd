@@ -24,6 +24,7 @@ const LUGARES := {
 	"centro_recreativo": preload("res://landmarks/centro_recreativo.gd"),
 	"colegio_preparatorio": preload("res://landmarks/colegio_preparatorio.gd"),
 	"parque_juarez": preload("res://landmarks/parque_juarez.gd"),
+	"parque_los_berros": preload("res://landmarks/parque_los_berros.gd"),
 	"pinacoteca_diego_rivera": preload("res://landmarks/pinacoteca_diego_rivera.gd"),
 	"museo_antropologia": preload("res://landmarks/museo_antropologia.gd"),
 	"teatro_del_estado": preload("res://landmarks/teatro_del_estado.gd"),

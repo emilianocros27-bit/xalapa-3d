@@ -113,6 +113,14 @@ const VISTAS := {
 		["bajada", Vector3(-17, 2.7, 8.0), Vector3(4, 3.6, 1.0)],
 		["aerea", Vector3(18, 26, 30), Vector3(-4, 1, -10)],
 	],
+	"parque_los_berros": [
+		["kiosco", Vector3(1.5, 1.7, 11.5), Vector3(0, 3.4, 0)],
+		["puerta", Vector3(8.5, 1.7, 7.5), Vector3(0, 3.0, 0)],
+		["techo", Vector3(-1.6, 1.6, 6.2), Vector3(0.4, 5.6, 0)],
+		["hidalgo", Vector3(4.6, 4.3, 115.5), Vector3(6.0, 6.7, 107)],
+		["estatua", Vector3(4.4, 5.6, 111.6), Vector3(6.1, 8.9, 107)],
+		["aerea", Vector3(9, 11, 12.5), Vector3(-1.5, 2, -2)],
+	],
 	"museo_antropologia": [
 		["plaza", Vector3(8, 1.7, 44), Vector3(8, 3, 0)],
 		["entrada", Vector3(-9, 1.7, 11), Vector3(12, 3.2, 0)],

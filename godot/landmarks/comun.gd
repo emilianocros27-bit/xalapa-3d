@@ -193,6 +193,30 @@ func barra(material: String, a: Vector3, b: Vector3, ancho: float, alto: float) 
 	lugar = antes
 
 
+## Tubo a lo largo de `camino`, con un radio por punto.
+func tubo(material: String, camino: PackedVector3Array, radios: PackedFloat32Array, lados: int) -> void:
+	var anillos := []
+	for k in camino.size():
+		var t := (camino[mini(k + 1, camino.size() - 1)] - camino[maxi(k - 1, 0)]).normalized()
+		var s := (t.cross(Vector3.UP) if absf(t.y) < 0.999 else Vector3.RIGHT).normalized()
+		anillos.append([s, s.cross(t)])
+	for k in camino.size() - 1:
+		for l in lados:
+			var p: Array[Vector3] = []
+			var n: Array[Vector3] = []
+			for e: Vector2i in [Vector2i(k, l), Vector2i(k, l + 1), Vector2i(k + 1, l + 1), Vector2i(k + 1, l)]:
+				var g := TAU * e.y / lados
+				var afuera: Vector3 = anillos[e.x][0] * cos(g) + anillos[e.x][1] * sin(g)
+				n.append(afuera)
+				p.append(camino[e.x] + afuera * radios[e.x])
+			if (p[1] - p[0]).cross(p[2] - p[0]).dot(n[0]) > 0.0:
+				tri(material, p[0], p[1], p[2], [n[0], n[1], n[2]])
+				tri(material, p[0], p[2], p[3], [n[0], n[2], n[3]])
+			else:
+				tri(material, p[0], p[2], p[1], [n[0], n[2], n[1]])
+				tri(material, p[0], p[3], p[2], [n[0], n[3], n[2]])
+
+
 ## Letras de bulto centradas en `centro`, de cara a quien mira.
 func letrero(material: String, texto: String, centro: Vector3, alto: float, grueso := 0.05) -> void:
 	var letras := TextMesh.new()
