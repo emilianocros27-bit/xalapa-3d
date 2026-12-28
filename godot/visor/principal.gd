@@ -6,6 +6,8 @@ extends Node3D
 ##   godot --path godot -- --medir=CARPETA
 ## Para abrir el bloque inventado aunque haya ciudad:
 ##   godot --path godot -- --bloque-prueba
+## Para empezar con lluvia, de 0 a 1:
+##   godot --path godot -- --lluvia=1
 
 const Medicion := preload("res://visor/medicion.gd")
 const BloquePrueba := preload("res://visor/bloque_prueba/bloque_prueba.gd")
@@ -14,11 +16,12 @@ const Lugares := preload("res://landmarks/lugares.gd")
 const Naturaleza := preload("res://naturaleza/naturaleza.gd")
 const Materiales := preload("res://materiales/materiales.gd")
 const Viajes := preload("res://visor/viajes.gd")
+const Lluvia := preload("res://efectos/lluvia.gd")
 
 const AYUDA := """WASD mover   Ratón mirar   Shift rápido
 E / Q subir y bajar (volando)   Espacio saltar (caminando)
 F volar o caminar   N / B lugar siguiente o anterior
-H ocultar ayuda   Esc soltar ratón"""
+L lluvia   H ocultar ayuda   Esc soltar ratón"""
 
 ## Carpeta con la ciudad generada. Vacía: siempre el bloque inventado.
 var salida := ProjectSettings.globalize_path("res://").path_join("../salida").simplify_path()
@@ -27,6 +30,7 @@ var salida := ProjectSettings.globalize_path("res://").path_join("../salida").si
 var _cargador: Cargador
 var _bloque: BloquePrueba
 var _naturaleza: Naturaleza
+var _lluvia: Lluvia
 
 @onready var _ambiente := $Ambiente
 @onready var _camara := $Camara
@@ -44,7 +48,14 @@ func _ready() -> void:
 		_abrir_ciudad()
 	else:
 		_abrir_bloque()
+	_lluvia = Lluvia.new()
+	_lluvia.name = "Lluvia"
+	_lluvia.ambiente = _ambiente
+	add_child(_lluvia)
 	for argumento in OS.get_cmdline_user_args():
+		if argumento.begins_with("--lluvia="):
+			_lluvia.objetivo = clampf(argumento.trim_prefix("--lluvia=").to_float(), 0.0, 1.0)
+			_lluvia.poner(_lluvia.objetivo)
 		if argumento.begins_with("--medir="):
 			_texto.hide()
 			var medicion := Medicion.new()
@@ -91,7 +102,7 @@ func sobre_suelo(x: float, z: float, sobre: float) -> Vector3:
 
 func _process(_delta: float) -> void:
 	var modo := "Volando" if _camara.volando else "Caminando"
-	_texto.text = "%d FPS   %s   %s" % [Engine.get_frames_per_second(), modo, _lugar]
+	_texto.text = "%d FPS   %s   %s   %s" % [Engine.get_frames_per_second(), modo, Lluvia.nombre(_lluvia.objetivo), _lugar]
 	if _con_ayuda:
 		_texto.text += "\n" + AYUDA
 
@@ -102,6 +113,8 @@ func _unhandled_key_input(evento: InputEvent) -> void:
 	match evento.physical_keycode:
 		KEY_H:
 			_con_ayuda = not _con_ayuda
+		KEY_L:
+			_lluvia.siguiente()
 		KEY_N:
 			viajar(_parada + 1)
 		KEY_B:

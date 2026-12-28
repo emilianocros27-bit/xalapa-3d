@@ -5,6 +5,11 @@ const ALTURA_SOL := 13.0   # grados sobre el horizonte
 const RUMBO_SOL := 97.0    # grados desde el norte, hacia el este
 const COLOR_SOL := Color(1.0, 0.79, 0.58)
 
+const ENERGIA_SOL := 2.7
+const COLOR_NIEBLA := Color(0.60, 0.62, 0.65)
+const DENSIDAD_LEJOS := 0.00032  # a 3 km todavía se ve un tercio del color
+const DENSIDAD_CERCA := 0.0012
+
 const CIELO := preload("res://ambiente/cielo.gdshader")
 const NEBLINA := preload("res://ambiente/neblina.gdshader")
 ## Lado mayor de la textura de relieve; la neblina no necesita más detalle.
@@ -25,6 +30,8 @@ const MARGEN_OCLUSION := 2.0
 var neblina: ShaderMaterial
 
 var _entorno: Environment
+var _sol: DirectionalLight3D
+var _cielo: ShaderMaterial
 ## Alturas reducidas de `seguir_relieve`; vacío si no hay.
 var _alturas := PackedFloat32Array()
 var _columnas := 0
@@ -95,7 +102,7 @@ func _crear_sol() -> void:
 	var hacia := Vector3(sin(r) * cos(h), sin(h), -cos(r) * cos(h))
 	sol.basis = Basis.looking_at(-hacia)
 	sol.light_color = COLOR_SOL
-	sol.light_energy = 2.7
+	sol.light_energy = ENERGIA_SOL
 	# Con más, el borde suave (PCSS) se ve como una trama de puntos.
 	sol.light_angular_distance = 0.15
 	sol.light_volumetric_fog_energy = 0.38
@@ -113,6 +120,7 @@ func _crear_sol() -> void:
 	sol.directional_shadow_blend_splits = false
 	# Con el valor normal (20 m) los edificios altos pierden su sombra de cerca.
 	sol.directional_shadow_pancake_size = 200.0
+	_sol = sol
 	add_child(sol)
 
 
@@ -120,6 +128,7 @@ func _crear_entorno() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = CIELO
 	material.set_shader_parameter("ruido", _ruido_2d())
+	_cielo = material
 	var cielo := Sky.new()
 	cielo.sky_material = material
 	cielo.radiance_size = Sky.RADIANCE_SIZE_256
@@ -147,7 +156,7 @@ func _crear_entorno() -> void:
 
 	# Cerca: neblina volumétrica. Lejos: niebla de profundidad con el color del cielo.
 	e.volumetric_fog_enabled = true
-	e.volumetric_fog_density = 0.0012
+	e.volumetric_fog_density = DENSIDAD_CERCA
 	e.volumetric_fog_albedo = Color(0.93, 0.95, 0.97)
 	e.volumetric_fog_anisotropy = 0.42
 	e.volumetric_fog_length = 260.0
@@ -155,8 +164,8 @@ func _crear_entorno() -> void:
 	e.volumetric_fog_ambient_inject = 0.55
 	e.volumetric_fog_sky_affect = 0.25
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.60, 0.62, 0.65)
-	e.fog_density = 0.00032  # a 3 km todavía se ve un tercio del color
+	e.fog_light_color = COLOR_NIEBLA
+	e.fog_density = DENSIDAD_LEJOS
 	e.fog_aerial_perspective = 0.6
 	e.fog_sky_affect = 0.0
 	e.fog_sun_scatter = 0.0
@@ -165,6 +174,16 @@ func _crear_entorno() -> void:
 	mundo.environment = e
 	_entorno = e
 	add_child(mundo)
+
+
+## 0 es el amanecer de siempre y 1 un cielo cerrado de lluvia.
+func nublar(cuanto: float) -> void:
+	_cielo.set_shader_parameter("nublado", cuanto)
+	_sol.light_energy = lerpf(ENERGIA_SOL, 0.04, cuanto)  # sin sombras marcadas
+	_sol.light_color = COLOR_SOL.lerp(Color(0.86, 0.90, 0.95), cuanto)
+	_entorno.fog_light_color = COLOR_NIEBLA.lerp(Color(0.40, 0.43, 0.46), cuanto)
+	_entorno.fog_density = lerpf(DENSIDAD_LEJOS, 0.0010, cuanto)
+	_entorno.volumetric_fog_density = lerpf(DENSIDAD_CERCA, 0.0022, cuanto)
 
 
 func _crear_neblina() -> void:

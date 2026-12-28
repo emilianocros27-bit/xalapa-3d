@@ -1,5 +1,6 @@
 shader_type spatial;
 #include "res://materiales/comun.gdshaderinc"
+#include "res://materiales/ondas.gdshaderinc"
 // Concreto colado en losas: arroyo, banqueta, andador, escalones y guarnición.
 
 uniform vec3 claro : source_color = vec3(0.5, 0.49, 0.46);
@@ -37,5 +38,6 @@ void fragment() {
 		ROUGHNESS = mix(ROUGHNESS, mix(mix(0.88, 0.50, m.y * 0.8), 0.06, m.x), cerca);
 		SPECULAR = mix(0.3, 0.5, m.x);
 		NORMAL = normalize(mix(NORMAL, mix(relieve(VERTEX, NORMAL, grano * 0.002 - junta * 0.010), NORMAL, m.x * 0.96), cerca));
+		NORMAL = ondas(NORMAL, p, m.x * cerca * detalle(p, 0.12), VIEW_MATRIX);
 	}
 }
