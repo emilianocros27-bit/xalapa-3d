@@ -46,6 +46,7 @@ func _initialize() -> void:
 	_revisar(antes == despues, "al escampar la luz vuelve exactamente a como estaba")
 	_revisar(asfalto.get_shader_parameter("agua") == Lluvia.AGUA_NORMAL and asfalto.get_shader_parameter("lluvia") == 0.0, "y el suelo también")
 	await _techo(lluvia)
+	await _arboles(lluvia)
 	print("PRUEBAS: %s" % ("bien" if _fallas == 0 else "%d fallas" % _fallas))
 	quit(mini(_fallas, 1))
 
@@ -78,6 +79,41 @@ func _techo(lluvia: Node3D) -> void:
 	for n in 3:
 		await physics_frame
 	_revisar(absf(lluvia.techo(400.0, 0.0) - 4.1) < 0.01, "al viajar se llena de una vez")
+
+
+## Hace de naturaleza.gd.
+class Copas extends Node3D:
+	var copas := PackedVector4Array()
+	var repartos := 0
+
+
+func _arboles(lluvia: Node3D) -> void:
+	var suyos: Array = Lluvia.SALPICADURAS.get_shader_uniform_list().map(func(u: Dictionary) -> String: return u.name)
+	_revisar("ahora" in suyos, "el shader de las salpicaduras compila")
+	var camara := root.get_camera_3d()
+	camara.position = Vector3(400, 6, 0)  # a 2 m de la losa
+	var puntos := {}
+	for n in 60:
+		await physics_frame
+		if n > 2:
+			puntos[lluvia._salpico] = true
+	var bien := puntos.keys().all(func(p: Vector3) -> bool: return absf(p.y - 4.1) < 0.01 and absf(p.x - 400.0) <= 5.0 and absf(p.z) <= 5.0)
+	_revisar(puntos.size() > 30 and bien, "salpica justo sobre el piso: %d" % puntos.size())
+	var arboles := Copas.new()
+	root.add_child(arboles)
+	arboles.copas.append(Vector4(400, 9, 0, 30))
+	arboles.repartos = 1
+	lluvia.naturaleza = arboles
+	for n in 5:
+		await physics_frame
+	var antes: int = lluvia._siguiente
+	for n in 30:
+		await physics_frame
+	var celda := posmod(0, Lluvia.LADO) * Lluvia.LADO + posmod(400, Lluvia.LADO)
+	_revisar(lluvia._tapas[celda] == 9.0 and absf(lluvia.techo(400.0, 0.0) - 4.1) < 0.01, "la copa tapa las gotas y no cuenta como piso")
+	_revisar(lluvia._siguiente == antes, "bajo el árbol no salpica")
+	lluvia.poner(0.0)
+	_revisar(not lluvia.get_node("Salpicaduras").visible, "sin lluvia no hay salpicaduras")
 
 
 func _revisar(condicion: bool, texto: String) -> void:

@@ -77,6 +77,7 @@ func _reparto() -> void:
 	_revisar(nodo.progreso().arboles == 100 and nodo.progreso().faltan == 0, "lee los 100 árboles")
 	_revisar(nodo.progreso().con_detalle == 26, "con detalle solo los que están a menos de 130 m")
 	_revisar(nodo.progreso().estorban == 8, "estorban los troncos a menos de 40 m: %d" % nodo.progreso().estorban)
+	_revisar(nodo.copas.size() == 11 and nodo.copas[2].is_equal_approx(Vector4(10.0, 8.0, -250.0, nodo.copas[2].w)), "anota las copas a menos de 52 m: %d" % nodo.copas.size())
 	await _caminar()
 	camara.position.x = 250.0
 	for k in 3:
@@ -86,6 +87,7 @@ func _reparto() -> void:
 	for k in 3:
 		await process_frame
 	_revisar(nodo.progreso().con_detalle == 0, "lejos no queda ninguno con detalle")
+	_revisar(nodo.copas.is_empty(), "ni quedan copas")
 	_revisar(nodo.progreso().estorban == 0, "lejos ningún tronco estorba")
 	nodo.free()
 	camara.free()

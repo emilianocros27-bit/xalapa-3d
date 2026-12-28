@@ -23,6 +23,8 @@ const PASO := 12.0
 ## Los troncos solo estorban el paso a esta distancia; de sobra para PASO.
 const CHOQUE := 40.0
 const ALTO_CHOQUE := 3.0
+## Hasta aquí se anotan las copas que tapan la lluvia.
+const COPAS := 52.0
 ## Más allá solo se dibuja la mitad de los árboles de cada bloque, y luego nada.
 const MITAD := 1500.0
 const ALCANCE := 3500.0
@@ -30,6 +32,9 @@ const ALCANCE := 3500.0
 const TIEMPO := 0.004
 
 var salida := ""
+## Copas cercanas para la lluvia: x, altura media, z y radio. Cambia en cada reparto.
+var copas := PackedVector4Array()
+var repartos := 0
 
 var _datos := {}  # Vector2i -> PackedFloat32Array
 var _carteles := {}  # Vector2i -> MultiMeshInstance3D
@@ -186,6 +191,8 @@ static func _escribir(a: PackedFloat32Array, i: int, d: PackedFloat32Array, j: i
 ## Pasa a detalle los árboles del círculo y apaga ahí sus carteles.
 func _repartir(aqui: Vector2) -> void:
 	_centro = aqui
+	repartos += 1
+	copas.clear()
 	PhysicsServer3D.body_clear_shapes(_troncos.get_rid())
 	var listas: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
 	for b: Vector2i in _datos:
@@ -206,6 +213,8 @@ func _repartir(aqui: Vector2) -> void:
 				lista.resize(i + FLOTANTES)
 				_escribir(lista, i, d, j, origen, true)
 				listas[tipo] = lista
+				if lejos2 < COPAS * COPAS:
+					copas.append(Vector4(origen.x + d[j], origen.y + d[j + 1] + d[j + 3] * 0.6, origen.z + d[j + 2], _copa(tipo, d[j + 3], d[j + 4]) * 0.85))
 				if lejos2 < CHOQUE * CHOQUE:
 					_estorbar(origen + Vector3(d[j], d[j + 1], d[j + 2]), d[j + 3], _copa(tipo, d[j + 3], d[j + 4]))
 	for k in listas.size():

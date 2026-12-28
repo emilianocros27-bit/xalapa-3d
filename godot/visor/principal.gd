@@ -51,6 +51,7 @@ func _ready() -> void:
 	_lluvia = Lluvia.new()
 	_lluvia.name = "Lluvia"
 	_lluvia.ambiente = _ambiente
+	_lluvia.naturaleza = _naturaleza
 	add_child(_lluvia)
 	for argumento in OS.get_cmdline_user_args():
 		if argumento.begins_with("--lluvia="):
