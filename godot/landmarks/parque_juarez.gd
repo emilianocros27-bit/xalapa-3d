@@ -248,30 +248,6 @@ static func _bola(radio: float, medio_alto: float, pasos: int) -> PackedVector2A
 	return perfil
 
 
-## Tubo a lo largo de `camino`, con un radio por punto.
-static func _tubo(o: Obra, material: String, camino: PackedVector3Array, radios: PackedFloat32Array, lados: int) -> void:
-	var anillos := []
-	for k in camino.size():
-		var t := (camino[mini(k + 1, camino.size() - 1)] - camino[maxi(k - 1, 0)]).normalized()
-		var s := t.cross(Vector3.UP).normalized()
-		anillos.append([s, s.cross(t)])
-	for k in camino.size() - 1:
-		for l in lados:
-			var p: Array[Vector3] = []
-			var n: Array[Vector3] = []
-			for e: Vector2i in [Vector2i(k, l), Vector2i(k, l + 1), Vector2i(k + 1, l + 1), Vector2i(k + 1, l)]:
-				var g := TAU * e.y / lados
-				var afuera: Vector3 = anillos[e.x][0] * cos(g) + anillos[e.x][1] * sin(g)
-				n.append(afuera)
-				p.append(camino[e.x] + afuera * radios[e.x])
-			if (p[1] - p[0]).cross(p[2] - p[0]).dot(n[0]) > 0.0:
-				o.tri(material, p[0], p[1], p[2], [n[0], n[1], n[2]])
-				o.tri(material, p[0], p[2], p[3], [n[0], n[2], n[3]])
-			else:
-				o.tri(material, p[0], p[2], p[1], [n[0], n[2], n[1]])
-				o.tri(material, p[0], p[3], p[2], [n[0], n[3], n[2]])
-
-
 ## Juego infantil: serpiente emplumada con resbaladilla en la boca y la cola
 ## enroscada en postes. Mira a -x.
 static func _quetzalcoatl(o: Obra, detalle: bool) -> void:
@@ -325,10 +301,10 @@ static func _quetzalcoatl(o: Obra, detalle: bool) -> void:
 		var g := PI + TAU * 2.6 * t
 		camino.append(eje + Vector3(1.5 * cos(g), 0.6 + 4.6 * t, 1.5 * sin(g)))
 		radios.append(lerpf(0.5, 0.14, t))
-	_tubo(o, "cantera", camino, radios, 12 if detalle else 5)
+	o.tubo("cantera", camino, radios, 12 if detalle else 5)
 	for k in 5:
 		var g := TAU * k / 5.0
-		_tubo(o, "madera", PackedVector3Array([eje + Vector3(1.25 * cos(g), -1.0, 1.25 * sin(g)), eje + Vector3(0.75 * cos(g), 4.6 + 0.7 * (k % 3), 0.75 * sin(g))]),
+		o.tubo("madera", PackedVector3Array([eje + Vector3(1.25 * cos(g), -1.0, 1.25 * sin(g)), eje + Vector3(0.75 * cos(g), 4.6 + 0.7 * (k % 3), 0.75 * sin(g))]),
 			PackedFloat32Array([0.17, 0.12]), 7 if detalle else 4)
 
 
