@@ -23,6 +23,7 @@ const LUGARES := {
 	"asilo_sayago": preload("res://landmarks/asilo_sayago.gd"),
 	"centro_recreativo": preload("res://landmarks/centro_recreativo.gd"),
 	"colegio_preparatorio": preload("res://landmarks/colegio_preparatorio.gd"),
+	"colegio_de_veracruz": preload("res://landmarks/colegio_de_veracruz.gd"),
 	"parque_juarez": preload("res://landmarks/parque_juarez.gd"),
 	"parque_los_berros": preload("res://landmarks/parque_los_berros.gd"),
 	"pinacoteca_diego_rivera": preload("res://landmarks/pinacoteca_diego_rivera.gd"),
