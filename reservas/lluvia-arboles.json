@@ -1,0 +1,11 @@
+{
+  "tarea": "lluvia-arboles",
+  "autor": "felix",
+  "rutas": [
+    "godot/efectos",
+    "godot/naturaleza/naturaleza.gd",
+    "godot/naturaleza/pruebas.gd",
+    "godot/visor/principal.gd"
+  ],
+  "desde": "2026-12-28 01:04 UTC"
+}
