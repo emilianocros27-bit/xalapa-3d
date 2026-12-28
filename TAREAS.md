@@ -47,12 +47,24 @@ Reglas entre roles:
 | 4 | `terrain3d` | `godot/terreno/`, `godot/addons/terrain_3d/` | alturas-terrain3d |
 | 5 | `naturaleza-visual`: árboles, pasto, agua y reflejos | `godot/naturaleza/` | arboles-y-agua |
 | 6 | `lluvia-y-efectos` | `godot/efectos/`, `godot/addons/effekseer/` | materiales |
+| 7 | `app-descargable`: Windows y Mac con la ciudad ya generada | `godot/export_presets.cfg`, `godot/visor/`, `godot/bloques/cargador.gd` | ciudad completa y 10 GB libres |
 
 ## Punto de encuentro
 
 Antes de seguir, ambos integran `main`, abren la misma escena y comprueban que
 los bloques reales cargan bien. Primero al terminar `carga-bloques`, y otra vez
 con la ciudad completa.
+
+## App descargable
+
+La arma Félix en su computadora; Emiliano prueba la versión de Mac.
+
+- Se publica como Release del repo, no como archivos en Git.
+- Cada archivo pesa menos de 2 GB, el límite de GitHub.
+- Lleva `LEEME.txt` con controles y requisitos, y un archivo de créditos:
+  "© OpenStreetMap contributors", Overture Maps, INEGI y la licencia de Godot.
+- Se prueba descomprimida en otra carpeta, sin el repo al lado.
+- No se publica hasta que las dos personas la vean y la aprueben.
 
 ## Lugares icónicos
 
