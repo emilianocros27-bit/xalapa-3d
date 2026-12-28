@@ -38,7 +38,7 @@ const PRETIL := 7.55
 const VENTANAS: Array[float] = [1.7, 4.55, 7.4]
 const VANO := Vector2(1.1, 2.85)
 const PUERTA := 10.9
-const UMBRAL := 0.35
+const UMBRAL := 0.52
 const DINTEL := 4.0
 # La portada sobresale entre estas dos orillas.
 const PORTADA := Vector2(9.22, 12.58)
@@ -285,14 +285,14 @@ static func _porton(o: Obra) -> void:
 		var c := lado * 0.52
 		# Travesaño alto, tablero largo con arco, medallón de la aldaba y rodapié.
 		_tablero(o, c, 3.56, 3.94, 0.4, Z)
-		_tablero(o, c, 0.45, 1.2, 0.4, Z)
+		_tablero(o, c, 0.6, 1.2, 0.4, Z)
 		o.caja(HOJA, Vector3(c - 0.44, 1.27, Z), Vector3(c + 0.44, 1.35, Z + 0.07))
 		o.lugar = Transform3D(Basis.IDENTITY, Vector3(PUERTA + c, 1.45, 0))
 		o.marco(HOJA, 0.62, 1.72, 0.0, 0.08, Z, Z + 0.06, 6)
 		o.marco(HOJA, 0.34, 0.95, 0.0, 0.05, Z, Z + 0.05, 5)
 		_en(o, PUERTA)
 		for k in 2:
-			o.caja(HOJA, Vector3(c - 0.2 + k * 0.22, 0.6, Z), Vector3(c - 0.02 + k * 0.22, 1.05, Z + 0.05))
+			o.caja(HOJA, Vector3(c - 0.2 + k * 0.22, 0.7, Z), Vector3(c - 0.02 + k * 0.22, 1.05, Z + 0.05))
 		o.lugar = Transform3D(Obra.DE_FRENTE, Vector3(PUERTA + c, 1.85, Z))
 		o.tornear(HOJA, PackedVector2Array([Vector2(0.2, 0.0), Vector2(0.18, 0.05), Vector2(0.09, 0.07), Vector2(0.0, 0.08)]), Vector3.ZERO, 14)
 		_en(o, PUERTA)
@@ -369,7 +369,7 @@ static func _pretil(o: Obra, detalle: bool) -> void:
 		o.caja(MURO if t[2] else BLANCO, Vector3(a, y0, Z - 0.1), Vector3(b, y1, Z + 0.1 if t[2] else Z + 0.02))
 		if not detalle:
 			continue
-		o.caja("moldura_gris", Vector3(a + 0.14, y0 + 0.08, Z + 0.09), Vector3(b - 0.14, y1 - 0.08, Z + 0.115))
+		o.caja("muro_perla", Vector3(a + 0.14, y0 + 0.08, Z + 0.09), Vector3(b - 0.14, y1 - 0.08, Z + 0.115))
 		var c := Vector3((a + b) / 2.0, (y0 + y1) / 2.0, Z + 0.12)
 		for lado: float in [-1.0, 1.0]:
 			_aro(o, BLANCO, c + Vector3(lado * 0.2, 0, 0), 0.15, 0.025)
