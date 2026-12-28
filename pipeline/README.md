@@ -59,6 +59,8 @@ que da la altura exacta del triángulo del suelo.
 
 - Datum ITRF92: se usa como WGS84; la diferencia no se nota a esta escala.
 - Alturas NAVD88, en metros sobre el nivel del mar.
+- Edificios que Overture no trae: lista `AGREGADOS` de `edificios.py`, trazada a
+  mano sobre el LiDAR de INEGI.
 - Altura de edificio = modelo de superficie menos terreno, mediana del interior.
   Lo construido después de 2009 usa los pisos de Overture o 2 pisos estimados.
 - Contornos de satélite demasiado altos para su tamaño se tratan como árbol
