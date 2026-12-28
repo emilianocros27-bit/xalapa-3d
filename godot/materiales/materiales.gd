@@ -73,6 +73,7 @@ const LUGARES := {
 	"marmol": ["obra", {"color": Color("b5a78f"), "rugoso": 0.3, "grano": 0.0003, "variacion": 0.12, "pieza": Vector2(0.6, 0.6), "junta": 0.003, "hundido": 0.001}],
 	"herreria": ["obra", {"color": Color("141416"), "rugoso": 0.55, "metal": 0.4, "grano": 0.0003, "variacion": 0.15}],
 	"toldo_verde": ["obra", {"color": Color("0c4a3a"), "grano": 0.0003, "variacion": 0.12, "escurrido": 0.2}],
+	"toldo_pizarra": ["obra", {"color": Color("3a3a3d"), "grano": 0.0003, "variacion": 0.12, "escurrido": 0.2}],
 	"tela_roja": ["obra", {"color": Color("7a1512"), "grano": 0.0003, "variacion": 0.08}],
 	"sombra": ["obra", {"color": Color("0d0b0a"), "grano": 0.0, "variacion": 0.0}],
 	"cortina": ["obra", {"color": Color("82868a"), "rugoso": 0.5, "metal": 0.35, "grano": 0.0003, "variacion": 0.12, "escurrido": 0.35}],

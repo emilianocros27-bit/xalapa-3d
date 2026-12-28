@@ -57,6 +57,14 @@ const VISTAS := {
 		["planta_alta", Vector3(34.8, 5.6, -10), Vector3(16, 1.5, -34)],
 		["aerea", Vector3(38, 25, 6), Vector3(23, 0, -24)],
 	],
+	"colegio_de_veracruz": [
+		["fachada", Vector3(11.2, 1.7, 7.6), Vector3(6.2, 3.7, 0)],
+		["puerta", Vector3(12.9, 1.5, 3.6), Vector3(9.6, 3.3, 0)],
+		["ventana", Vector3(5.6, 2.0, 3.4), Vector3(4.5, 3.4, 0)],
+		["pretil", Vector3(14.5, 8.2, 5.5), Vector3(9.5, 6.4, 0)],
+		["calle", Vector3(-7, 2.4, 5.6), Vector3(6, 3.6, 0)],
+		["aerea", Vector3(20, 18, 16), Vector3(6.4, 3, -5)],
+	],
 	"el_beaterio": [
 		["calle", Vector3(29.5, 1.7, 8.5), Vector3(14, 4.6, 0)],
 		["portada", Vector3(22.5, 1.5, 7.5), Vector3(22.5, 4.4, 0)],
