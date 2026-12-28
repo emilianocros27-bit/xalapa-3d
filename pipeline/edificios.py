@@ -37,6 +37,16 @@ PISOS_ESTIMADOS = 2
 AREA_MINIMA = 9.0
 ESBELTEZ = 1.5      # alto / raíz del área; más que esto suele ser un árbol encima
 OMITIR = {"roof"}   # techumbres sin muros
+ORIGEN_AGREGADOS = (718000, 2160500)
+# Edificios que Overture no trae, trazados sobre el LiDAR de INEGI: id, nombre
+# y contorno en metros desde ORIGEN_AGREGADOS.
+AGREGADOS = [
+    ("propio/beaterio-oriente", "", [(146.1, -62.2), (167.6, -63.1), (170.2, -63.2), (170.0, -72.6), (161.5, -73.4),
+                                     (155.4, -79.5), (154.6, -87.4), (144.4, -86.1)]),
+    ("propio/hotel-salmones", "Hotel Salmones", [(131, -99), (171.3, -102.4), (171.3, -118.5), (143, -116), (143, -130),
+                                                 (154, -132), (154, -147), (123.5, -147), (124.5, -140), (130, -118)]),
+    ("propio/primo-verdad-esquina", "", [(163, -119), (173, -119), (174.5, -147), (156, -147), (156, -132), (163, -131)]),
+]
 
 
 
@@ -97,6 +107,14 @@ def quitar_repetidos(lista):
         if not any(lista[o].contorno.intersection(e.contorno).area > 0.8 * e.contorno.area for o in cruces):
             quedan.append(e)
     return quedan
+
+
+def agregados(zona):
+    """Edificios de AGREGADOS que tocan la zona UTM."""
+    cuadro = shapely.box(*zona)
+    lista = [Edificio(i, orient(Polygon(np.add(puntos, ORIGEN_AGREGADOS))), {"fuente": "INEGI", "nombre": nombre})
+             for i, nombre, puntos in AGREGADOS]
+    return [e for e in lista if e.contorno.intersects(cuadro)]
 
 
 def _muestras(poligono, paso=1.0):
@@ -245,7 +263,9 @@ def contornos(zona):
     """Edificios que tocan la zona UTM, sin alturas."""
     e0, n0, e1, n1 = zona
     amplia = (e0 - MARGEN, n0 - MARGEN, e1 + MARGEN, n1 + MARGEN)
-    return quitar_falsos(leer_edificios(descargar("building", amplia)), plazas(amplia))
+    leidos = quitar_falsos(leer_edificios(descargar("building", amplia)), plazas(amplia))
+    # Si Overture los suma algún día, no salen dos veces.
+    return quitar_repetidos(leidos + agregados(amplia))
 
 
 def reemplazados(carpeta=RAIZ / "godot" / "landmarks"):

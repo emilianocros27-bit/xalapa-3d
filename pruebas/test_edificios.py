@@ -11,7 +11,7 @@ from shapely.geometry.polygon import orient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
 from contrato import H0  # noqa: E402
-from edificios import (ALTO_MINIMO, CIMIENTO, Edificio, asignar_alturas,  # noqa: E402
+from edificios import (AGREGADOS, ALTO_MINIMO, CIMIENTO, Edificio, agregados, asignar_alturas,  # noqa: E402
                        despejados, leer_edificios, malla_edificios, quitar_falsos, quitar_repetidos, reemplazados)
 from terreno import A_GEO, Terreno  # noqa: E402
 
@@ -143,6 +143,13 @@ class PruebaEdificios(unittest.TestCase):
     def test_repetidos(self):
         a, b, c = Edificio("way/1", cuadro(30)), Edificio("way/2", cuadro(28)), Edificio("way/3", cuadro(30, E + 25))
         self.assertEqual({e.id for e in quitar_repetidos([b, a, c])}, {"way/1", "way/3"})
+
+    def test_agregados(self):
+        todos = agregados((717000, 2159500, 719000, 2161500))
+        self.assertEqual(len({e.id for e in todos}), len(AGREGADOS))
+        self.assertTrue(all(e.contorno.is_valid and e.contorno.area > 100 for e in todos))
+        self.assertEqual(len(quitar_repetidos(todos)), len(todos))
+        self.assertEqual(agregados((700000, 2100000, 700100, 2100100)), [])
 
 
 if __name__ == "__main__":
