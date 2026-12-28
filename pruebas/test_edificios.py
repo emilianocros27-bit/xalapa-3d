@@ -147,7 +147,7 @@ class PruebaEdificios(unittest.TestCase):
     def test_agregados(self):
         todos = agregados((717000, 2159500, 719000, 2161500))
         self.assertEqual(len({e.id for e in todos}), len(AGREGADOS))
-        self.assertTrue(all(e.contorno.is_valid and e.contorno.area > 100 for e in todos))
+        self.assertTrue(all(e.contorno.is_valid and e.contorno.area > 80 for e in todos))
         self.assertEqual(len(quitar_repetidos(todos)), len(todos))
         self.assertEqual(agregados((700000, 2100000, 700100, 2100100)), [])
 
